@@ -1,0 +1,2613 @@
+{
+  "default": {
+    "color": "Color_White",
+    "shape": "Edges Faces",
+    "shadow": "Smooth",
+    "intensity": 1.54,
+    "textureMode": 0,
+    "widthMode": 0,
+    "colorBasic": {
+      "r": 1,
+      "g": 1,
+      "b": 1,
+      "a": 1
+    },
+    "skinTag": "tank",
+    "disableColorSelect": 0,
+    "disableShapeSelect": 0,
+    "leftCover": 0,
+    "centerCover": 0,
+    "rightCover": 0,
+    "separatorRing": 0,
+    "smoothShading": 0
+  },
+  "colors": [
+    {
+      "id": "Array",
+      "label": "Array",
+      "asset": "Pattern Textures/Array.asset",
+      "images": [
+        {
+          "url": "game/Pattern%20Textures/Array%202.png",
+          "ideal": 2,
+          "width": 129,
+          "height": 75,
+          "filterMode": 1,
+          "wrapU": 1,
+          "wrapV": 1,
+          "sRGBTexture": 1,
+          "enableMipMap": 0,
+          "alphaIsTransparency": 1,
+          "maxTextureSize": 2048
+        },
+        {
+          "url": "game/Pattern%20Textures/Array%203.png",
+          "ideal": 3,
+          "width": 179,
+          "height": 75,
+          "filterMode": 1,
+          "wrapU": 1,
+          "wrapV": 1,
+          "sRGBTexture": 1,
+          "enableMipMap": 0,
+          "alphaIsTransparency": 1,
+          "maxTextureSize": 2048
+        }
+      ],
+      "border_Bottom": {
+        "uvSize": 0,
+        "sizeMode": 0,
+        "size": 0.5
+      },
+      "border_Top": {
+        "uvSize": 0,
+        "sizeMode": 0,
+        "size": 0.5
+      },
+      "center": {
+        "scaleLogoToFit": 0,
+        "mode": 2,
+        "sizeMode": 1,
+        "size": 1.05,
+        "logoHeightPercent": 0.5
+      },
+      "fixedWidth": 0,
+      "width": 1,
+      "flipToLight_X": 1,
+      "flipToLight_Y": 1,
+      "metalTexture": 0,
+      "tags": [],
+      "pack_Redstone_Atlas": 0
+    },
+    {
+      "id": "Arrows",
+      "label": "Arrows",
+      "asset": "Pattern Textures/Arrows.asset",
+      "images": [
+        {
+          "url": "game/Pattern%20Textures/Arrows.png",
+          "ideal": 0,
+          "width": 64,
+          "height": 50,
+          "filterMode": 1,
+          "wrapU": 1,
+          "wrapV": 1,
+          "sRGBTexture": 1,
+          "enableMipMap": 0,
+          "alphaIsTransparency": 1,
+          "maxTextureSize": 2048
+        }
+      ],
+      "border_Bottom": {
+        "uvSize": 0,
+        "sizeMode": 0,
+        "size": 0.5
+      },
+      "border_Top": {
+        "uvSize": 0,
+        "sizeMode": 0,
+        "size": 0.5
+      },
+      "center": {
+        "scaleLogoToFit": 0,
+        "mode": 2,
+        "sizeMode": 1,
+        "size": 0.5,
+        "logoHeightPercent": 0.5
+      },
+      "fixedWidth": 0,
+      "width": 1,
+      "flipToLight_X": 0,
+      "flipToLight_Y": 0,
+      "metalTexture": 0,
+      "tags": [],
+      "pack_Redstone_Atlas": 0
+    },
+    {
+      "id": "Color_Black",
+      "label": "Color_Black",
+      "asset": "Pattern Textures/Color_Black.asset",
+      "images": [
+        {
+          "url": "game/Pattern%20Textures/Color_Black.png",
+          "ideal": 0,
+          "width": 40,
+          "height": 32,
+          "filterMode": 0,
+          "wrapU": 1,
+          "wrapV": 1,
+          "sRGBTexture": 1,
+          "enableMipMap": 0,
+          "alphaIsTransparency": 1,
+          "maxTextureSize": 2048
+        }
+      ],
+      "border_Bottom": {
+        "uvSize": 0,
+        "sizeMode": 0,
+        "size": 0.5
+      },
+      "border_Top": {
+        "uvSize": 0,
+        "sizeMode": 0,
+        "size": 0.5
+      },
+      "center": {
+        "scaleLogoToFit": 0,
+        "mode": 0,
+        "sizeMode": 0,
+        "size": 0.5,
+        "logoHeightPercent": 0.5
+      },
+      "fixedWidth": 0,
+      "width": 1,
+      "flipToLight_X": 1,
+      "flipToLight_Y": 0,
+      "metalTexture": 0,
+      "tags": [
+        "tank",
+        "cone",
+        "fairing"
+      ],
+      "pack_Redstone_Atlas": 0
+    },
+    {
+      "id": "Color_Gray",
+      "label": "Color_Gray",
+      "asset": "Pattern Textures/Color_Gray.asset",
+      "images": [
+        {
+          "url": "game/Pattern%20Textures/Color_Gray.PNG",
+          "ideal": 0,
+          "width": 50,
+          "height": 50,
+          "filterMode": 0,
+          "wrapU": 1,
+          "wrapV": 1,
+          "sRGBTexture": 1,
+          "enableMipMap": 0,
+          "alphaIsTransparency": 1,
+          "maxTextureSize": 2048
+        }
+      ],
+      "border_Bottom": {
+        "uvSize": 0,
+        "sizeMode": 0,
+        "size": 0.5
+      },
+      "border_Top": {
+        "uvSize": 0,
+        "sizeMode": 0,
+        "size": 0.5
+      },
+      "center": {
+        "scaleLogoToFit": 0,
+        "mode": 0,
+        "sizeMode": 0,
+        "size": 0.5,
+        "logoHeightPercent": 0.5
+      },
+      "fixedWidth": 0,
+      "width": 1,
+      "flipToLight_X": 0,
+      "flipToLight_Y": 0,
+      "metalTexture": 0,
+      "tags": [
+        "tank",
+        "cone",
+        "fairing"
+      ],
+      "pack_Redstone_Atlas": 0
+    },
+    {
+      "id": "Color_Orange",
+      "label": "Color_Orange",
+      "asset": "Pattern Textures/Color_Orange.asset",
+      "images": [
+        {
+          "url": "game/Pattern%20Textures/Color_Orange_1.PNG",
+          "ideal": 1,
+          "width": 75,
+          "height": 128,
+          "filterMode": 0,
+          "wrapU": 1,
+          "wrapV": 1,
+          "sRGBTexture": 1,
+          "enableMipMap": 0,
+          "alphaIsTransparency": 1,
+          "maxTextureSize": 2048
+        },
+        {
+          "url": "game/Pattern%20Textures/Color_Orange_2.PNG",
+          "ideal": 2,
+          "width": 150,
+          "height": 128,
+          "filterMode": 0,
+          "wrapU": 1,
+          "wrapV": 1,
+          "sRGBTexture": 1,
+          "enableMipMap": 0,
+          "alphaIsTransparency": 1,
+          "maxTextureSize": 2048
+        },
+        {
+          "url": "game/Pattern%20Textures/Color_Orange_4.PNG",
+          "ideal": 4,
+          "width": 300,
+          "height": 128,
+          "filterMode": 0,
+          "wrapU": 1,
+          "wrapV": 1,
+          "sRGBTexture": 1,
+          "enableMipMap": 0,
+          "alphaIsTransparency": 1,
+          "maxTextureSize": 2048
+        },
+        {
+          "url": "game/Pattern%20Textures/Color_Orange_6.PNG",
+          "ideal": 6,
+          "width": 450,
+          "height": 128,
+          "filterMode": 0,
+          "wrapU": 1,
+          "wrapV": 1,
+          "sRGBTexture": 1,
+          "enableMipMap": 0,
+          "alphaIsTransparency": 1,
+          "maxTextureSize": 2048
+        }
+      ],
+      "border_Bottom": {
+        "uvSize": 0,
+        "sizeMode": 0,
+        "size": 0.5
+      },
+      "border_Top": {
+        "uvSize": 0,
+        "sizeMode": 0,
+        "size": 0.5
+      },
+      "center": {
+        "scaleLogoToFit": 0,
+        "mode": 2,
+        "sizeMode": 0,
+        "size": 1,
+        "logoHeightPercent": 0.5
+      },
+      "fixedWidth": 0,
+      "width": 1,
+      "flipToLight_X": 0,
+      "flipToLight_Y": 0,
+      "metalTexture": 0,
+      "tags": [
+        "tank",
+        "cone",
+        "fairing"
+      ],
+      "pack_Redstone_Atlas": 0
+    },
+    {
+      "id": "Color_White",
+      "label": "Color_White",
+      "asset": "Pattern Textures/Color_White.asset",
+      "images": [
+        {
+          "url": "game/Pattern%20Textures/Color_White.PNG",
+          "ideal": 0,
+          "width": 50,
+          "height": 50,
+          "filterMode": 0,
+          "wrapU": 1,
+          "wrapV": 1,
+          "sRGBTexture": 1,
+          "enableMipMap": 0,
+          "alphaIsTransparency": 1,
+          "maxTextureSize": 2048
+        }
+      ],
+      "border_Bottom": {
+        "uvSize": 0,
+        "sizeMode": 0,
+        "size": 0.5
+      },
+      "border_Top": {
+        "uvSize": 0,
+        "sizeMode": 0,
+        "size": 0.5
+      },
+      "center": {
+        "scaleLogoToFit": 0,
+        "mode": 0,
+        "sizeMode": 0,
+        "size": 0.5,
+        "logoHeightPercent": 0.5
+      },
+      "fixedWidth": 0,
+      "width": 1,
+      "flipToLight_X": 0,
+      "flipToLight_Y": 0,
+      "metalTexture": 0,
+      "tags": [
+        "tank",
+        "cone",
+        "fairing"
+      ],
+      "pack_Redstone_Atlas": 0
+    },
+    {
+      "id": "Metal",
+      "label": "Metal",
+      "asset": "Pattern Textures/Metal.asset",
+      "images": [
+        {
+          "url": "game/Pattern%20Textures/Metal.PNG",
+          "ideal": 0,
+          "width": 70,
+          "height": 10,
+          "filterMode": 1,
+          "wrapU": 1,
+          "wrapV": 1,
+          "sRGBTexture": 1,
+          "enableMipMap": 0,
+          "alphaIsTransparency": 1,
+          "maxTextureSize": 2048
+        }
+      ],
+      "border_Bottom": {
+        "uvSize": 0,
+        "sizeMode": 0,
+        "size": 0.5
+      },
+      "border_Top": {
+        "uvSize": 0,
+        "sizeMode": 0,
+        "size": 0.5
+      },
+      "center": {
+        "scaleLogoToFit": 0,
+        "mode": 0,
+        "sizeMode": 0,
+        "size": 10,
+        "logoHeightPercent": 0.5
+      },
+      "fixedWidth": 0,
+      "width": 1,
+      "flipToLight_X": 1,
+      "flipToLight_Y": 0,
+      "metalTexture": 1,
+      "tags": [
+        "tank",
+        "cone"
+      ],
+      "pack_Redstone_Atlas": 0
+    },
+    {
+      "id": "Metal_2",
+      "label": "Metal_2",
+      "asset": "Pattern Textures/Metal_2.asset",
+      "images": [
+        {
+          "url": "game/Pattern%20Textures/Metal_2.png",
+          "ideal": 0,
+          "width": 119,
+          "height": 7,
+          "filterMode": 1,
+          "wrapU": 1,
+          "wrapV": 1,
+          "sRGBTexture": 1,
+          "enableMipMap": 0,
+          "alphaIsTransparency": 1,
+          "maxTextureSize": 2048
+        }
+      ],
+      "border_Bottom": {
+        "uvSize": 0,
+        "sizeMode": 0,
+        "size": 0.5
+      },
+      "border_Top": {
+        "uvSize": 0,
+        "sizeMode": 0,
+        "size": 0.5
+      },
+      "center": {
+        "scaleLogoToFit": 0,
+        "mode": 0,
+        "sizeMode": 0,
+        "size": 10,
+        "logoHeightPercent": 0.5
+      },
+      "fixedWidth": 0,
+      "width": 1,
+      "flipToLight_X": 1,
+      "flipToLight_Y": 0,
+      "metalTexture": 1,
+      "tags": [],
+      "pack_Redstone_Atlas": 0
+    },
+    {
+      "id": "Metal_3",
+      "label": "Metal_3",
+      "asset": "Pattern Textures/Metal_3.asset",
+      "images": [
+        {
+          "url": "game/Pattern%20Textures/Metal_3.png",
+          "ideal": 0,
+          "width": 132,
+          "height": 10,
+          "filterMode": 1,
+          "wrapU": 1,
+          "wrapV": 1,
+          "sRGBTexture": 1,
+          "enableMipMap": 0,
+          "alphaIsTransparency": 1,
+          "maxTextureSize": 2048
+        }
+      ],
+      "border_Bottom": {
+        "uvSize": 0,
+        "sizeMode": 0,
+        "size": 0.5
+      },
+      "border_Top": {
+        "uvSize": 0,
+        "sizeMode": 0,
+        "size": 0.5
+      },
+      "center": {
+        "scaleLogoToFit": 0,
+        "mode": 0,
+        "sizeMode": 0,
+        "size": 10,
+        "logoHeightPercent": 0.5
+      },
+      "fixedWidth": 0,
+      "width": 1,
+      "flipToLight_X": 1,
+      "flipToLight_Y": 0,
+      "metalTexture": 1,
+      "tags": [],
+      "pack_Redstone_Atlas": 0
+    },
+    {
+      "id": "Metal_4",
+      "label": "Metal_4",
+      "asset": "Pattern Textures/Metal_4.asset",
+      "images": [
+        {
+          "url": "game/Pattern%20Textures/Metal_4.png",
+          "ideal": 0,
+          "width": 74,
+          "height": 10,
+          "filterMode": 1,
+          "wrapU": 1,
+          "wrapV": 1,
+          "sRGBTexture": 1,
+          "enableMipMap": 0,
+          "alphaIsTransparency": 1,
+          "maxTextureSize": 2048
+        }
+      ],
+      "border_Bottom": {
+        "uvSize": 0,
+        "sizeMode": 0,
+        "size": 0.5
+      },
+      "border_Top": {
+        "uvSize": 0,
+        "sizeMode": 0,
+        "size": 0.5
+      },
+      "center": {
+        "scaleLogoToFit": 0,
+        "mode": 0,
+        "sizeMode": 0,
+        "size": 10,
+        "logoHeightPercent": 0.5
+      },
+      "fixedWidth": 0,
+      "width": 1,
+      "flipToLight_X": 1,
+      "flipToLight_Y": 0,
+      "metalTexture": 1,
+      "tags": [
+        "fairing"
+      ],
+      "pack_Redstone_Atlas": 0
+    },
+    {
+      "id": "Nozzle_2",
+      "label": "Nozzle_2",
+      "asset": "Pattern Textures/Nozzle_2.asset",
+      "images": [
+        {
+          "url": "game/Pattern%20Textures/Nozzle_2.png",
+          "ideal": 0,
+          "width": 103,
+          "height": 295,
+          "filterMode": 0,
+          "wrapU": 1,
+          "wrapV": 1,
+          "sRGBTexture": 1,
+          "enableMipMap": 0,
+          "alphaIsTransparency": 1,
+          "maxTextureSize": 2048
+        }
+      ],
+      "border_Bottom": {
+        "uvSize": 0,
+        "sizeMode": 0,
+        "size": 0.5
+      },
+      "border_Top": {
+        "uvSize": 0,
+        "sizeMode": 0,
+        "size": 0.5
+      },
+      "center": {
+        "scaleLogoToFit": 0,
+        "mode": 0,
+        "sizeMode": 0,
+        "size": 0.5,
+        "logoHeightPercent": 0.5
+      },
+      "fixedWidth": 1,
+      "width": 0.4,
+      "flipToLight_X": 1,
+      "flipToLight_Y": 0,
+      "metalTexture": 0,
+      "tags": [],
+      "pack_Redstone_Atlas": 0
+    },
+    {
+      "id": "Nozzle_3",
+      "label": "Nozzle_3",
+      "asset": "Pattern Textures/Nozzle_3.asset",
+      "images": [
+        {
+          "url": "game/Pattern%20Textures/Nozzle_3.png",
+          "ideal": 0,
+          "width": 18,
+          "height": 235,
+          "filterMode": 0,
+          "wrapU": 1,
+          "wrapV": 1,
+          "sRGBTexture": 1,
+          "enableMipMap": 0,
+          "alphaIsTransparency": 1,
+          "maxTextureSize": 2048
+        }
+      ],
+      "border_Bottom": {
+        "uvSize": 0,
+        "sizeMode": 0,
+        "size": 0.5
+      },
+      "border_Top": {
+        "uvSize": 0,
+        "sizeMode": 0,
+        "size": 0.5
+      },
+      "center": {
+        "scaleLogoToFit": 0,
+        "mode": 0,
+        "sizeMode": 0,
+        "size": 0.5,
+        "logoHeightPercent": 0.5
+      },
+      "fixedWidth": 1,
+      "width": 10,
+      "flipToLight_X": 1,
+      "flipToLight_Y": 0,
+      "metalTexture": 0,
+      "tags": [],
+      "pack_Redstone_Atlas": 0
+    },
+    {
+      "id": "Pattern_Bars",
+      "label": "Pattern_Bars",
+      "asset": "Pattern Textures/Pattern_Bars.asset",
+      "images": [
+        {
+          "url": "game/Pattern%20Textures/Pattern_Bars.PNG",
+          "ideal": 0,
+          "width": 400,
+          "height": 10,
+          "filterMode": 0,
+          "wrapU": 1,
+          "wrapV": 1,
+          "sRGBTexture": 1,
+          "enableMipMap": 0,
+          "alphaIsTransparency": 1,
+          "maxTextureSize": 2048
+        }
+      ],
+      "border_Bottom": {
+        "uvSize": 0,
+        "sizeMode": 0,
+        "size": 0.5
+      },
+      "border_Top": {
+        "uvSize": 0,
+        "sizeMode": 0,
+        "size": 0.5
+      },
+      "center": {
+        "scaleLogoToFit": 0,
+        "mode": 0,
+        "sizeMode": 0,
+        "size": 0.5,
+        "logoHeightPercent": 0.5
+      },
+      "fixedWidth": 0,
+      "width": 1,
+      "flipToLight_X": 0,
+      "flipToLight_Y": 0,
+      "metalTexture": 0,
+      "tags": [
+        "tank"
+      ],
+      "pack_Redstone_Atlas": 0
+    },
+    {
+      "id": "Pattern_Bars_Band",
+      "label": "Pattern_Bars_Band",
+      "asset": "Pattern Textures/Pattern_Bars_Band.asset",
+      "images": [
+        {
+          "url": "game/Pattern%20Textures/Pattern_Bars_Band.PNG",
+          "ideal": 0,
+          "width": 400,
+          "height": 20,
+          "filterMode": 0,
+          "wrapU": 1,
+          "wrapV": 1,
+          "sRGBTexture": 1,
+          "enableMipMap": 0,
+          "alphaIsTransparency": 1,
+          "maxTextureSize": 2048
+        }
+      ],
+      "border_Bottom": {
+        "uvSize": 0,
+        "sizeMode": 1,
+        "size": 0.6
+      },
+      "border_Top": {
+        "uvSize": 0,
+        "sizeMode": 0,
+        "size": 0.5
+      },
+      "center": {
+        "scaleLogoToFit": 0,
+        "mode": 1,
+        "sizeMode": 1,
+        "size": 0.5,
+        "logoHeightPercent": 0.25
+      },
+      "fixedWidth": 0,
+      "width": 1,
+      "flipToLight_X": 0,
+      "flipToLight_Y": 0,
+      "metalTexture": 0,
+      "tags": [
+        "tank"
+      ],
+      "pack_Redstone_Atlas": 0
+    },
+    {
+      "id": "Pattern_Bars_Half",
+      "label": "Pattern_Bars_Half",
+      "asset": "Pattern Textures/Pattern_Bars_Half.asset",
+      "images": [
+        {
+          "url": "game/Pattern%20Textures/Pattern_Bars_Half.PNG",
+          "ideal": 0,
+          "width": 400,
+          "height": 20,
+          "filterMode": 1,
+          "wrapU": 1,
+          "wrapV": 1,
+          "sRGBTexture": 1,
+          "enableMipMap": 0,
+          "alphaIsTransparency": 1,
+          "maxTextureSize": 2048
+        }
+      ],
+      "border_Bottom": {
+        "uvSize": 0,
+        "sizeMode": 1,
+        "size": 0.6
+      },
+      "border_Top": {
+        "uvSize": 0,
+        "sizeMode": 0,
+        "size": 0.5
+      },
+      "center": {
+        "scaleLogoToFit": 0,
+        "mode": 1,
+        "sizeMode": 0,
+        "size": 0.5,
+        "logoHeightPercent": 0.65
+      },
+      "fixedWidth": 0,
+      "width": 1,
+      "flipToLight_X": 0,
+      "flipToLight_Y": 0,
+      "metalTexture": 0,
+      "tags": [
+        "tank",
+        "cone"
+      ],
+      "pack_Redstone_Atlas": 0
+    },
+    {
+      "id": "Pattern_Cone",
+      "label": "Pattern_Cone",
+      "asset": "Pattern Textures/Pattern_Cone.asset",
+      "images": [
+        {
+          "url": "game/Pattern%20Textures/Pattern_Cone.PNG",
+          "ideal": 0,
+          "width": 50,
+          "height": 10,
+          "filterMode": 0,
+          "wrapU": 1,
+          "wrapV": 1,
+          "sRGBTexture": 1,
+          "enableMipMap": 0,
+          "alphaIsTransparency": 1,
+          "maxTextureSize": 2048
+        }
+      ],
+      "border_Bottom": {
+        "uvSize": 0,
+        "sizeMode": 0,
+        "size": 0.5
+      },
+      "border_Top": {
+        "uvSize": 0,
+        "sizeMode": 1,
+        "size": 1
+      },
+      "center": {
+        "scaleLogoToFit": 0,
+        "mode": 1,
+        "sizeMode": 1,
+        "size": 0.3,
+        "logoHeightPercent": 0.7
+      },
+      "fixedWidth": 0,
+      "width": 1,
+      "flipToLight_X": 0,
+      "flipToLight_Y": 0,
+      "metalTexture": 0,
+      "tags": [
+        "cone"
+      ],
+      "pack_Redstone_Atlas": 0
+    },
+    {
+      "id": "Pattern_Half",
+      "label": "Pattern_Half",
+      "asset": "Pattern Textures/Pattern_Half.asset",
+      "images": [
+        {
+          "url": "game/Pattern%20Textures/Pattern_Half.PNG",
+          "ideal": 0,
+          "width": 200,
+          "height": 10,
+          "filterMode": 0,
+          "wrapU": 1,
+          "wrapV": 1,
+          "sRGBTexture": 1,
+          "enableMipMap": 0,
+          "alphaIsTransparency": 1,
+          "maxTextureSize": 2048
+        }
+      ],
+      "border_Bottom": {
+        "uvSize": 0,
+        "sizeMode": 1,
+        "size": 0.6
+      },
+      "border_Top": {
+        "uvSize": 0,
+        "sizeMode": 0,
+        "size": 0.5
+      },
+      "center": {
+        "scaleLogoToFit": 0,
+        "mode": 0,
+        "sizeMode": 0,
+        "size": 0.5,
+        "logoHeightPercent": 0.65
+      },
+      "fixedWidth": 0,
+      "width": 1,
+      "flipToLight_X": 0,
+      "flipToLight_Y": 0,
+      "metalTexture": 0,
+      "tags": [],
+      "pack_Redstone_Atlas": 0
+    },
+    {
+      "id": "Pattern_Squares",
+      "label": "Pattern_Squares",
+      "asset": "Pattern Textures/Pattern_Squares.asset",
+      "images": [
+        {
+          "url": "game/Pattern%20Textures/Pattern_Squares.PNG",
+          "ideal": 0,
+          "width": 400,
+          "height": 20,
+          "filterMode": 0,
+          "wrapU": 1,
+          "wrapV": 1,
+          "sRGBTexture": 1,
+          "enableMipMap": 0,
+          "alphaIsTransparency": 1,
+          "maxTextureSize": 2048
+        }
+      ],
+      "border_Bottom": {
+        "uvSize": 0,
+        "sizeMode": 0,
+        "size": 0.5
+      },
+      "border_Top": {
+        "uvSize": 0,
+        "sizeMode": 0,
+        "size": 0.5
+      },
+      "center": {
+        "scaleLogoToFit": 0,
+        "mode": 1,
+        "sizeMode": 0,
+        "size": 0.5,
+        "logoHeightPercent": 0.5
+      },
+      "fixedWidth": 0,
+      "width": 1,
+      "flipToLight_X": 0,
+      "flipToLight_Y": 0,
+      "metalTexture": 0,
+      "tags": [
+        "tank"
+      ],
+      "pack_Redstone_Atlas": 0
+    },
+    {
+      "id": "Strut_Gray",
+      "label": "Strut_Gray",
+      "asset": "Pattern Textures/Strut_Gray.asset",
+      "images": [
+        {
+          "url": "game/Pattern%20Textures/Strut_Gray.png",
+          "ideal": 0,
+          "width": 100,
+          "height": 200,
+          "filterMode": 1,
+          "wrapU": 1,
+          "wrapV": 1,
+          "sRGBTexture": 1,
+          "enableMipMap": 0,
+          "alphaIsTransparency": 1,
+          "maxTextureSize": 2048
+        }
+      ],
+      "border_Bottom": {
+        "uvSize": 0.25,
+        "sizeMode": 1,
+        "size": 0.25
+      },
+      "border_Top": {
+        "uvSize": 0.25,
+        "sizeMode": 1,
+        "size": 0.25
+      },
+      "center": {
+        "scaleLogoToFit": 0,
+        "mode": 2,
+        "sizeMode": 1,
+        "size": 0.5,
+        "logoHeightPercent": 0.5
+      },
+      "fixedWidth": 0,
+      "width": 1,
+      "flipToLight_X": 1,
+      "flipToLight_Y": 1,
+      "metalTexture": 0,
+      "tags": [],
+      "pack_Redstone_Atlas": 0
+    },
+    {
+      "id": "Strut_Gray_2",
+      "label": "Strut_Gray_2",
+      "asset": "Pattern Textures/Strut_Gray_2.asset",
+      "images": [
+        {
+          "url": "game/Pattern%20Textures/Strut_Gray_2.png",
+          "ideal": 0,
+          "width": 150,
+          "height": 349,
+          "filterMode": 1,
+          "wrapU": 1,
+          "wrapV": 1,
+          "sRGBTexture": 1,
+          "enableMipMap": 0,
+          "alphaIsTransparency": 1,
+          "maxTextureSize": 2048
+        }
+      ],
+      "border_Bottom": {
+        "uvSize": 0.215,
+        "sizeMode": 0,
+        "size": 0.5
+      },
+      "border_Top": {
+        "uvSize": 0.215,
+        "sizeMode": 0,
+        "size": 0.5
+      },
+      "center": {
+        "scaleLogoToFit": 0,
+        "mode": 2,
+        "sizeMode": 0,
+        "size": 1,
+        "logoHeightPercent": 0.5
+      },
+      "fixedWidth": 0,
+      "width": 1,
+      "flipToLight_X": 1,
+      "flipToLight_Y": 1,
+      "metalTexture": 0,
+      "tags": [],
+      "pack_Redstone_Atlas": 0
+    }
+  ],
+  "shapes": [
+    {
+      "id": "Capsule",
+      "label": "Capsule",
+      "asset": "Shape Textures/Capsule.asset",
+      "images": [
+        {
+          "url": "game/Shape%20Textures/Interstage%201.png",
+          "ideal": 3,
+          "width": 160,
+          "height": 45,
+          "filterMode": 1,
+          "wrapU": 1,
+          "wrapV": 1,
+          "sRGBTexture": 1,
+          "enableMipMap": 0,
+          "alphaIsTransparency": 1,
+          "maxTextureSize": 2048
+        }
+      ],
+      "border_Bottom": {
+        "uvSize": 0,
+        "sizeMode": 1,
+        "size": 0.3
+      },
+      "border_Top": {
+        "uvSize": 0,
+        "sizeMode": 1,
+        "size": 0.3
+      },
+      "center": {
+        "scaleLogoToFit": 0,
+        "mode": 2,
+        "sizeMode": 1,
+        "size": 0.165,
+        "logoHeightPercent": 0.5
+      },
+      "fixedWidth": 0,
+      "width": 1,
+      "flipToLight_X": 1,
+      "flipToLight_Y": 1,
+      "metalTexture": 0,
+      "tags": [],
+      "pack_Redstone_Atlas": 0,
+      "shadow": "Smooth"
+    },
+    {
+      "id": "Edges Faces Bottom",
+      "label": "Edges Faces Bottom",
+      "asset": "Shape Textures/Edges Faces Bottom.asset",
+      "images": [
+        {
+          "url": "game/Shape%20Textures/Edges%201.png",
+          "ideal": 0,
+          "width": 40,
+          "height": 100,
+          "filterMode": 1,
+          "wrapU": 1,
+          "wrapV": 1,
+          "sRGBTexture": 1,
+          "enableMipMap": 0,
+          "alphaIsTransparency": 1,
+          "maxTextureSize": 2048
+        }
+      ],
+      "border_Bottom": {
+        "uvSize": 0.25,
+        "sizeMode": 1,
+        "size": 0.08
+      },
+      "border_Top": {
+        "uvSize": 0.25,
+        "sizeMode": 1,
+        "size": 0
+      },
+      "center": {
+        "scaleLogoToFit": 0,
+        "mode": 0,
+        "sizeMode": 0,
+        "size": 0.5,
+        "logoHeightPercent": 0.5
+      },
+      "fixedWidth": 0,
+      "width": 1,
+      "flipToLight_X": 0,
+      "flipToLight_Y": 1,
+      "metalTexture": 0,
+      "tags": [
+        "cone"
+      ],
+      "pack_Redstone_Atlas": 0,
+      "shadow": "Smooth"
+    },
+    {
+      "id": "Edges Faces Top",
+      "label": "Edges Faces Top",
+      "asset": "Shape Textures/Edges Faces Top.asset",
+      "images": [
+        {
+          "url": "game/Shape%20Textures/Edges%201.png",
+          "ideal": 0,
+          "width": 40,
+          "height": 100,
+          "filterMode": 1,
+          "wrapU": 1,
+          "wrapV": 1,
+          "sRGBTexture": 1,
+          "enableMipMap": 0,
+          "alphaIsTransparency": 1,
+          "maxTextureSize": 2048
+        }
+      ],
+      "border_Bottom": {
+        "uvSize": 0.25,
+        "sizeMode": 1,
+        "size": 0
+      },
+      "border_Top": {
+        "uvSize": 0.25,
+        "sizeMode": 1,
+        "size": 0.08
+      },
+      "center": {
+        "scaleLogoToFit": 0,
+        "mode": 0,
+        "sizeMode": 0,
+        "size": 0.5,
+        "logoHeightPercent": 0.5
+      },
+      "fixedWidth": 0,
+      "width": 1,
+      "flipToLight_X": 0,
+      "flipToLight_Y": 1,
+      "metalTexture": 0,
+      "tags": [],
+      "pack_Redstone_Atlas": 0,
+      "shadow": "Smooth"
+    },
+    {
+      "id": "Edges Faces",
+      "label": "Edges Faces",
+      "asset": "Shape Textures/Edges Faces.asset",
+      "images": [
+        {
+          "url": "game/Shape%20Textures/Edges%201.png",
+          "ideal": 0,
+          "width": 40,
+          "height": 100,
+          "filterMode": 1,
+          "wrapU": 1,
+          "wrapV": 1,
+          "sRGBTexture": 1,
+          "enableMipMap": 0,
+          "alphaIsTransparency": 1,
+          "maxTextureSize": 2048
+        }
+      ],
+      "border_Bottom": {
+        "uvSize": 0.25,
+        "sizeMode": 1,
+        "size": 0.08
+      },
+      "border_Top": {
+        "uvSize": 0.25,
+        "sizeMode": 1,
+        "size": 0.08
+      },
+      "center": {
+        "scaleLogoToFit": 0,
+        "mode": 0,
+        "sizeMode": 0,
+        "size": 0.5,
+        "logoHeightPercent": 0.5
+      },
+      "fixedWidth": 0,
+      "width": 1,
+      "flipToLight_X": 0,
+      "flipToLight_Y": 1,
+      "metalTexture": 0,
+      "tags": [
+        "tank"
+      ],
+      "pack_Redstone_Atlas": 0,
+      "shadow": "Smooth"
+    },
+    {
+      "id": "Edges Smooth",
+      "label": "Edges Smooth",
+      "asset": "Shape Textures/Edges Smooth.asset",
+      "images": [
+        {
+          "url": "game/Shape%20Textures/Edges%201.png",
+          "ideal": 0,
+          "width": 40,
+          "height": 100,
+          "filterMode": 1,
+          "wrapU": 1,
+          "wrapV": 1,
+          "sRGBTexture": 1,
+          "enableMipMap": 0,
+          "alphaIsTransparency": 1,
+          "maxTextureSize": 2048
+        }
+      ],
+      "border_Bottom": {
+        "uvSize": 0.25,
+        "sizeMode": 1,
+        "size": 0.08
+      },
+      "border_Top": {
+        "uvSize": 0.25,
+        "sizeMode": 1,
+        "size": 0.08
+      },
+      "center": {
+        "scaleLogoToFit": 0,
+        "mode": 0,
+        "sizeMode": 0,
+        "size": 0.5,
+        "logoHeightPercent": 0.5
+      },
+      "fixedWidth": 0,
+      "width": 1,
+      "flipToLight_X": 0,
+      "flipToLight_Y": 1,
+      "metalTexture": 0,
+      "tags": [],
+      "pack_Redstone_Atlas": 0,
+      "shadow": "Smooth"
+    },
+    {
+      "id": "Edges thin Bottom",
+      "label": "Edges thin Bottom",
+      "asset": "Shape Textures/Edges thin Bottom.asset",
+      "images": [
+        {
+          "url": "game/Shape%20Textures/Edges%201.png",
+          "ideal": 0,
+          "width": 40,
+          "height": 100,
+          "filterMode": 1,
+          "wrapU": 1,
+          "wrapV": 1,
+          "sRGBTexture": 1,
+          "enableMipMap": 0,
+          "alphaIsTransparency": 1,
+          "maxTextureSize": 2048
+        }
+      ],
+      "border_Bottom": {
+        "uvSize": 0.25,
+        "sizeMode": 1,
+        "size": 0.05
+      },
+      "border_Top": {
+        "uvSize": 0.25,
+        "sizeMode": 1,
+        "size": 0
+      },
+      "center": {
+        "scaleLogoToFit": 0,
+        "mode": 0,
+        "sizeMode": 0,
+        "size": 0.5,
+        "logoHeightPercent": 0.5
+      },
+      "fixedWidth": 0,
+      "width": 1,
+      "flipToLight_X": 0,
+      "flipToLight_Y": 1,
+      "metalTexture": 0,
+      "tags": [],
+      "pack_Redstone_Atlas": 0,
+      "shadow": "Smooth"
+    },
+    {
+      "id": "Edges Thin Top",
+      "label": "Edges Thin Top",
+      "asset": "Shape Textures/Edges Thin Top.asset",
+      "images": [
+        {
+          "url": "game/Shape%20Textures/Edges%201.png",
+          "ideal": 0,
+          "width": 40,
+          "height": 100,
+          "filterMode": 1,
+          "wrapU": 1,
+          "wrapV": 1,
+          "sRGBTexture": 1,
+          "enableMipMap": 0,
+          "alphaIsTransparency": 1,
+          "maxTextureSize": 2048
+        }
+      ],
+      "border_Bottom": {
+        "uvSize": 0.25,
+        "sizeMode": 1,
+        "size": 0
+      },
+      "border_Top": {
+        "uvSize": 0.25,
+        "sizeMode": 1,
+        "size": 0.05
+      },
+      "center": {
+        "scaleLogoToFit": 0,
+        "mode": 0,
+        "sizeMode": 0,
+        "size": 0.5,
+        "logoHeightPercent": 0.5
+      },
+      "fixedWidth": 0,
+      "width": 1,
+      "flipToLight_X": 0,
+      "flipToLight_Y": 1,
+      "metalTexture": 0,
+      "tags": [],
+      "pack_Redstone_Atlas": 0,
+      "shadow": "Smooth"
+    },
+    {
+      "id": "Edges Thin",
+      "label": "Edges Thin",
+      "asset": "Shape Textures/Edges Thin.asset",
+      "images": [
+        {
+          "url": "game/Shape%20Textures/Edges%201.png",
+          "ideal": 0,
+          "width": 40,
+          "height": 100,
+          "filterMode": 1,
+          "wrapU": 1,
+          "wrapV": 1,
+          "sRGBTexture": 1,
+          "enableMipMap": 0,
+          "alphaIsTransparency": 1,
+          "maxTextureSize": 2048
+        }
+      ],
+      "border_Bottom": {
+        "uvSize": 0.25,
+        "sizeMode": 1,
+        "size": 0.05
+      },
+      "border_Top": {
+        "uvSize": 0.25,
+        "sizeMode": 1,
+        "size": 0.05
+      },
+      "center": {
+        "scaleLogoToFit": 0,
+        "mode": 0,
+        "sizeMode": 0,
+        "size": 0.5,
+        "logoHeightPercent": 0.5
+      },
+      "fixedWidth": 0,
+      "width": 1,
+      "flipToLight_X": 0,
+      "flipToLight_Y": 1,
+      "metalTexture": 0,
+      "tags": [],
+      "pack_Redstone_Atlas": 0,
+      "shadow": "Smooth"
+    },
+    {
+      "id": "Fairing Edges",
+      "label": "Fairing Edges",
+      "asset": "Shape Textures/Fairing Edges.asset",
+      "images": [
+        {
+          "url": "game/Shape%20Textures/Fairing%20Edges.png",
+          "ideal": 0,
+          "width": 81,
+          "height": 100,
+          "filterMode": 1,
+          "wrapU": 1,
+          "wrapV": 1,
+          "sRGBTexture": 1,
+          "enableMipMap": 0,
+          "alphaIsTransparency": 1,
+          "maxTextureSize": 2048
+        }
+      ],
+      "border_Bottom": {
+        "uvSize": 0.25,
+        "sizeMode": 1,
+        "size": 0.06
+      },
+      "border_Top": {
+        "uvSize": 0.25,
+        "sizeMode": 1,
+        "size": 0.06
+      },
+      "center": {
+        "scaleLogoToFit": 0,
+        "mode": 0,
+        "sizeMode": 0,
+        "size": 0.5,
+        "logoHeightPercent": 0.5
+      },
+      "fixedWidth": 1,
+      "width": 0.3,
+      "flipToLight_X": 1,
+      "flipToLight_Y": 1,
+      "metalTexture": 0,
+      "tags": [],
+      "pack_Redstone_Atlas": 0,
+      "shadow": "Smooth 4"
+    },
+    {
+      "id": "Fairing",
+      "label": "Fairing",
+      "asset": "Shape Textures/Fairing.asset",
+      "images": [
+        {
+          "url": "game/Shape%20Textures/Fairing.png",
+          "ideal": 0,
+          "width": 81,
+          "height": 10,
+          "filterMode": 1,
+          "wrapU": 1,
+          "wrapV": 1,
+          "sRGBTexture": 1,
+          "enableMipMap": 0,
+          "alphaIsTransparency": 1,
+          "maxTextureSize": 2048
+        }
+      ],
+      "border_Bottom": {
+        "uvSize": 0,
+        "sizeMode": 1,
+        "size": 0
+      },
+      "border_Top": {
+        "uvSize": 0,
+        "sizeMode": 1,
+        "size": 0
+      },
+      "center": {
+        "scaleLogoToFit": 0,
+        "mode": 0,
+        "sizeMode": 0,
+        "size": 0.5,
+        "logoHeightPercent": 0.5
+      },
+      "fixedWidth": 1,
+      "width": 0.3,
+      "flipToLight_X": 1,
+      "flipToLight_Y": 1,
+      "metalTexture": 0,
+      "tags": [
+        "fairing"
+      ],
+      "pack_Redstone_Atlas": 0,
+      "shadow": "Smooth 4"
+    },
+    {
+      "id": "Flat Faces",
+      "label": "Flat Faces",
+      "asset": "Shape Textures/Flat Faces.asset",
+      "images": [
+        {
+          "url": "game/Shape%20Textures/Flat.png",
+          "ideal": 0,
+          "width": 50,
+          "height": 50,
+          "filterMode": 1,
+          "wrapU": 1,
+          "wrapV": 1,
+          "sRGBTexture": 1,
+          "enableMipMap": 0,
+          "alphaIsTransparency": 1,
+          "maxTextureSize": 2048
+        }
+      ],
+      "border_Bottom": {
+        "uvSize": 0,
+        "sizeMode": 1,
+        "size": 0.25
+      },
+      "border_Top": {
+        "uvSize": 0,
+        "sizeMode": 1,
+        "size": 0.25
+      },
+      "center": {
+        "scaleLogoToFit": 0,
+        "mode": 0,
+        "sizeMode": 0,
+        "size": 0.5,
+        "logoHeightPercent": 0.5
+      },
+      "fixedWidth": 0,
+      "width": 1,
+      "flipToLight_X": 1,
+      "flipToLight_Y": 1,
+      "metalTexture": 0,
+      "tags": [],
+      "pack_Redstone_Atlas": 0,
+      "shadow": "Smooth"
+    },
+    {
+      "id": "Flat Smooth 4",
+      "label": "Flat Smooth 4",
+      "asset": "Shape Textures/Flat Smooth 4.asset",
+      "images": [
+        {
+          "url": "game/Shape%20Textures/Flat.png",
+          "ideal": 0,
+          "width": 50,
+          "height": 50,
+          "filterMode": 1,
+          "wrapU": 1,
+          "wrapV": 1,
+          "sRGBTexture": 1,
+          "enableMipMap": 0,
+          "alphaIsTransparency": 1,
+          "maxTextureSize": 2048
+        }
+      ],
+      "border_Bottom": {
+        "uvSize": 0,
+        "sizeMode": 1,
+        "size": 0.25
+      },
+      "border_Top": {
+        "uvSize": 0,
+        "sizeMode": 1,
+        "size": 0.25
+      },
+      "center": {
+        "scaleLogoToFit": 0,
+        "mode": 0,
+        "sizeMode": 0,
+        "size": 0.5,
+        "logoHeightPercent": 0.5
+      },
+      "fixedWidth": 0,
+      "width": 1,
+      "flipToLight_X": 1,
+      "flipToLight_Y": 1,
+      "metalTexture": 0,
+      "tags": [
+        "fairing"
+      ],
+      "pack_Redstone_Atlas": 0,
+      "shadow": "Smooth 4"
+    },
+    {
+      "id": "Flat Smooth",
+      "label": "Flat Smooth",
+      "asset": "Shape Textures/Flat Smooth.asset",
+      "images": [
+        {
+          "url": "game/Shape%20Textures/Flat.png",
+          "ideal": 0,
+          "width": 50,
+          "height": 50,
+          "filterMode": 1,
+          "wrapU": 1,
+          "wrapV": 1,
+          "sRGBTexture": 1,
+          "enableMipMap": 0,
+          "alphaIsTransparency": 1,
+          "maxTextureSize": 2048
+        }
+      ],
+      "border_Bottom": {
+        "uvSize": 0,
+        "sizeMode": 1,
+        "size": 0.25
+      },
+      "border_Top": {
+        "uvSize": 0,
+        "sizeMode": 1,
+        "size": 0.25
+      },
+      "center": {
+        "scaleLogoToFit": 0,
+        "mode": 0,
+        "sizeMode": 0,
+        "size": 0.5,
+        "logoHeightPercent": 0.5
+      },
+      "fixedWidth": 0,
+      "width": 1,
+      "flipToLight_X": 1,
+      "flipToLight_Y": 1,
+      "metalTexture": 0,
+      "tags": [],
+      "pack_Redstone_Atlas": 0,
+      "shadow": "Smooth"
+    },
+    {
+      "id": "Flat",
+      "label": "Flat",
+      "asset": "Shape Textures/Flat.asset",
+      "images": [
+        {
+          "url": "game/Shape%20Textures/Flat.png",
+          "ideal": 0,
+          "width": 50,
+          "height": 50,
+          "filterMode": 1,
+          "wrapU": 1,
+          "wrapV": 1,
+          "sRGBTexture": 1,
+          "enableMipMap": 0,
+          "alphaIsTransparency": 1,
+          "maxTextureSize": 2048
+        }
+      ],
+      "border_Bottom": {
+        "uvSize": 0,
+        "sizeMode": 1,
+        "size": 0
+      },
+      "border_Top": {
+        "uvSize": 0,
+        "sizeMode": 1,
+        "size": 0
+      },
+      "center": {
+        "scaleLogoToFit": 0,
+        "mode": 0,
+        "sizeMode": 0,
+        "size": 0.5,
+        "logoHeightPercent": 0.5
+      },
+      "fixedWidth": 0,
+      "width": 1,
+      "flipToLight_X": 0,
+      "flipToLight_Y": 0,
+      "metalTexture": 0,
+      "tags": [],
+      "pack_Redstone_Atlas": 0,
+      "shadow": "Flat_Shadow"
+    },
+    {
+      "id": "Half Rivets",
+      "label": "Half Rivets",
+      "asset": "Shape Textures/Half Rivets.asset",
+      "images": [
+        {
+          "url": "game/Shape%20Textures/Half%20Rivets%201.png",
+          "ideal": 1,
+          "width": 120,
+          "height": 5,
+          "filterMode": 1,
+          "wrapU": 1,
+          "wrapV": 1,
+          "sRGBTexture": 1,
+          "enableMipMap": 0,
+          "alphaIsTransparency": 1,
+          "maxTextureSize": 2048
+        },
+        {
+          "url": "game/Shape%20Textures/Half%20Rivets%202.png",
+          "ideal": 2,
+          "width": 150,
+          "height": 5,
+          "filterMode": 1,
+          "wrapU": 1,
+          "wrapV": 1,
+          "sRGBTexture": 1,
+          "enableMipMap": 0,
+          "alphaIsTransparency": 1,
+          "maxTextureSize": 2048
+        },
+        {
+          "url": "game/Shape%20Textures/Half%20Rivets%203.png",
+          "ideal": 3,
+          "width": 195,
+          "height": 5,
+          "filterMode": 1,
+          "wrapU": 1,
+          "wrapV": 1,
+          "sRGBTexture": 1,
+          "enableMipMap": 0,
+          "alphaIsTransparency": 1,
+          "maxTextureSize": 2048
+        },
+        {
+          "url": "game/Shape%20Textures/Half%20Rivets%204.png",
+          "ideal": 4,
+          "width": 285,
+          "height": 5,
+          "filterMode": 1,
+          "wrapU": 1,
+          "wrapV": 1,
+          "sRGBTexture": 1,
+          "enableMipMap": 0,
+          "alphaIsTransparency": 1,
+          "maxTextureSize": 2048
+        },
+        {
+          "url": "game/Shape%20Textures/Half%20Rivets%205.png",
+          "ideal": 5,
+          "width": 330,
+          "height": 5,
+          "filterMode": 1,
+          "wrapU": 1,
+          "wrapV": 1,
+          "sRGBTexture": 1,
+          "enableMipMap": 0,
+          "alphaIsTransparency": 1,
+          "maxTextureSize": 2048
+        },
+        {
+          "url": "game/Shape%20Textures/Half%20Rivets%206.png",
+          "ideal": 6,
+          "width": 375,
+          "height": 5,
+          "filterMode": 1,
+          "wrapU": 1,
+          "wrapV": 1,
+          "sRGBTexture": 1,
+          "enableMipMap": 0,
+          "alphaIsTransparency": 1,
+          "maxTextureSize": 2048
+        }
+      ],
+      "border_Bottom": {
+        "uvSize": 0,
+        "sizeMode": 1,
+        "size": 0.1
+      },
+      "border_Top": {
+        "uvSize": 0,
+        "sizeMode": 1,
+        "size": 0.1
+      },
+      "center": {
+        "scaleLogoToFit": 0,
+        "mode": 1,
+        "sizeMode": 1,
+        "size": 0.1,
+        "logoHeightPercent": 0.5
+      },
+      "fixedWidth": 0,
+      "width": 1,
+      "flipToLight_X": 1,
+      "flipToLight_Y": 0,
+      "metalTexture": 0,
+      "tags": [
+        "tank",
+        "cone"
+      ],
+      "pack_Redstone_Atlas": 0,
+      "shadow": "Smooth"
+    },
+    {
+      "id": "Interstage Full",
+      "label": "Interstage Full",
+      "asset": "Shape Textures/Interstage Full.asset",
+      "images": [
+        {
+          "url": "game/Shape%20Textures/Interstage%201.png",
+          "ideal": 1,
+          "width": 160,
+          "height": 45,
+          "filterMode": 1,
+          "wrapU": 1,
+          "wrapV": 1,
+          "sRGBTexture": 1,
+          "enableMipMap": 0,
+          "alphaIsTransparency": 1,
+          "maxTextureSize": 2048
+        },
+        {
+          "url": "game/Shape%20Textures/Interstage%202.png",
+          "ideal": 2,
+          "width": 160,
+          "height": 45,
+          "filterMode": 1,
+          "wrapU": 1,
+          "wrapV": 1,
+          "sRGBTexture": 1,
+          "enableMipMap": 0,
+          "alphaIsTransparency": 1,
+          "maxTextureSize": 2048
+        },
+        {
+          "url": "game/Shape%20Textures/Interstage%203.png",
+          "ideal": 3,
+          "width": 220,
+          "height": 45,
+          "filterMode": 1,
+          "wrapU": 1,
+          "wrapV": 1,
+          "sRGBTexture": 1,
+          "enableMipMap": 0,
+          "alphaIsTransparency": 1,
+          "maxTextureSize": 2048
+        },
+        {
+          "url": "game/Shape%20Textures/Interstage%204.png",
+          "ideal": 4,
+          "width": 280,
+          "height": 45,
+          "filterMode": 1,
+          "wrapU": 1,
+          "wrapV": 1,
+          "sRGBTexture": 1,
+          "enableMipMap": 0,
+          "alphaIsTransparency": 1,
+          "maxTextureSize": 2048
+        },
+        {
+          "url": "game/Shape%20Textures/Interstage%205.png",
+          "ideal": 5,
+          "width": 340,
+          "height": 45,
+          "filterMode": 1,
+          "wrapU": 1,
+          "wrapV": 1,
+          "sRGBTexture": 1,
+          "enableMipMap": 0,
+          "alphaIsTransparency": 1,
+          "maxTextureSize": 2048
+        },
+        {
+          "url": "game/Shape%20Textures/Interstage%206.png",
+          "ideal": 6,
+          "width": 400,
+          "height": 45,
+          "filterMode": 1,
+          "wrapU": 1,
+          "wrapV": 1,
+          "sRGBTexture": 1,
+          "enableMipMap": 0,
+          "alphaIsTransparency": 1,
+          "maxTextureSize": 2048
+        }
+      ],
+      "border_Bottom": {
+        "uvSize": 0.5,
+        "sizeMode": 1,
+        "size": 0.3
+      },
+      "border_Top": {
+        "uvSize": 0.5,
+        "sizeMode": 1,
+        "size": 0.3
+      },
+      "center": {
+        "scaleLogoToFit": 0,
+        "mode": 0,
+        "sizeMode": 0,
+        "size": 0.5,
+        "logoHeightPercent": 0.5
+      },
+      "fixedWidth": 0,
+      "width": 1,
+      "flipToLight_X": 1,
+      "flipToLight_Y": 1,
+      "metalTexture": 0,
+      "tags": [],
+      "pack_Redstone_Atlas": 0,
+      "shadow": "Smooth"
+    },
+    {
+      "id": "Interstage",
+      "label": "Interstage",
+      "asset": "Shape Textures/Interstage.asset",
+      "images": [
+        {
+          "url": "game/Shape%20Textures/Interstage%201.png",
+          "ideal": 1,
+          "width": 160,
+          "height": 45,
+          "filterMode": 1,
+          "wrapU": 1,
+          "wrapV": 1,
+          "sRGBTexture": 1,
+          "enableMipMap": 0,
+          "alphaIsTransparency": 1,
+          "maxTextureSize": 2048
+        },
+        {
+          "url": "game/Shape%20Textures/Interstage%202.png",
+          "ideal": 2,
+          "width": 160,
+          "height": 45,
+          "filterMode": 1,
+          "wrapU": 1,
+          "wrapV": 1,
+          "sRGBTexture": 1,
+          "enableMipMap": 0,
+          "alphaIsTransparency": 1,
+          "maxTextureSize": 2048
+        },
+        {
+          "url": "game/Shape%20Textures/Interstage%203.png",
+          "ideal": 3,
+          "width": 220,
+          "height": 45,
+          "filterMode": 1,
+          "wrapU": 1,
+          "wrapV": 1,
+          "sRGBTexture": 1,
+          "enableMipMap": 0,
+          "alphaIsTransparency": 1,
+          "maxTextureSize": 2048
+        },
+        {
+          "url": "game/Shape%20Textures/Interstage%204.png",
+          "ideal": 4,
+          "width": 280,
+          "height": 45,
+          "filterMode": 1,
+          "wrapU": 1,
+          "wrapV": 1,
+          "sRGBTexture": 1,
+          "enableMipMap": 0,
+          "alphaIsTransparency": 1,
+          "maxTextureSize": 2048
+        },
+        {
+          "url": "game/Shape%20Textures/Interstage%205.png",
+          "ideal": 5,
+          "width": 340,
+          "height": 45,
+          "filterMode": 1,
+          "wrapU": 1,
+          "wrapV": 1,
+          "sRGBTexture": 1,
+          "enableMipMap": 0,
+          "alphaIsTransparency": 1,
+          "maxTextureSize": 2048
+        },
+        {
+          "url": "game/Shape%20Textures/Interstage%206.png",
+          "ideal": 6,
+          "width": 400,
+          "height": 45,
+          "filterMode": 1,
+          "wrapU": 1,
+          "wrapV": 1,
+          "sRGBTexture": 1,
+          "enableMipMap": 0,
+          "alphaIsTransparency": 1,
+          "maxTextureSize": 2048
+        }
+      ],
+      "border_Bottom": {
+        "uvSize": 0.5,
+        "sizeMode": 1,
+        "size": 0
+      },
+      "border_Top": {
+        "uvSize": 0.5,
+        "sizeMode": 1,
+        "size": 0.3
+      },
+      "center": {
+        "scaleLogoToFit": 0,
+        "mode": 0,
+        "sizeMode": 0,
+        "size": 0.5,
+        "logoHeightPercent": 0.5
+      },
+      "fixedWidth": 0,
+      "width": 1,
+      "flipToLight_X": 1,
+      "flipToLight_Y": 1,
+      "metalTexture": 0,
+      "tags": [],
+      "pack_Redstone_Atlas": 0,
+      "shadow": "Smooth"
+    },
+    {
+      "id": "Nozzle_4",
+      "label": "Nozzle_4",
+      "asset": "Shape Textures/Nozzle_4.asset",
+      "images": [
+        {
+          "url": "game/Shape%20Textures/Nozzle_4.png",
+          "ideal": 0,
+          "width": 10,
+          "height": 235,
+          "filterMode": 1,
+          "wrapU": 1,
+          "wrapV": 1,
+          "sRGBTexture": 1,
+          "enableMipMap": 0,
+          "alphaIsTransparency": 1,
+          "maxTextureSize": 2048
+        }
+      ],
+      "border_Bottom": {
+        "uvSize": 0,
+        "sizeMode": 1,
+        "size": 0
+      },
+      "border_Top": {
+        "uvSize": 0,
+        "sizeMode": 1,
+        "size": 0
+      },
+      "center": {
+        "scaleLogoToFit": 0,
+        "mode": 0,
+        "sizeMode": 1,
+        "size": 5,
+        "logoHeightPercent": 0.5
+      },
+      "fixedWidth": 0,
+      "width": 1,
+      "flipToLight_X": 1,
+      "flipToLight_Y": 1,
+      "metalTexture": 0,
+      "tags": [],
+      "pack_Redstone_Atlas": 0,
+      "shadow": "Faced"
+    },
+    {
+      "id": "Rivets",
+      "label": "Rivets",
+      "asset": "Shape Textures/Rivets.asset",
+      "images": [
+        {
+          "url": "game/Shape%20Textures/Rivets%201.png",
+          "ideal": 1,
+          "width": 120,
+          "height": 5,
+          "filterMode": 1,
+          "wrapU": 1,
+          "wrapV": 1,
+          "sRGBTexture": 1,
+          "enableMipMap": 0,
+          "alphaIsTransparency": 1,
+          "maxTextureSize": 2048
+        },
+        {
+          "url": "game/Shape%20Textures/Rivets%202.png",
+          "ideal": 2,
+          "width": 150,
+          "height": 5,
+          "filterMode": 1,
+          "wrapU": 1,
+          "wrapV": 1,
+          "sRGBTexture": 1,
+          "enableMipMap": 0,
+          "alphaIsTransparency": 1,
+          "maxTextureSize": 2048
+        },
+        {
+          "url": "game/Shape%20Textures/Rivets%203.png",
+          "ideal": 3,
+          "width": 195,
+          "height": 5,
+          "filterMode": 1,
+          "wrapU": 1,
+          "wrapV": 1,
+          "sRGBTexture": 1,
+          "enableMipMap": 0,
+          "alphaIsTransparency": 1,
+          "maxTextureSize": 2048
+        },
+        {
+          "url": "game/Shape%20Textures/Rivets%204.png",
+          "ideal": 4,
+          "width": 285,
+          "height": 5,
+          "filterMode": 1,
+          "wrapU": 1,
+          "wrapV": 1,
+          "sRGBTexture": 1,
+          "enableMipMap": 0,
+          "alphaIsTransparency": 1,
+          "maxTextureSize": 2048
+        },
+        {
+          "url": "game/Shape%20Textures/Rivets%205.png",
+          "ideal": 5,
+          "width": 330,
+          "height": 5,
+          "filterMode": 1,
+          "wrapU": 1,
+          "wrapV": 1,
+          "sRGBTexture": 1,
+          "enableMipMap": 0,
+          "alphaIsTransparency": 1,
+          "maxTextureSize": 2048
+        },
+        {
+          "url": "game/Shape%20Textures/Rivets%206.png",
+          "ideal": 6,
+          "width": 375,
+          "height": 5,
+          "filterMode": 1,
+          "wrapU": 1,
+          "wrapV": 1,
+          "sRGBTexture": 1,
+          "enableMipMap": 0,
+          "alphaIsTransparency": 1,
+          "maxTextureSize": 2048
+        }
+      ],
+      "border_Bottom": {
+        "uvSize": 0.5,
+        "sizeMode": 1,
+        "size": 0
+      },
+      "border_Top": {
+        "uvSize": 0.5,
+        "sizeMode": 1,
+        "size": 0
+      },
+      "center": {
+        "scaleLogoToFit": 0,
+        "mode": 0,
+        "sizeMode": 0,
+        "size": 0.5,
+        "logoHeightPercent": 0.5
+      },
+      "fixedWidth": 0,
+      "width": 1,
+      "flipToLight_X": 1,
+      "flipToLight_Y": 1,
+      "metalTexture": 0,
+      "tags": [
+        "cone",
+        "tank",
+        "fairing"
+      ],
+      "pack_Redstone_Atlas": 0,
+      "shadow": "Smooth"
+    },
+    {
+      "id": "Strut 2",
+      "label": "Strut 2",
+      "asset": "Shape Textures/Strut 2.asset",
+      "images": [
+        {
+          "url": "game/Shape%20Textures/Flat.png",
+          "ideal": 0,
+          "width": 50,
+          "height": 50,
+          "filterMode": 1,
+          "wrapU": 1,
+          "wrapV": 1,
+          "sRGBTexture": 1,
+          "enableMipMap": 0,
+          "alphaIsTransparency": 1,
+          "maxTextureSize": 2048
+        }
+      ],
+      "border_Bottom": {
+        "uvSize": 0,
+        "sizeMode": 0,
+        "size": 0.5
+      },
+      "border_Top": {
+        "uvSize": 0,
+        "sizeMode": 0,
+        "size": 0.5
+      },
+      "center": {
+        "scaleLogoToFit": 0,
+        "mode": 0,
+        "sizeMode": 0,
+        "size": 0.5,
+        "logoHeightPercent": 0.5
+      },
+      "fixedWidth": 0,
+      "width": 1,
+      "flipToLight_X": 0,
+      "flipToLight_Y": 0,
+      "metalTexture": 0,
+      "tags": [],
+      "pack_Redstone_Atlas": 0,
+      "shadow": "Strut"
+    },
+    {
+      "id": "Strut 3",
+      "label": "Strut 3",
+      "asset": "Shape Textures/Strut 3.asset",
+      "images": [
+        {
+          "url": "game/Shape%20Textures/Flat.png",
+          "ideal": 0,
+          "width": 50,
+          "height": 50,
+          "filterMode": 1,
+          "wrapU": 1,
+          "wrapV": 1,
+          "sRGBTexture": 1,
+          "enableMipMap": 0,
+          "alphaIsTransparency": 1,
+          "maxTextureSize": 2048
+        }
+      ],
+      "border_Bottom": {
+        "uvSize": 0,
+        "sizeMode": 1,
+        "size": 0.125
+      },
+      "border_Top": {
+        "uvSize": 0,
+        "sizeMode": 1,
+        "size": 0.125
+      },
+      "center": {
+        "scaleLogoToFit": 0,
+        "mode": 0,
+        "sizeMode": 1,
+        "size": 0.25,
+        "logoHeightPercent": 0.5
+      },
+      "fixedWidth": 0,
+      "width": 1,
+      "flipToLight_X": 0,
+      "flipToLight_Y": 0,
+      "metalTexture": 0,
+      "tags": [],
+      "pack_Redstone_Atlas": 0,
+      "shadow": "Strut_Shade 2"
+    },
+    {
+      "id": "Strut",
+      "label": "Strut",
+      "asset": "Shape Textures/Strut.asset",
+      "images": [
+        {
+          "url": "game/Shape%20Textures/Flat.png",
+          "ideal": 0,
+          "width": 50,
+          "height": 50,
+          "filterMode": 1,
+          "wrapU": 1,
+          "wrapV": 1,
+          "sRGBTexture": 1,
+          "enableMipMap": 0,
+          "alphaIsTransparency": 1,
+          "maxTextureSize": 2048
+        }
+      ],
+      "border_Bottom": {
+        "uvSize": 0,
+        "sizeMode": 1,
+        "size": 0.125
+      },
+      "border_Top": {
+        "uvSize": 0,
+        "sizeMode": 1,
+        "size": 0.125
+      },
+      "center": {
+        "scaleLogoToFit": 0,
+        "mode": 0,
+        "sizeMode": 1,
+        "size": 0.25,
+        "logoHeightPercent": 0.5
+      },
+      "fixedWidth": 0,
+      "width": 1,
+      "flipToLight_X": 0,
+      "flipToLight_Y": 0,
+      "metalTexture": 0,
+      "tags": [],
+      "pack_Redstone_Atlas": 0,
+      "shadow": "Strut_Shade"
+    }
+  ],
+  "shadows": [
+    {
+      "id": "Faced",
+      "label": "Faced",
+      "asset": "Shadow Textures/Faced.asset",
+      "images": [
+        {
+          "url": "game/Shadow%20Textures/Smooth%202.png",
+          "ideal": 0.1,
+          "width": 100,
+          "height": 10,
+          "filterMode": 1,
+          "wrapU": 1,
+          "wrapV": 1,
+          "sRGBTexture": 1,
+          "enableMipMap": 0,
+          "alphaIsTransparency": 1,
+          "maxTextureSize": 2048
+        }
+      ],
+      "border_Bottom": {
+        "uvSize": 0,
+        "sizeMode": 0,
+        "size": 0.5
+      },
+      "border_Top": {
+        "uvSize": 0,
+        "sizeMode": 0,
+        "size": 0.5
+      },
+      "center": {
+        "scaleLogoToFit": 0,
+        "mode": 0,
+        "sizeMode": 0,
+        "size": 0.5,
+        "logoHeightPercent": 0.5
+      },
+      "fixedWidth": 0,
+      "width": 1,
+      "flipToLight_X": 1,
+      "flipToLight_Y": 0,
+      "metalTexture": 0,
+      "tags": [],
+      "pack_Redstone_Atlas": 0
+    },
+    {
+      "id": "Flat_Shadow",
+      "label": "Flat_Shadow",
+      "asset": "Shadow Textures/Flat_Shadow.asset",
+      "images": [
+        {
+          "url": "game/Shadow%20Textures/Flat_Shadow.png",
+          "ideal": 0,
+          "width": 50,
+          "height": 50,
+          "filterMode": 1,
+          "wrapU": 1,
+          "wrapV": 1,
+          "sRGBTexture": 1,
+          "enableMipMap": 0,
+          "alphaIsTransparency": 1,
+          "maxTextureSize": 2048
+        }
+      ],
+      "border_Bottom": {
+        "uvSize": 0,
+        "sizeMode": 0,
+        "size": 0.5
+      },
+      "border_Top": {
+        "uvSize": 0,
+        "sizeMode": 0,
+        "size": 0.5
+      },
+      "center": {
+        "scaleLogoToFit": 0,
+        "sizeMode": 0,
+        "size": 0.5
+      },
+      "fixedWidth": 0,
+      "width": 1,
+      "flipToLight_X": 1,
+      "flipToLight_Y": 0,
+      "metalTexture": 0,
+      "tags": [],
+      "pack_Redstone_Atlas": 0
+    },
+    {
+      "id": "Smooth 4",
+      "label": "Smooth 4",
+      "asset": "Shadow Textures/Smooth 4.asset",
+      "images": [
+        {
+          "url": "game/Shadow%20Textures/Smooth%204.png",
+          "ideal": 0,
+          "width": 120,
+          "height": 10,
+          "filterMode": 1,
+          "wrapU": 1,
+          "wrapV": 1,
+          "sRGBTexture": 1,
+          "enableMipMap": 0,
+          "alphaIsTransparency": 1,
+          "maxTextureSize": 2048
+        }
+      ],
+      "border_Bottom": {
+        "uvSize": 0,
+        "sizeMode": 0,
+        "size": 0.5
+      },
+      "border_Top": {
+        "uvSize": 0,
+        "sizeMode": 0,
+        "size": 0.5
+      },
+      "center": {
+        "scaleLogoToFit": 0,
+        "mode": 0,
+        "sizeMode": 0,
+        "size": 0.5,
+        "logoHeightPercent": 0.5
+      },
+      "fixedWidth": 0,
+      "width": 1,
+      "flipToLight_X": 1,
+      "flipToLight_Y": 0,
+      "metalTexture": 0,
+      "tags": [],
+      "pack_Redstone_Atlas": 0
+    },
+    {
+      "id": "Smooth",
+      "label": "Smooth",
+      "asset": "Shadow Textures/Smooth.asset",
+      "images": [
+        {
+          "url": "game/Shadow%20Textures/Smooth%201.5.png",
+          "ideal": 1.5,
+          "width": 80,
+          "height": 10,
+          "filterMode": 1,
+          "wrapU": 1,
+          "wrapV": 1,
+          "sRGBTexture": 1,
+          "enableMipMap": 0,
+          "alphaIsTransparency": 1,
+          "maxTextureSize": 2048
+        },
+        {
+          "url": "game/Shadow%20Textures/Smooth%202.png",
+          "ideal": 2,
+          "width": 100,
+          "height": 10,
+          "filterMode": 1,
+          "wrapU": 1,
+          "wrapV": 1,
+          "sRGBTexture": 1,
+          "enableMipMap": 0,
+          "alphaIsTransparency": 1,
+          "maxTextureSize": 2048
+        },
+        {
+          "url": "game/Shadow%20Textures/Smooth%204.png",
+          "ideal": 4,
+          "width": 120,
+          "height": 10,
+          "filterMode": 1,
+          "wrapU": 1,
+          "wrapV": 1,
+          "sRGBTexture": 1,
+          "enableMipMap": 0,
+          "alphaIsTransparency": 1,
+          "maxTextureSize": 2048
+        },
+        {
+          "url": "game/Shadow%20Textures/Smooth%206.png",
+          "ideal": 6,
+          "width": 120,
+          "height": 10,
+          "filterMode": 1,
+          "wrapU": 1,
+          "wrapV": 1,
+          "sRGBTexture": 1,
+          "enableMipMap": 0,
+          "alphaIsTransparency": 1,
+          "maxTextureSize": 2048
+        }
+      ],
+      "border_Bottom": {
+        "uvSize": 0,
+        "sizeMode": 0,
+        "size": 0.5
+      },
+      "border_Top": {
+        "uvSize": 0,
+        "sizeMode": 0,
+        "size": 0.5
+      },
+      "center": {
+        "scaleLogoToFit": 0,
+        "mode": 0,
+        "sizeMode": 0,
+        "size": 0.5,
+        "logoHeightPercent": 0.5
+      },
+      "fixedWidth": 0,
+      "width": 1,
+      "flipToLight_X": 1,
+      "flipToLight_Y": 0,
+      "metalTexture": 0,
+      "tags": [],
+      "pack_Redstone_Atlas": 0
+    },
+    {
+      "id": "Strut",
+      "label": "Strut",
+      "asset": "Shadow Textures/Strut.asset",
+      "images": [
+        {
+          "url": "game/Shadow%20Textures/Strut.png",
+          "ideal": 0,
+          "width": 28,
+          "height": 33,
+          "filterMode": 1,
+          "wrapU": 1,
+          "wrapV": 1,
+          "sRGBTexture": 1,
+          "enableMipMap": 0,
+          "alphaIsTransparency": 1,
+          "maxTextureSize": 2048
+        }
+      ],
+      "border_Bottom": {
+        "uvSize": 0,
+        "sizeMode": 0,
+        "size": 0.5
+      },
+      "border_Top": {
+        "uvSize": 0,
+        "sizeMode": 0,
+        "size": 0.5
+      },
+      "center": {
+        "scaleLogoToFit": 0,
+        "mode": 0,
+        "sizeMode": 0,
+        "size": 0.5,
+        "logoHeightPercent": 0.5
+      },
+      "fixedWidth": 0,
+      "width": 1,
+      "flipToLight_X": 1,
+      "flipToLight_Y": 0,
+      "metalTexture": 0,
+      "tags": [],
+      "pack_Redstone_Atlas": 0
+    },
+    {
+      "id": "Strut_Shade 2",
+      "label": "Strut_Shade 2",
+      "asset": "Shadow Textures/Strut_Shade 2.asset",
+      "images": [
+        {
+          "url": "game/Shadow%20Textures/Strut_Shade_2.png",
+          "ideal": 0,
+          "width": 150,
+          "height": 349,
+          "filterMode": 1,
+          "wrapU": 1,
+          "wrapV": 1,
+          "sRGBTexture": 1,
+          "enableMipMap": 0,
+          "alphaIsTransparency": 0,
+          "maxTextureSize": 2048
+        }
+      ],
+      "border_Bottom": {
+        "uvSize": 0.215,
+        "sizeMode": 0,
+        "size": 0.5
+      },
+      "border_Top": {
+        "uvSize": 0.215,
+        "sizeMode": 0,
+        "size": 0.5
+      },
+      "center": {
+        "scaleLogoToFit": 0,
+        "mode": 2,
+        "sizeMode": 0,
+        "size": 1,
+        "logoHeightPercent": 0.5
+      },
+      "fixedWidth": 0,
+      "width": 1,
+      "flipToLight_X": 1,
+      "flipToLight_Y": 1,
+      "metalTexture": 0,
+      "tags": [],
+      "pack_Redstone_Atlas": 0
+    },
+    {
+      "id": "Strut_Shade",
+      "label": "Strut_Shade",
+      "asset": "Shadow Textures/Strut_Shade.asset",
+      "images": [
+        {
+          "url": "game/Shadow%20Textures/Strut_Shade.png",
+          "ideal": 0,
+          "width": 100,
+          "height": 200,
+          "filterMode": 1,
+          "wrapU": 1,
+          "wrapV": 1,
+          "sRGBTexture": 1,
+          "enableMipMap": 0,
+          "alphaIsTransparency": 0,
+          "maxTextureSize": 2048
+        }
+      ],
+      "border_Bottom": {
+        "uvSize": 0.25,
+        "sizeMode": 1,
+        "size": 0.25
+      },
+      "border_Top": {
+        "uvSize": 0.25,
+        "sizeMode": 1,
+        "size": 0.25
+      },
+      "center": {
+        "scaleLogoToFit": 0,
+        "mode": 2,
+        "sizeMode": 1,
+        "size": 0.5,
+        "logoHeightPercent": 0.5
+      },
+      "fixedWidth": 0,
+      "width": 1,
+      "flipToLight_X": 1,
+      "flipToLight_Y": 1,
+      "metalTexture": 0,
+      "tags": [],
+      "pack_Redstone_Atlas": 0
+    }
+  ],
+  "source": {
+    "repo": "https://github.com/Stef-Moroyna/Spaceflight-Simulator--ModdingToolkit",
+    "prefab": "Resources/Parts/Fuel Tank.prefab",
+    "material": "Materials/Part 1.mat",
+    "shader": "Materials/Shaders/Part.shader",
+    "shaderName": "SFS/Part",
+    "shapeGain": 1.9,
+    "textureRoot": "Resources/Part Textures"
+  }
+}

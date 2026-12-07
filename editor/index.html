@@ -1,0 +1,728 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="为航天模拟器绘制零件轮廓、材质和贴花。">
+  <title>零件贴图编辑器 · 航天模拟器</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-brand" viewBox="0 0 24 24"><path d="M3 8V3h5m8 0h5v5m0 8v5h-5m-8 0H3v-5M12 3v18M8.5 16v-5l3.5-4 3.5 4v5z"/></symbol>
+    <symbol id="i-select" viewBox="0 0 24 24"><path d="M6 3.5v15l4-4 3.1 6 2.8-1.5-3-5.6h5.8z"/></symbol>
+    <symbol id="i-box-select" viewBox="0 0 24 24"><path d="M4 8V4h4m8 0h4v4m0 8v4h-4m-8 0H4v-4m7 4h2m-2-16h2M4 11v2m16-2v2"/></symbol>
+    <symbol id="i-group" viewBox="0 0 24 24"><path d="M4 8V4h4m8 0h4v4m0 8v4h-4m-8 0H4v-4"/><path d="M8 8h5v5H8zm5 3h3v5h-5v-3"/></symbol>
+    <symbol id="i-component" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9zm0 9 8-4.5M12 12v9M4 7.5l8 4.5m-4-6.75 8 4.5"/></symbol>
+    <symbol id="i-station" viewBox="0 0 24 24"><path d="M12 3v18M4 12h16M5.5 10.5v3m13-3v3"/><circle cx="12" cy="12" r="2.5"/></symbol>
+    <symbol id="i-rect" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="1"/></symbol>
+    <symbol id="i-solar" viewBox="0 0 24 24"><path d="M9 9h6v6H9zM2 5h5v14H2zM17 5h5v14h-5zM7 12h2m6 0h2M2 12h5m10 0h5"/></symbol>
+    <symbol id="i-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></symbol>
+    <symbol id="i-line" viewBox="0 0 24 24"><path d="m5 19 14-14"/><circle cx="5" cy="19" r="1"/><circle cx="19" cy="5" r="1"/></symbol>
+    <symbol id="i-measure" viewBox="0 0 24 24"><path d="m3.5 15 11.6-11.6 5.5 5.5L9 20.5zM8.2 10.5l2.1 2.1m1-5.2 2.2 2.2m1-5.2 2.1 2.1"/></symbol>
+    <symbol id="i-pan" viewBox="0 0 24 24"><path d="M8 12V6a1.4 1.4 0 0 1 2.8 0v5-7a1.4 1.4 0 0 1 2.8 0v7-5a1.4 1.4 0 0 1 2.8 0v6-3a1.4 1.4 0 0 1 2.8 0v6.3a6 6 0 0 1-6 6H12c-2 0-3.3-1-4.6-2.5l-3.2-3.9a1.4 1.4 0 0 1 2.1-1.8l1.7 1.6z"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 9.3h16M4 14.7h16M9.3 4v16m5.4-16v16"/></symbol>
+    <symbol id="i-snap" viewBox="0 0 24 24"><path d="M5 4h4v9a3 3 0 0 0 6 0V4h4v9a7 7 0 0 1-14 0zm0 5h4m6 0h4"/></symbol>
+    <symbol id="i-collision" viewBox="0 0 24 24"><path d="m7 5 10-1 3 10-6 6-9-4z"/><path d="M7 5h.01M17 4h.01M20 14h.01M14 20h.01M5 16h.01" stroke-width="3"/></symbol>
+    <symbol id="i-reference" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4"/><circle cx="15.5" cy="9" r="1.4"/></symbol>
+    <symbol id="i-symmetry" viewBox="0 0 24 24"><path d="M12 3v3m0 3v2m0 2v2m0 3v3M8 6 3 12l5 6zm8 0 5 6-5 6z"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-fit" viewBox="0 0 24 24"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/><path d="M9 12h6m-3-3v6"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V4m-5 5 5-5 5 5"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v16m-5-5 5 5 5-5"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="m14 3 7 7-2 2-2-1-3 3 1 3-2 2-8-8 2-2 3 1 3-3-1-2zm-4 13-6 5"/></symbol>
+    <symbol id="i-delete" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12c2.4-4 5.6-6 9.5-6s7.1 2 9.5 6c-2.4 4-5.6 6-9.5 6s-7.1-2-9.5-6z"/><circle cx="12" cy="12" r="2.6"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="m4 4 16 16m-5.1-2.4a10.4 10.4 0 0 1-2.9.4c-3.9 0-7.1-2-9.5-6 1.1-1.8 2.3-3.2 3.7-4.2m3-1.4A11 11 0 0 1 12 6c3.9 0 7.1 2 9.5 6a14.1 14.1 0 0 1-2.6 3.1m-5.1-5.1a2.6 2.6 0 0 0-3.6 3.6"/></symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24"><path d="m5 16-1 4 4-1L20 7l-3-3zm9-9 3 3"/></symbol>
+    <symbol id="i-open" viewBox="0 0 24 24"><path d="M4 19V6a1 1 0 0 1 1-1h5l2 2h6a1 1 0 0 1 1 1v2M4 19l2.5-9H21l-2.5 9z"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 4h12l2 2v14H5zM8 4v6h8V4M8 20v-7h8v7"/></symbol>
+    <symbol id="i-export" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 5 4 10l5 5m-5-5h10a5 5 0 0 1 0 10h-2"/></symbol>
+    <symbol id="i-redo" viewBox="0 0 24 24"><path d="m15 5 5 5-5 5m5-5H10a5 5 0 0 0 0 10h2"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 8a8 8 0 1 1 0 8M4 4v4h4"/></symbol>
+    <symbol id="i-profile" viewBox="0 0 24 24"><path d="M12 3v18m-5-3-2-5 2-5 3-3h4l3 3 2 5-2 5z"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m4 9 8-5 8 5-8 5zm0 4 8 5 8-5m-16 4 8 5 8-5"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4"/><circle cx="15" cy="9" r="1"/></symbol>
+    <symbol id="i-brush" viewBox="0 0 24 24"><path d="m10 14 8-10 2-1 1 1-1 2-8 10m-2-2 2 2m-2-2c-5-2-4 5-7 6 4 1 9 1 9-4"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M5 6h5m4 0h5M5 12h10m4 0h0M5 18h2m4 0h8"/><circle cx="12" cy="6" r="2"/><circle cx="17" cy="12" r="2"/><circle cx="9" cy="18" r="2"/></symbol>
+    <symbol id="i-material" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16c-2-4-2-12 0-16Zm0 0a8 8 0 0 1 0 16"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+  </svg>
+
+  <div class="editor-shell">
+    <header class="topbar">
+      <div class="identity">
+        <div class="brand-mark"><svg><use href="#i-brand"></use></svg></div>
+        <div class="identity-text">
+          <h1>零件贴图编辑器</h1>
+          <span>航天模拟器</span>
+        </div>
+      </div>
+      <div class="project-field">
+        <label for="project-name">项目</label>
+        <input id="project-name" class="project-name" type="text" spellcheck="false" value="未命名零件" aria-label="项目名称">
+      </div>
+      <div class="project-actions" aria-label="项目操作">
+        <button id="project-import" class="command" type="button" title="打开项目 JSON"><svg><use href="#i-open"></use></svg><span>打开</span></button>
+        <input id="project-import-file" type="file" accept="application/json,.json" hidden>
+        <button id="part-json-export" class="command" type="button" title="保存当前零件 JSON"><svg aria-hidden="true"><use href="#i-save"></use></svg><span>保存零件 JSON</span></button>
+        <button id="project-export" class="command" type="button" title="保存整张装配图 JSON"><svg aria-hidden="true"><use href="#i-component"></use></svg><span>保存装配图</span></button>
+        <button id="project-reset" class="icon-button reset-command" type="button" title="重置项目" aria-label="重置项目"><svg><use href="#i-reset"></use></svg></button>
+        <div class="export-group">
+          <label for="export-density" class="sr-only">导出分辨率（像素每米）</label>
+          <select id="export-density" title="导出分辨率">
+            <option value="64">64 px/m</option>
+            <option value="112" selected>112 px/m</option>
+            <option value="128">128 px/m</option>
+            <option value="256">256 px/m</option>
+          </select>
+          <button id="png-export" class="command primary-command" type="button" title="将整组油箱合成一张透明 PNG"><svg><use href="#i-export"></use></svg><span>导出 PNG</span></button>
+        </div>
+      </div>
+    </header>
+
+    <div class="workbar">
+      <div class="bar-group history-controls" aria-label="编辑历史">
+        <button id="undo" class="icon-button" type="button" title="撤销（Ctrl+Z）" aria-label="撤销" disabled><svg><use href="#i-undo"></use></svg></button>
+        <button id="redo" class="icon-button" type="button" title="重做（Ctrl+Shift+Z）" aria-label="重做" disabled><svg><use href="#i-redo"></use></svg></button>
+      </div>
+      <div class="bar-group guide-controls" aria-label="绘图辅助">
+        <button id="grid-toggle" class="command toggle-button" type="button" title="显示网格" aria-label="显示网格" aria-pressed="true"><svg><use href="#i-grid"></use></svg><span>网格</span></button>
+        <button id="snap-toggle" class="command toggle-button" type="button" title="吸附到网格" aria-label="吸附到网格" aria-pressed="true"><svg><use href="#i-snap"></use></svg><span>吸附</span></button>
+        <label for="grid-step" class="sr-only">网格间距</label>
+        <select id="grid-step" title="网格间距">
+          <option value="0.125">0.125 m</option>
+          <option value="0.25" selected>0.25 m</option>
+          <option value="0.5">0.5 m</option>
+          <option value="1">1 m</option>
+          <option value="2">2 m</option>
+          <option value="5">5 m</option>
+        </select>
+        <button id="collision-toggle" class="command toggle-button" type="button" title="显示碰撞体" aria-label="显示碰撞体" aria-pressed="false"><svg><use href="#i-collision"></use></svg><span>碰撞体</span></button>
+        <button id="reference-toggle" class="command toggle-button reference-toggle" type="button" title="实物参考底图" aria-label="实物参考底图" aria-expanded="false" aria-controls="reference-panel"><svg aria-hidden="true"><use href="#i-reference"></use></svg><span>底图</span></button>
+        <button id="symmetry-toggle" class="command toggle-button symmetry-toggle" type="button" title="左右对称" aria-label="左右对称" aria-expanded="false" aria-controls="symmetry-panel"><svg aria-hidden="true"><use href="#i-symmetry"></use></svg><span>对称</span></button>
+      </div>
+      <div class="bar-group solar-open-group">
+        <button id="hinge-rotate" class="command toggle-button" type="button" aria-pressed="false" title="选定零件后，在画布点一个旋转锚点"><svg aria-hidden="true"><use href="#i-station"></use></svg><span>旋转铰链</span></button>
+        <button id="hinge-fold" class="command toggle-button" type="button" aria-pressed="false" title="选定零件后，在画布拖出一条翻折线"><svg aria-hidden="true"><use href="#i-line"></use></svg><span>翻折铰链</span></button>
+        <button id="hinge-sequence-open" class="command toggle-button" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="hinge-sequence-dialog"><svg aria-hidden="true"><use href="#i-layers"></use></svg><span>铰链步骤</span></button>
+        <button id="solar-animation-open" class="command toggle-button" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="solar-animation-dialog"><svg aria-hidden="true"><use href="#i-solar"></use></svg><span>太阳翼动画</span></button>
+      </div>
+      <div class="bar-group viewport-controls" aria-label="视图控制">
+        <label for="view-width" class="view-width-label">视图宽度</label>
+        <span class="number-field view-width-field"><input id="view-width" type="number" min="0.5" max="500" step="0.25" value="8" aria-label="视图宽度"><span>m</span></span>
+        <div class="zoom-control" aria-label="缩放">
+          <button id="zoom-out" class="icon-button" type="button" title="缩小" aria-label="缩小"><svg><use href="#i-minus"></use></svg></button>
+          <output id="zoom-level">100%</output>
+          <button id="zoom-in" class="icon-button" type="button" title="放大" aria-label="放大"><svg><use href="#i-plus"></use></svg></button>
+        </div>
+        <button id="zoom-fit" class="command fit-command" type="button" title="适应画布" aria-label="适应画布"><svg><use href="#i-fit"></use></svg><span>适应</span></button>
+      </div>
+    </div>
+
+    <main class="workspace">
+      <nav class="toolrail" aria-label="绘图工具">
+        <button class="tool-button" data-tool="select" type="button" title="选择（V）" aria-pressed="true"><svg><use href="#i-select"></use></svg><span>选择</span><kbd>V</kbd></button>
+        <button class="tool-button" data-tool="box" type="button" title="框选（Q）" aria-keyshortcuts="Q" aria-pressed="false"><svg aria-hidden="true"><use href="#i-box-select"></use></svg><span>框选</span><kbd>Q</kbd></button>
+        <button class="tool-button" data-tool="station" type="button" title="添加轮廓截面（A）" aria-pressed="false"><svg><use href="#i-station"></use></svg><span>截面</span><kbd>A</kbd></button>
+        <div class="toolrail-divider" aria-hidden="true"></div>
+        <button class="tool-button" data-tool="rect" type="button" title="矩形贴花（R）" aria-pressed="false"><svg><use href="#i-rect"></use></svg><span>矩形</span><kbd>R</kbd></button>
+        <button class="tool-button" data-tool="circle" type="button" title="圆形贴花（C）" aria-pressed="false"><svg><use href="#i-circle"></use></svg><span>圆形</span><kbd>C</kbd></button>
+        <button class="tool-button" data-tool="line" type="button" title="线条贴花（L）" aria-pressed="false"><svg><use href="#i-line"></use></svg><span>线条</span><kbd>L</kbd></button>
+        <button class="tool-button" data-tool="brush" type="button" title="在油箱表面画贴图（B）" aria-pressed="false"><svg><use href="#i-brush"></use></svg><span>画笔</span><kbd>B</kbd></button>
+        <div class="toolrail-divider" aria-hidden="true"></div>
+        <button class="tool-button" data-tool="measure" type="button" title="测量（M）" aria-pressed="false"><svg><use href="#i-measure"></use></svg><span>测量</span><kbd>M</kbd></button>
+        <button class="tool-button" data-tool="pan" type="button" title="平移（H）" aria-pressed="false"><svg><use href="#i-pan"></use></svg><span>平移</span><kbd>H</kbd></button>
+      </nav>
+
+      <aside class="tree-sidebar" aria-label="零件结构">
+        <section class="tree-section component-section" aria-labelledby="component-heading">
+          <div class="panel-heading">
+            <h2 id="component-heading"><svg aria-hidden="true"><use href="#i-component"></use></svg>装配零件</h2>
+            <div class="section-actions">
+              <button id="component-multi-toggle" class="command toggle-button component-multi-toggle" type="button" aria-pressed="false" aria-label="多选装配零件" aria-controls="component-list" title="选择多个装配零件。Ctrl 或 Command 可临时多选，Shift 可选择范围。">多选</button>
+              <button id="component-rename" class="icon-button" type="button" title="重命名装配零件（F2）" aria-label="重命名装配零件" aria-keyshortcuts="F2" disabled><svg aria-hidden="true"><use href="#i-pencil"></use></svg></button>
+              <button id="component-remove" class="icon-button" type="button" title="删除装配零件" aria-label="删除装配零件" aria-haspopup="dialog" disabled><svg aria-hidden="true"><use href="#i-delete"></use></svg></button>
+            </div>
+          </div>
+          <div class="tree-command-row component-create-controls">
+            <button id="component-add" class="command toggle-button" type="button">新建零件</button>
+            <button id="component-import" class="command toggle-button" type="button" title="从 JSON 文件导入装配零件">导入零件</button>
+            <input id="component-import-file" type="file" accept="application/json,.json" multiple hidden>
+            <button id="component-game-modules" class="command component-game-modules" type="button" aria-controls="game-module-panel" disabled><svg aria-hidden="true"><use href="#i-plus"></use></svg><span>添加属性</span></button>
+            <button id="component-attachments" class="command component-attachments" type="button" aria-controls="attachment-panel" disabled><svg aria-hidden="true"><use href="#i-line"></use></svg><span>连接点与边</span></button>
+          </div>
+          <div id="component-list" class="tree-list" role="group" aria-label="装配零件列表"></div>
+          <button id="component-root-drop" class="command component-root-drop" type="button" aria-disabled="true" aria-controls="component-list" title="拖动装配到此处，或将当前所选装配设为顶层"><svg aria-hidden="true"><use href="#i-up"></use></svg><span>拖到此处设为顶层</span></button>
+        </section>
+        <div id="component-list-resizer" class="component-list-resizer" role="separator" tabindex="0" aria-orientation="horizontal" aria-controls="component-list" aria-label="装配零件列表高度" aria-valuemin="46" aria-valuemax="480" aria-valuenow="142" aria-valuetext="142 像素" title="上下拖动调整装配列表高度，双击恢复默认"></div>
+        <section class="tree-section part-section" aria-labelledby="part-level-heading">
+          <div class="panel-heading">
+            <h2 id="part-level-heading"><svg aria-hidden="true"><use href="#i-profile"></use></svg>油箱层级</h2>
+            <div class="section-actions">
+              <button id="part-remove" class="icon-button" type="button" title="删除当前零件" aria-label="删除当前零件"><svg aria-hidden="true"><use href="#i-delete"></use></svg></button>
+            </div>
+          </div>
+          <div class="tree-command-row tank-create-controls">
+            <button id="part-add" class="command toggle-button" type="button"><svg><use href="#i-plus"></use></svg>添加油箱</button>
+            <button id="pipe-add" class="command toggle-button" type="button" title="添加可弯曲的上层管路" aria-label="添加管路油箱"><svg><use href="#i-plus"></use></svg>添加管路</button>
+            <button id="panel-add" class="command toggle-button" type="button" title="添加可变形并逐边虚化的面片"><svg aria-hidden="true"><use href="#i-plus"></use></svg>添加面片</button>
+          </div>
+          <div id="part-list" class="tree-list" role="group" aria-label="油箱层级列表"></div>
+          <div id="part-transfer-controls" class="part-transfer-controls" role="group" aria-label="更改装配归属" hidden>
+            <label class="field"><span>目标装配</span><select id="multi-destination" disabled><option value="">选择目标装配</option></select></label>
+            <button id="multi-move" class="command" type="button" disabled>移入装配</button>
+          </div>
+          <div class="part-stack-controls" role="group" aria-label="调整油箱层级">
+            <button id="part-up" class="icon-button" type="button" title="向前移一层" aria-label="向前移一层"><svg aria-hidden="true"><use href="#i-up"></use></svg></button>
+            <button id="part-down" class="icon-button" type="button" title="向后移一层" aria-label="向后移一层"><svg aria-hidden="true"><use href="#i-down"></use></svg></button>
+            <button id="part-front" class="command" type="button" title="将所选零件移到最前" disabled>置顶</button>
+            <button id="part-back" class="command" type="button" title="将所选零件移到最后" disabled>置底</button>
+            <button id="part-pin" class="command toggle-button part-pin" type="button" aria-pressed="false" aria-describedby="part-pin-hint" title="让所选零件保持在普通零件前方" disabled><svg aria-hidden="true"><use href="#i-pin"></use></svg><span id="part-pin-value">始终在最前</span></button>
+            <span id="part-pin-hint" class="sr-only">开启后，所选零件保持在普通零件前方。</span>
+          </div>
+        </section>
+        <section id="profile-section" class="tree-section">
+          <div class="panel-heading">
+            <h2><svg><use href="#i-profile"></use></svg>轮廓</h2>
+            <div class="section-actions">
+              <button id="profile-add" class="icon-button" type="button" title="添加轮廓" aria-label="添加轮廓"><svg><use href="#i-plus"></use></svg></button>
+              <button id="profile-remove" class="icon-button" type="button" title="删除轮廓" aria-label="删除轮廓"><svg><use href="#i-delete"></use></svg></button>
+            </div>
+          </div>
+          <div id="profile-list" class="tree-list" aria-label="轮廓列表"></div>
+        </section>
+        <section class="tree-section group-section" aria-labelledby="group-heading">
+          <div class="panel-heading">
+            <h2 id="group-heading"><svg aria-hidden="true"><use href="#i-group"></use></svg>组合</h2>
+            <output id="group-selection-count" class="group-selection-count" aria-live="polite"></output>
+          </div>
+          <div class="tree-command-row group-command-row">
+            <button id="group-create" class="command toggle-button" type="button" title="编组（Ctrl+G）" aria-keyshortcuts="Control+G" disabled><svg aria-hidden="true"><use href="#i-group"></use></svg><span>编组</span></button>
+            <button id="group-ungroup" class="command toggle-button" type="button" title="解组（Ctrl+Shift+G）" aria-keyshortcuts="Control+Shift+G" disabled><svg aria-hidden="true"><use href="#i-box-select"></use></svg><span>解组</span></button>
+          </div>
+          <div id="group-list" class="tree-list" aria-label="组合列表"></div>
+        </section>
+        <section class="tree-section layer-section" aria-labelledby="decal-layer-heading">
+          <div class="panel-heading">
+            <h2 id="decal-layer-heading"><svg aria-hidden="true"><use href="#i-layers"></use></svg>贴花图层</h2>
+            <div class="section-actions">
+              <button id="layer-add" class="icon-button" type="button" title="添加贴花图层" aria-label="添加贴花图层"><svg aria-hidden="true"><use href="#i-plus"></use></svg></button>
+              <button id="layer-remove" class="icon-button" type="button" title="删除贴花图层" aria-label="删除贴花图层"><svg aria-hidden="true"><use href="#i-delete"></use></svg></button>
+            </div>
+          </div>
+          <div class="tree-command-row">
+            <button id="image-add" class="command toggle-button" type="button" title="将 PNG、JPEG 或 WebP 图片作为当前油箱的贴花"><svg><use href="#i-image"></use></svg>导入贴图</button>
+            <input id="image-import-file" type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" hidden>
+          </div>
+          <div class="tree-command-row">
+            <label class="check-field" title="贴花置于零件上方"><input id="decals-on-top" type="checkbox" checked><span>贴花置顶</span></label>
+          </div>
+          <div id="layer-list" class="tree-list" role="group" aria-label="贴花图层列表" aria-keyshortcuts="Control+C Control+V Meta+C Meta+V" title="Ctrl+C 复制选中的贴花，Ctrl+V 粘贴到当前零件"></div>
+          <div class="layer-controls" role="group" aria-label="贴花图层顺序">
+            <button id="layer-up" class="command" type="button" title="上移贴花图层" aria-label="上移贴花图层"><svg aria-hidden="true"><use href="#i-up"></use></svg><span>上移</span></button>
+            <button id="layer-down" class="command" type="button" title="下移贴花图层" aria-label="下移贴花图层"><svg aria-hidden="true"><use href="#i-down"></use></svg><span>下移</span></button>
+          </div>
+        </section>
+      </aside>
+
+      <section id="viewport" class="viewport" aria-label="蓝图绘图区域">
+        <canvas id="scene-canvas" tabindex="0" aria-label="零件正视图绘图画布" aria-keyshortcuts="Control+C Control+V Meta+C Meta+V">当前浏览器需要支持 Canvas 才能编辑贴图。</canvas>
+        <div id="viewport-overlay" class="viewport-overlay" aria-hidden="true">
+          <div class="view-tag"><span></span>正视图</div>
+          <div class="view-axis"><span class="axis-y">Y</span><span class="axis-x">X</span></div>
+        </div>
+      </section>
+
+      <aside class="inspector" aria-label="属性、对称、底图和材质">
+        <section id="reference-panel" class="inspector-section reference-panel" aria-labelledby="reference-heading" hidden>
+          <div class="panel-heading"><h2 id="reference-heading"><svg aria-hidden="true"><use href="#i-reference"></use></svg>实物参考底图</h2></div>
+          <div class="reference-body">
+            <button id="reference-import" class="command reference-import" type="button"><svg aria-hidden="true"><use href="#i-open"></use></svg><span>导入／替换图片</span></button>
+            <input id="reference-file" type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" hidden>
+            <div class="reference-opacity-field">
+              <label for="parts-preview-transparency">零件预览透明度</label>
+              <output id="parts-preview-transparency-value" for="parts-preview-transparency">0%</output>
+              <input id="parts-preview-transparency" type="range" min="0" max="100" step="1" value="0">
+            </div>
+            <div id="reference-fields" class="reference-fields" hidden>
+              <output id="reference-name" aria-label="底图文件名" class="reference-name"></output>
+              <label class="check-field"><input id="reference-visible" type="checkbox" checked><span>显示底图</span></label>
+              <div class="reference-opacity-field">
+                <label for="reference-opacity">底图不透明度</label>
+                <output id="reference-opacity-value" for="reference-opacity">50%</output>
+                <input id="reference-opacity" type="range" min="0" max="1" step="0.01" value="0.5">
+              </div>
+              <div class="two-fields">
+                <label class="field"><span>中心 X</span><span class="number-field"><input id="reference-x" type="number" min="-200" max="200" step="any"><span>m</span></span></label>
+                <label class="field"><span>中心 Y</span><span class="number-field"><input id="reference-y" type="number" min="-200" max="200" step="any"><span>m</span></span></label>
+              </div>
+              <div class="two-fields">
+                <label class="field"><span>宽度</span><span class="number-field"><input id="reference-width" type="number" min="0.005" max="400" step="any"><span>m</span></span></label>
+                <label class="field"><span>高度</span><span class="number-field"><input id="reference-height" type="number" min="0.005" max="400" step="any"><span>m</span></span></label>
+              </div>
+              <div class="reference-actions">
+                <button id="reference-move" class="command toggle-button reference-move" type="button" aria-pressed="false" aria-describedby="reference-hint"><svg aria-hidden="true"><use href="#i-fit"></use></svg><span>移动／缩放底图</span></button>
+                <button id="reference-delete" class="command reference-delete" type="button"><svg aria-hidden="true"><use href="#i-delete"></use></svg><span>移除</span></button>
+              </div>
+              <p id="reference-hint" class="reference-hint">调整时，拖动中心移动底图，拖动角点缩放。</p>
+            </div>
+          </div>
+        </section>
+        <section id="symmetry-panel" class="inspector-section symmetry-panel" aria-labelledby="symmetry-heading" hidden>
+          <div class="panel-heading"><h2 id="symmetry-heading"><svg aria-hidden="true"><use href="#i-symmetry"></use></svg>左右对称</h2></div>
+          <div class="property-fields">
+            <label class="field"><span id="symmetry-axis-label">对称轴 X</span><span class="number-field"><input id="symmetry-axis" type="number" min="-200" max="200" step="any" value="0"><span>m</span></span></label>
+            <label class="check-field"><input id="symmetry-auto" type="checkbox"><span>新油箱自动镜像</span></label>
+            <div class="symmetry-selection">
+              <output id="symmetry-link-target" class="symmetry-target" aria-live="polite" aria-label="当前油箱"></output>
+              <button id="symmetry-link" class="command toggle-button symmetry-link" type="button" aria-pressed="false" aria-describedby="symmetry-hint">
+                <svg aria-hidden="true"><use href="#i-symmetry"></use></svg><span id="symmetry-link-value">为当前油箱添加镜像</span>
+              </button>
+            </div>
+            <p id="symmetry-hint" class="symmetry-hint">选中一侧油箱添加镜像，两侧共用轮廓、材质和贴花。</p>
+          </div>
+        </section>
+        <section id="brush-options" class="inspector-section" hidden>
+          <div class="panel-heading"><h2><svg><use href="#i-brush"></use></svg>画笔</h2></div>
+          <div class="property-fields">
+            <div class="decal-style-row">
+              <label class="field"><span>颜色</span><input id="brush-color" type="color" value="#47647c"></label>
+              <label class="field"><span>线宽</span><span class="number-field"><input id="brush-width" type="number" value="0.035" min="0.005" max="5" step="any"><span>m</span></span></label>
+            </div>
+          </div>
+        </section>
+        <section class="inspector-section">
+          <div class="panel-heading">
+            <h2><svg><use href="#i-sliders"></use></svg>属性</h2>
+            <span id="size-readout" class="size-readout" aria-live="polite"></span>
+          </div>
+          <output id="collision-readout" class="collision-readout" aria-live="polite" hidden></output>
+          <div id="properties-empty" class="empty-state">选择装配零件、油箱、组合、截面或贴花。</div>
+          <div id="properties-multiple" class="property-fields batch-properties" hidden>
+            <output id="multi-selection-count" aria-live="polite"></output>
+            <div class="batch-control-row">
+              <label class="field"><span>逆时针旋转角度</span><span class="number-field"><input id="multi-angle" type="number" step="any" value="0"><span>°</span></span></label>
+              <button id="multi-rotate-apply" class="command" type="button">应用旋转</button>
+            </div>
+            <div class="two-fields" role="group" aria-label="批量旋转 90 度">
+              <button id="multi-rotate-back" class="command toggle-button" type="button" aria-label="将所选零件顺时针旋转 90 度">↻ 90°</button>
+              <button id="multi-rotate-forward" class="command toggle-button" type="button" aria-label="将所选零件逆时针旋转 90 度">↺ 90°</button>
+            </div>
+          </div>
+          <div id="properties-component" class="property-fields" hidden>
+            <label class="field"><span>零件名称</span><input id="component-name" class="text-field" type="text" spellcheck="false" maxlength="80"></label>
+            <div class="two-fields">
+              <label class="field"><span>位置 X</span><span class="number-field"><input id="component-x" type="number" step="any"><span>m</span></span></label>
+              <label class="field"><span>位置 Y</span><span class="number-field"><input id="component-y" type="number" step="any"><span>m</span></span></label>
+            </div>
+            <label class="field"><span>逆时针角度</span><span class="number-field"><input id="component-rotation" type="number" step="any"><span>°</span></span></label>
+            <div class="component-export-controls" role="group" aria-label="导出当前装配零件">
+              <button id="component-json-export" class="command toggle-button" type="button" title="保存此零件的可编辑 JSON"><svg aria-hidden="true"><use href="#i-save"></use></svg><span>保存零件 JSON</span></button>
+              <button id="component-png-export" class="command toggle-button" type="button" title="将此零件导出为透明 PNG"><svg aria-hidden="true"><use href="#i-export"></use></svg><span>导出零件 PNG</span></button>
+            </div>
+          </div>
+          <div id="properties-part" class="property-fields" hidden>
+            <label class="field"><span id="part-name-label">油箱名称</span><input id="part-name" class="text-field" type="text" spellcheck="false" maxlength="80"></label>
+            <div class="two-fields">
+              <label class="field"><span>位置 X</span><span class="number-field"><input id="part-x" type="number" step="any"><span>m</span></span></label>
+              <label class="field"><span>位置 Y</span><span class="number-field"><input id="part-y" type="number" step="any"><span>m</span></span></label>
+            </div>
+            <label class="field"><span>逆时针角度</span><span class="number-field"><input id="part-rotation" type="number" step="any"><span>°</span></span></label>
+            <div class="two-fields part-rotation-buttons">
+              <button id="part-rotate-back" class="command toggle-button" type="button" aria-label="顺时针旋转 90 度">↻ 90°</button>
+              <button id="part-rotate-forward" class="command toggle-button" type="button" aria-label="逆时针旋转 90 度">↺ 90°</button>
+            </div>
+            <div id="pipe-settings" class="pipe-settings" hidden>
+              <div class="pipe-angle-fields">
+                <label class="field"><span>弯曲角度</span><span class="number-field"><input id="pipe-bend" type="number" min="-150" max="150" step="any"><span>°</span></span></label>
+                <button id="pipe-straight" class="command toggle-button" type="button" title="将弯曲角度设为 0°">拉直</button>
+              </div>
+              <input id="pipe-bend-range" type="range" min="-150" max="150" step="any" value="0" aria-label="调节弯曲角度">
+              <label class="field"><span>底端形状</span><select id="pipe-end"><option value="flat">平口</option><option value="nose">裸圆头</option><option value="round">带环圆头</option></select></label>
+              <label id="pipe-end-diameter-field" class="field" hidden><span>接头直径</span><span class="number-field"><input id="pipe-end-diameter" type="number" min="0.02" max="200" step="any"><span>m</span></span></label>
+            </div>
+            <div id="panel-settings" class="panel-settings" hidden>
+              <label class="field"><span>面片轮廓</span><select id="panel-element"></select></label>
+              <p id="panel-edit-hint" class="panel-edit-hint">拖动顶点改形，点选边可设置虚化。</p>
+              <div id="panel-vertex-fields" class="two-fields" hidden>
+                <label class="field"><span>局部 X</span><span class="number-field"><input id="panel-vertex-x" type="number" step="any"><span>m</span></span></label>
+                <label class="field"><span>局部 Y</span><span class="number-field"><input id="panel-vertex-y" type="number" step="any"><span>m</span></span></label>
+              </div>
+              <label id="panel-edge-field" class="field" hidden><span>边虚化宽度</span><span class="number-field"><input id="panel-feather" type="number" min="0" max="200" step="any"><span>m</span></span></label>
+              <button id="panel-edge-split" class="command toggle-button" type="button" hidden>在此边添加顶点</button>
+              <button id="panel-vertex-remove" class="command toggle-button" type="button" hidden>删除所选顶点</button>
+            </div>
+            <button id="part-png-export" class="command toggle-button" type="button" title="按零件自身方向导出透明 PNG"><svg><use href="#i-export"></use></svg><span id="part-png-label">导出此油箱 PNG</span></button>
+          </div>
+          <div id="properties-group" class="property-fields group-properties" hidden>
+            <label class="field"><span>组合名称</span><input id="group-name" class="text-field" type="text" spellcheck="false" maxlength="80"></label>
+            <div class="two-fields">
+              <label class="field"><span>位置 X</span><span class="number-field"><input id="group-x" type="number" step="any"><span>m</span></span></label>
+              <label class="field"><span>位置 Y</span><span class="number-field"><input id="group-y" type="number" step="any"><span>m</span></span></label>
+            </div>
+            <label class="field"><span>逆时针角度</span><span class="number-field"><input id="group-rotation" type="number" step="any"><span>°</span></span></label>
+            <div class="two-fields group-rotation-buttons">
+              <button id="group-rotate-back" class="command toggle-button" type="button" aria-label="顺时针旋转组合 90 度">↻ 90°</button>
+              <button id="group-rotate-forward" class="command toggle-button" type="button" aria-label="逆时针旋转组合 90 度">↺ 90°</button>
+            </div>
+            <button id="group-mirror" class="command toggle-button group-mirror" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#i-symmetry"></use></svg><span id="group-mirror-value">添加组合镜像</span></button>
+          </div>
+          <div id="properties-station" class="property-fields" hidden>
+            <div class="two-fields">
+              <label class="field"><span>轴向位置 Y</span><span class="number-field"><input id="station-y" type="number" step="0.01"><span>m</span></span></label>
+              <label class="field"><span>全宽</span><span class="number-field"><input id="station-width" type="number" min="0" step="0.01"><span>m</span></span></label>
+            </div>
+          </div>
+          <div id="properties-decal" class="property-fields" hidden>
+            <span id="decal-image-name" class="image-name" hidden></span>
+            <div class="two-fields">
+              <label class="field"><span>位置 X</span><span class="number-field"><input id="decal-x" type="number" step="0.01"><span>m</span></span></label>
+              <label class="field"><span>位置 Y</span><span class="number-field"><input id="decal-y" type="number" step="0.01"><span>m</span></span></label>
+            </div>
+            <div class="two-fields">
+              <label class="field"><span>宽</span><span class="number-field"><input id="decal-width" type="number" min="0" step="0.01"><span>m</span></span></label>
+              <label class="field"><span>高</span><span class="number-field"><input id="decal-height" type="number" min="0" step="0.01"><span>m</span></span></label>
+            </div>
+            <div class="two-fields">
+              <label class="field"><span>旋转</span><span class="number-field"><input id="decal-rotation" type="number" step="1"><span>°</span></span></label>
+              <label id="decal-line-field" class="field"><span>线宽</span><span class="number-field"><input id="decal-line-width" type="number" min="0.005" step="0.01"><span>m</span></span></label>
+            </div>
+            <div class="decal-style-row">
+              <label id="decal-color-field" class="field"><span>颜色</span><input id="decal-color" type="color" value="#c7d4dc"></label>
+              <label class="field"><span>不透明度</span><input id="decal-opacity" type="range" min="0" max="1" step="0.01" value="1"></label>
+            </div>
+          </div>
+        </section>
+
+        <section id="attachment-panel" class="inspector-section" aria-labelledby="attachment-heading" hidden>
+          <div class="panel-heading">
+            <h2 id="attachment-heading"><svg aria-hidden="true"><use href="#i-line"></use></svg>装配连接</h2>
+            <span id="attachment-owner" class="attachment-owner"></span>
+          </div>
+          <div class="property-fields attachment-fields">
+            <div class="attachment-placement">
+              <button id="attachment-snap-add" class="command toggle-button" type="button" aria-pressed="false" aria-describedby="attachment-status"><svg aria-hidden="true"><use href="#i-station"></use></svg><span>添加吸附点</span></button>
+              <button id="attachment-edge-add" class="command toggle-button" type="button" aria-pressed="false" aria-describedby="attachment-status"><svg aria-hidden="true"><use href="#i-line"></use></svg><span>选择连接边</span></button>
+            </div>
+            <output id="attachment-status" class="attachment-status" aria-live="polite"></output>
+            <div class="attachment-group" role="group" aria-labelledby="attachment-snap-heading">
+              <div class="attachment-group-heading">
+                <h3 id="attachment-snap-heading">吸附点</h3>
+                <output id="attachment-snap-count" aria-live="polite">0</output>
+              </div>
+              <div id="attachment-snap-list" class="attachment-list"></div>
+            </div>
+            <div class="attachment-group" role="group" aria-labelledby="attachment-edge-heading">
+              <div class="attachment-group-heading">
+                <h3 id="attachment-edge-heading">连接边</h3>
+                <output id="attachment-edge-count" aria-live="polite">0</output>
+              </div>
+              <div id="attachment-edge-list" class="attachment-list"></div>
+            </div>
+            <template id="attachment-row-template">
+              <div class="attachment-row">
+                <button class="list-item" type="button"><span class="attachment-row-name"></span><small></small></button>
+                <button class="icon-button" type="button"><svg aria-hidden="true"><use href="#i-delete"></use></svg></button>
+              </div>
+            </template>
+          </div>
+        </section>
+
+        <section id="game-module-panel" class="inspector-section" aria-labelledby="game-module-heading" hidden>
+          <div class="panel-heading">
+            <h2 id="game-module-heading"><svg aria-hidden="true"><use href="#i-component"></use></svg>游戏功能</h2>
+            <span id="game-module-owner" class="game-module-owner"></span>
+          </div>
+          <div class="property-fields game-module-fields">
+            <div class="game-module-add-row">
+              <label class="field"><span class="sr-only">选择功能模块</span><select id="game-module-kind"></select></label>
+              <button id="game-module-add" class="command" type="button" disabled><svg aria-hidden="true"><use href="#i-plus"></use></svg>添加</button>
+            </div>
+            <div id="game-module-list" class="game-module-list" role="group" aria-label="已添加的功能模块"></div>
+            <div id="game-module-detail" class="game-module-detail" role="group" aria-labelledby="game-module-selected" hidden>
+              <div class="game-module-detail-heading">
+                <h3 id="game-module-selected"></h3>
+                <button id="game-module-remove" class="icon-button" type="button" title="移除所选功能模块" aria-label="移除所选功能模块"><svg aria-hidden="true"><use href="#i-delete"></use></svg></button>
+              </div>
+              <div id="game-module-values" class="game-module-values"></div>
+              <p id="game-module-solar-status" class="game-module-note" hidden></p>
+              <section id="game-module-docking" class="game-module-docking" aria-labelledby="game-module-docking-heading" hidden>
+                <h4 id="game-module-docking-heading">对接边</h4>
+                <div class="game-module-docking-actions">
+                  <button id="game-module-docking-select" class="command toggle-button" type="button" aria-pressed="false" aria-describedby="game-module-docking-status"><svg aria-hidden="true"><use href="#i-line"></use></svg><span>选择对接边</span></button>
+                  <button id="game-module-docking-clear" class="command" type="button" disabled>清除对接边</button>
+                </div>
+                <output id="game-module-docking-status" class="game-module-note" aria-live="polite"></output>
+              </section>
+              <section id="game-module-parachute" class="game-module-parachute" aria-labelledby="game-module-parachute-heading" hidden>
+                <h4 id="game-module-parachute-heading">伞的位置</h4>
+                <div class="game-module-parachute-actions">
+                  <button id="game-module-parachute-place" class="command toggle-button" type="button" aria-pressed="false" aria-describedby="game-module-parachute-status"><svg aria-hidden="true"><use href="#i-station"></use></svg><span>设置伞的位置</span></button>
+                  <button id="game-module-parachute-clear" class="command" type="button" disabled>清除伞的位置</button>
+                </div>
+                <output id="game-module-parachute-status" class="game-module-note" aria-live="polite"></output>
+              </section>
+              <div id="game-module-activation" class="game-module-activation" hidden>
+                <h4 id="game-module-activation-heading" hidden>点击激活区</h4>
+                <div class="game-module-activation-actions">
+                  <button id="game-module-activation-draw" class="command toggle-button" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#i-box-select"></use></svg><span>框选激活区</span></button>
+                  <button id="game-module-activation-clear" class="icon-button" type="button" title="清除激活区" aria-label="清除激活区"><svg aria-hidden="true"><use href="#i-reset"></use></svg></button>
+                </div>
+                <output id="game-module-activation-status" class="game-module-note" aria-live="polite"></output>
+              </div>
+              <section id="game-module-gimbal" class="game-module-gimbal" aria-labelledby="game-module-gimbal-heading" hidden>
+                <h4 id="game-module-gimbal-heading">喷口偏转</h4>
+                <div class="game-module-gimbal-controls">
+                  <div id="game-module-gimbal-angle-field"></div>
+                  <button id="game-module-gimbal-place" class="command toggle-button" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#i-station"></use></svg><span>放置偏转点</span></button>
+                </div>
+                <output id="game-module-gimbal-status" class="game-module-note" aria-live="polite"></output>
+                <div id="game-module-gimbal-list" class="game-module-gimbal-list" role="group" aria-label="喷口偏转点"></div>
+                <div id="game-module-gimbal-point-options" class="game-module-gimbal-point-options" hidden>
+                  <div class="game-module-gimbal-actions">
+                    <button id="game-module-gimbal-exit" class="command toggle-button" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#i-station"></use></svg><span>设置喷口出口</span></button>
+                    <button id="game-module-gimbal-exit-clear" class="icon-button" type="button" title="清除喷口出口" aria-label="清除喷口出口"><svg aria-hidden="true"><use href="#i-reset"></use></svg></button>
+                  </div>
+                  <output id="game-module-gimbal-exit-status" class="game-module-note" aria-live="polite"></output>
+                  <div id="game-module-gimbal-members" class="game-module-gimbal-members" role="group" aria-label="喷口偏转零件">
+                    <div class="game-module-gimbal-member-actions">
+                      <button id="game-module-gimbal-members-start" class="command toggle-button" type="button"><svg aria-hidden="true"><use href="#i-box-select"></use></svg><span>选择偏转零件</span></button>
+                      <button id="game-module-gimbal-members-commit" class="command primary-command" type="button" hidden>完成选择</button>
+                      <button id="game-module-gimbal-members-cancel" class="command" type="button" hidden>取消</button>
+                      <button id="game-module-gimbal-members-clear" class="icon-button" type="button" title="清除偏转零件绑定" aria-label="清除偏转零件绑定" hidden><svg aria-hidden="true"><use href="#i-reset"></use></svg></button>
+                    </div>
+                    <output id="game-module-gimbal-members-status" class="game-module-note" aria-live="polite"></output>
+                    <p id="game-module-gimbal-members-hint" class="game-module-note" hidden>点击增减零件，拖框批量选择 · Esc 取消</p>
+                  </div>
+                </div>
+              </section>
+              <section id="game-module-flame" class="game-module-flame" aria-labelledby="game-module-flame-heading" hidden>
+                <h4 id="game-module-flame-heading">尾焰</h4>
+                <label class="field"><span>尾焰样式</span><select id="game-module-flame-style"></select></label>
+                <div id="game-module-flame-scales" class="game-module-flame-scales"></div>
+                <button id="game-module-flame-preview" class="command toggle-button" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#i-eye"></use></svg><span>预览尾焰</span></button>
+                <label id="game-module-flame-swing" class="field" hidden>
+                  <span class="game-module-flame-swing-label"><span>预览偏转</span><output id="game-module-flame-deflection-value" for="game-module-flame-deflection">0%</output></span>
+                  <input id="game-module-flame-deflection" type="range" min="-100" max="100" step="1" value="0">
+                </label>
+              </section>
+            </div>
+            <button id="game-module-pack-export" class="command primary-command" type="button" disabled><svg aria-hidden="true"><use href="#i-export"></use></svg><span>导出 Android .pack</span></button>
+          </div>
+        </section>
+
+        <section class="inspector-section material-section">
+          <div class="panel-heading"><h2><svg><use href="#i-material"></use></svg>材质</h2></div>
+          <div class="property-fields">
+            <label id="material-local-label" class="check-field"><input id="material-local" type="checkbox"><span>仅应用于当前截面上方一段</span></label>
+            <div class="material-picker">
+              <span id="material-color-label" class="material-picker-label">颜色贴图</span>
+              <button id="material-color" class="material-trigger" type="button" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="material-color-options" aria-labelledby="material-color-label material-color-value">
+                <canvas class="material-thumb" width="128" height="64" aria-hidden="true"></canvas>
+                <span id="material-color-value" class="material-value">载入中…</span>
+                <svg aria-hidden="true"><use href="#i-chevron"></use></svg>
+              </button>
+              <div id="material-color-options" class="material-options" role="listbox" aria-labelledby="material-color-label" popover="manual"></div>
+            </div>
+            <div class="material-picker">
+              <span id="material-shape-label" class="material-picker-label">形状贴图</span>
+              <button id="material-shape" class="material-trigger" type="button" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="material-shape-options" aria-labelledby="material-shape-label material-shape-value">
+                <canvas class="material-thumb" width="128" height="64" aria-hidden="true"></canvas>
+                <span id="material-shape-value" class="material-value">载入中…</span>
+                <svg aria-hidden="true"><use href="#i-chevron"></use></svg>
+              </button>
+              <div id="material-shape-options" class="material-options" role="listbox" aria-labelledby="material-shape-label" popover="manual"></div>
+            </div>
+            <div class="material-picker">
+              <span id="material-shadow-label" class="material-picker-label">阴影贴图</span>
+              <button id="material-shadow" class="material-trigger" type="button" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="material-shadow-options" aria-labelledby="material-shadow-label material-shadow-value">
+                <canvas class="material-thumb" width="128" height="64" aria-hidden="true"></canvas>
+                <span id="material-shadow-value" class="material-value">载入中…</span>
+                <svg aria-hidden="true"><use href="#i-chevron"></use></svg>
+              </button>
+              <div id="material-shadow-options" class="material-options" role="listbox" aria-labelledby="material-shadow-label" popover="manual"></div>
+            </div>
+            <div class="material-style-row">
+              <label class="field"><span>染色</span><input id="material-tint" type="color" value="#ffffff"></label>
+              <label class="field"><span>强度</span><input id="material-intensity" type="range" min="0" max="2.5" step="0.01" value="1.54"></label>
+            </div>
+          </div>
+        </section>
+      </aside>
+    </main>
+
+    <footer class="statusbar">
+      <div class="status-main"><span class="status-indicator"></span><span id="status-message" role="status">就绪</span></div>
+      <div class="status-metrics">
+        <span id="status-selection"></span>
+        <span id="status-measurement"></span>
+        <output id="status-coordinates">X 0.00　Y 0.00 m</output>
+        <span id="status-grid">网格 0.25 m</span>
+      </div>
+    </footer>
+  </div>
+
+  <dialog id="component-delete-dialog" class="assembly-delete-dialog" aria-labelledby="component-delete-title" aria-describedby="component-delete-description">
+    <form method="dialog">
+      <header class="solar-header">
+        <h2 id="component-delete-title"><svg aria-hidden="true"><use href="#i-delete"></use></svg>删除装配零件</h2>
+      </header>
+      <div class="assembly-delete-content">
+        <p id="component-delete-description">删除「<strong id="component-delete-name"></strong>」及其中的 <strong id="component-delete-count"></strong> 个油箱？</p>
+        <p id="component-delete-children" hidden>其 <strong id="component-delete-child-count"></strong> 个直接子装配会移到上一级，其中的零件会保留。</p>
+      </div>
+      <footer class="assembly-delete-actions">
+        <button class="command" type="submit" value="cancel" autofocus>取消</button>
+        <button class="command assembly-delete-confirm" type="submit" value="delete">删除</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog id="hinge-sequence-dialog" class="hinge-sequence-dialog" aria-labelledby="hinge-sequence-title">
+    <header class="hinge-sequence-header">
+      <h2 id="hinge-sequence-title"><svg aria-hidden="true"><use href="#i-layers"></use></svg>铰链步骤</h2>
+      <button id="hinge-sequence-close" class="command" type="button">关闭</button>
+    </header>
+    <div id="hinge-sequence-capture" class="hinge-sequence-capture" hidden>
+      <p id="hinge-sequence-capture-hint" role="status"></p>
+      <div class="hinge-sequence-actions">
+        <button id="hinge-sequence-capture-cancel" class="command" type="button">返回步骤</button>
+      </div>
+    </div>
+    <div id="hinge-sequence-content" class="hinge-sequence-content">
+      <section class="hinge-sequence-section" aria-label="步骤列表">
+        <div class="hinge-sequence-actions">
+          <button id="hinge-sequence-add" class="command" type="button"><svg aria-hidden="true"><use href="#i-plus"></use></svg>新建步骤</button>
+          <button id="hinge-sequence-preview" class="command" type="button" disabled>预览序列</button>
+        </div>
+        <div id="hinge-sequence-list" class="tree-list" role="group" aria-label="动作顺序"></div>
+        <div class="hinge-sequence-actions hinge-sequence-row-actions" role="group" aria-label="所选步骤操作">
+          <button id="hinge-sequence-edit" class="command" type="button" disabled><svg aria-hidden="true"><use href="#i-pencil"></use></svg>编辑</button>
+          <button id="hinge-sequence-up" class="icon-button" type="button" title="上移步骤" aria-label="上移步骤" disabled><svg aria-hidden="true"><use href="#i-up"></use></svg></button>
+          <button id="hinge-sequence-down" class="icon-button" type="button" title="下移步骤" aria-label="下移步骤" disabled><svg aria-hidden="true"><use href="#i-down"></use></svg></button>
+          <button id="hinge-sequence-remove" class="command hinge-sequence-remove" type="button" disabled><svg aria-hidden="true"><use href="#i-delete"></use></svg>删除</button>
+        </div>
+      </section>
+      <form id="hinge-sequence-draft" class="hinge-sequence-section hinge-sequence-draft" hidden novalidate>
+        <h3 id="hinge-sequence-draft-title">新建步骤</h3>
+        <div class="hinge-sequence-actions" role="group" aria-label="选择活动零件">
+          <button id="hinge-sequence-box" class="command" type="button"><svg aria-hidden="true"><use href="#i-box-select"></use></svg>框选零件</button>
+          <button id="hinge-sequence-point" class="command" type="button"><svg aria-hidden="true"><use href="#i-select"></use></svg>点选零件</button>
+          <output id="hinge-sequence-parts" aria-live="polite"></output>
+        </div>
+        <label class="field"><span>已有铰链</span><select id="hinge-sequence-hinge"></select></label>
+        <div class="hinge-sequence-actions" role="group" aria-label="放置铰链">
+          <button id="hinge-sequence-rotate" class="command" type="button" disabled><svg aria-hidden="true"><use href="#i-station"></use></svg>旋转锚点</button>
+          <button id="hinge-sequence-fold" class="command" type="button" disabled><svg aria-hidden="true"><use href="#i-line"></use></svg>翻折线</button>
+          <output id="hinge-sequence-placement" aria-live="polite"></output>
+        </div>
+        <label class="field" hidden><span>动作方式</span><select id="hinge-sequence-mode">
+          <option value="angle">按角度执行</option>
+          <option value="track">使用轨道关键帧</option>
+        </select></label>
+        <div class="hinge-sequence-numerics">
+          <label class="field"><span>起始角度</span><span class="number-field"><input id="hinge-sequence-start-angle" type="number" step="any"><span>°</span></span></label>
+          <label class="field"><span>目标角度</span><span class="number-field"><input id="hinge-sequence-target-angle" type="number" step="any"><span>°</span></span></label>
+          <label class="field"><span>时长</span><span class="number-field"><input id="hinge-sequence-duration" type="number" min="0.1" max="60" step="any"><span>s</span></span></label>
+        </div>
+        <p id="hinge-sequence-start-hint" class="hinge-sequence-hint" hidden>起始角度沿用同一铰链上一动作的目标角度。</p>
+        <div class="hinge-sequence-actions">
+          <button id="hinge-sequence-save" class="command primary-command" type="submit" disabled>完成步骤</button>
+          <button id="hinge-sequence-draft-preview" class="command" type="button" disabled>预览本步</button>
+          <button id="hinge-sequence-draft-cancel" class="command" type="button">取消</button>
+        </div>
+      </form>
+      <p id="hinge-sequence-status" class="hinge-sequence-status" role="status"></p>
+    </div>
+  </dialog>
+
+  <dialog id="solar-animation-dialog" class="solar-dialog" aria-labelledby="solar-title">
+    <div class="solar-dialog-layout">
+      <header class="solar-header">
+        <h2 id="solar-title"><svg aria-hidden="true"><use href="#i-solar"></use></svg>太阳翼展开动画</h2>
+        <div class="solar-transport" role="group" aria-label="动画设置">
+          <button id="solar-sequence-order" class="command" type="button" aria-haspopup="dialog">设置执行顺序</button>
+          <button id="solar-edit-keyframes" class="command" type="button">编辑关键帧</button>
+          <button id="solar-animation-close" class="command" type="button">关闭</button>
+        </div>
+      </header>
+      <div class="solar-workspace">
+        <div class="solar-view">
+          <div class="solar-stage">
+            <canvas id="solar-preview" aria-label="太阳翼展开预览"></canvas>
+            <p id="solar-preview-message" class="solar-preview-message" hidden></p>
+          </div>
+          <div class="solar-timeline">
+            <div class="solar-transport" role="group" aria-label="播放控制">
+              <button id="solar-play-deploy" class="command" type="button">播放展开</button>
+              <button id="solar-play-retract" class="command" type="button">播放收起</button>
+              <button id="solar-play-pause" class="command" type="button" disabled>暂停</button>
+              <output id="solar-current-step" class="solar-current-step" hidden></output>
+              <output id="solar-current-angle" hidden aria-live="off"></output>
+              <output id="solar-time-value" for="solar-scrub">100%</output>
+            </div>
+            <label class="sr-only" for="solar-scrub">动画进度</label>
+            <input id="solar-scrub" type="range" min="0" max="100" step="0.01" value="100">
+            <div class="solar-timeline-ends"><span>收起</span><span>展开</span></div>
+          </div>
+        </div>
+        <aside class="solar-settings" aria-label="太阳翼动画设置">
+          <section class="solar-section">
+            <h3>翼板轨道</h3>
+            <div class="solar-track-add">
+              <label class="field"><span>装配零件</span><select id="solar-component"></select></label>
+              <button id="solar-track-add" class="command" type="button"><svg aria-hidden="true"><use href="#i-plus"></use></svg>添加翼板</button>
+            </div>
+            <div id="solar-track-list" class="tree-list solar-rows" role="group" aria-label="翼板轨道列表"></div>
+            <div id="solar-track-fields" class="solar-fields" hidden>
+              <output id="solar-hinge-mode" aria-label="铰链类型" hidden></output>
+              <p id="solar-key-sequence-note" hidden>此翼板使用动作步骤。请在「设置执行顺序」中修改角度和时长。</p>
+              <label class="field"><span>父铰链</span><select id="solar-parent"></select></label>
+              <div class="two-fields">
+                <label class="field"><span>铰点 X</span><span class="number-field"><input id="solar-pivot-x" type="number" min="-200" max="200" step="any"><span>m</span></span></label>
+                <label class="field"><span>铰点 Y</span><span class="number-field"><input id="solar-pivot-y" type="number" min="-200" max="200" step="any"><span>m</span></span></label>
+              </div>
+              <button id="solar-track-remove" class="command solar-remove" type="button"><svg aria-hidden="true"><use href="#i-delete"></use></svg>移除翼板</button>
+            </div>
+          </section>
+          <section class="solar-section">
+            <h3>关键帧</h3>
+            <div class="solar-key-actions">
+              <button id="solar-key-add" class="command" type="button"><svg aria-hidden="true"><use href="#i-plus"></use></svg>在此处添加</button>
+              <button id="solar-key-delete" class="command solar-remove" type="button"><svg aria-hidden="true"><use href="#i-delete"></use></svg>删除帧</button>
+            </div>
+            <div id="solar-key-list" class="tree-list solar-rows" role="group" aria-label="关键帧列表"></div>
+            <div id="solar-key-fields" class="solar-fields" hidden>
+              <div class="two-fields">
+                <label class="field"><span>关键帧进度</span><span class="number-field"><input id="solar-key-time" type="number" min="0" max="100" step="any"><span>%</span></span></label>
+                <label class="field"><span>逆时针角度</span><span class="number-field"><input id="solar-key-rotation" type="number" min="-360" max="360" step="any"><span>°</span></span></label>
+              </div>
+              <div class="two-fields">
+                <label class="field"><span>偏移 X</span><span class="number-field"><input id="solar-key-x" type="number" min="-200" max="200" step="any"><span>m</span></span></label>
+                <label class="field"><span>偏移 Y</span><span class="number-field"><input id="solar-key-y" type="number" min="-200" max="200" step="any"><span>m</span></span></label>
+              </div>
+              <div class="two-fields solar-visibility">
+                <label id="solar-key-scale-field" class="field"><span>宽度比例（±）</span><span class="number-field"><input id="solar-key-scale-x" type="number" min="-1" max="1" step="any"></span></label>
+                <label id="solar-key-fold-field" class="field" hidden><span>折叠角度</span><span class="number-field"><input id="solar-key-fold-angle" type="number" min="0" max="180" step="any"><span>°</span></span></label>
+                <label class="check-field"><input id="solar-key-visible" type="checkbox" checked><span>显示翼板</span></label>
+              </div>
+            </div>
+          </section>
+        </aside>
+      </div>
+      <footer class="solar-footer">
+        <label class="solar-duration-label"><span>时长</span><span class="number-field"><input id="solar-duration" type="number" min="0.1" max="60" step="any" value="2"><span>s</span></span></label>
+        <p id="solar-status" role="status"></p>
+        <label class="check-field solar-export-option"><input id="solar-export-include-body" type="checkbox"><span>同时打包静止零件</span></label>
+        <button id="solar-pack-export" class="command primary-command" type="button" disabled><svg aria-hidden="true"><use href="#i-export"></use></svg>导出 Android .pack</button>
+      </footer>
+    </div>
+  </dialog>
+
+</body>
+</html>

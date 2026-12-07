@@ -1,0 +1,10 @@
+/build/
+/build-*/
+/.qmake.stash
+/debug/
+/release/
+/sfs_export/bin/
+*.pro.user*
+__pycache__/
+*.py[cod]
+/.venv/
