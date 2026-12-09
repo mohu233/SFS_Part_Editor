@@ -1,5 +1,6 @@
 """Build game-native thrust, fuel flow, and stock plumes for an authored engine."""
 
+from hashlib import sha256
 from math import isfinite
 
 from engine_assets import add_frontier_effects
@@ -82,26 +83,26 @@ def create_flow(builder, owner, variables, intake, fuel):
     }])
 
 
-def create_engine(builder, owner, variables, thrust, isp, position, flow, throttle, gimbal=0):
+def create_engine(builder, owner, variables, thrust, isp, position, flow, throttle, gimbal=0, *, engine_on="engine_on"):
     return builder.mono(
         "EngineModule", owner, thrust=value(thrust, variables),
         ISP=value(isp, variables), thrustNormal=point(0, 1, variables),
         thrustPosition=point(*position, variables), source=pointer(flow), hasGimbal=int(bool(gimbal)),
         gimbalOn=reference(1, variables, "gimbal_on") if gimbal else reference(0, variables),
-        gimbal=pointer(gimbal), engineOn=reference(0, variables, "engine_on"), throttle_Out=throttle,
+        gimbal=pointer(gimbal), engineOn=reference(0, variables, engine_on), throttle_Out=throttle,
         heatOn=reference(0, variables), heatHolder=pointer(), oldMass=float("nan"),
     )
 
 
-def save_engine_variables(builder, variables, *, gimballed):
+def save_engine_variables(builder, variables, *, gimballed, engine_on="engine_on", throttle="throttle"):
     saved = builder.records[variables]["doubleVariables"]["saves"]
-    if all(item["name"] != "throttle" for item in saved):
-        builder.update(variables, doubleVariables={"saves": [*saved, {**saved_double("throttle", 0), "save": 0}]})
+    if all(item["name"] != throttle for item in saved):
+        builder.update(variables, doubleVariables={"saves": [*saved, {**saved_double(throttle, 0), "save": 0}]})
 
     saved_bools = builder.records[variables]["boolVariables"]["saves"]
     known = {item["name"] for item in saved_bools}
     additions = []
-    for name, enabled in (("engine_on", False), ("gimbal_on", gimballed)):
+    for name, enabled in ((engine_on, False), ("gimbal_on", gimballed)):
         if name in known or (name == "gimbal_on" and not gimballed):
             continue
         data = bytearray(FALSE_BOOLEAN)
@@ -111,39 +112,59 @@ def save_engine_variables(builder, variables, *, gimballed):
         builder.update(variables, boolVariables={"saves": [*saved_bools, *additions]})
 
 
+def engine_group_variables(group_id):
+    if group_id is None:
+        return "engine_on", "throttle"
+    # The same group keeps its saved state when the author reorders the activation areas.
+    suffix = sha256(group_id.encode()).hexdigest()[:16]
+    return f"engine_on_{suffix}", f"throttle_{suffix}"
+
+
 def add_gimballed_engine(builder, owner, transform, variables, config, flame, artwork_layers, ppu, material):
     gimbal = config["gimbal"]
     pivots = gimbal["points"]
     max_angle = gimbal["maxAngle"]
-    thrust = positive(config.get("thrust", THRUST), "engine thrust") / len(pivots)
     isp = positive(config.get("isp", ISP), "engine specific impulse")
     attachment, intake = create_mount(builder, owner, variables, config)
     fuel = builder.liquid_fuel()
-    throttle = reference(0, variables, "throttle")
-    save_engine_variables(builder, variables, gimballed=True)
     builder.attach(owner, attachment, intake)
 
-    plumes = []
-    first_engine = None
-    for index, pivot in enumerate(pivots, 1):
+    groups = config.get("groups") or [{
+        "id": None, "pointIndices": range(len(pivots)), "thrust": config.get("thrust", THRUST),
+    }]
+    station_controls, throttles, plumes, actions = {}, {}, {}, {}
+    for group in groups:
+        group_id = group["id"]
+        engine_on, throttle_name = engine_group_variables(group_id)
+        save_engine_variables(builder, variables, gimballed=True, engine_on=engine_on, throttle=throttle_name)
+        throttle = throttles[group_id] = reference(0, variables, throttle_name)
+        thrust = positive(group["thrust"], "engine thrust") / len(group["pointIndices"])
+        plumes[group_id] = []
+        for index in group["pointIndices"]:
+            station_controls[index] = (group_id, thrust, engine_on, throttle)
+
+    for index, pivot in enumerate(pivots):
+        group_id, thrust, engine_on, throttle = station_controls[index]
         x, y = pivot["x"], pivot["y"]
         exit_position = (pivot["exitX"] - x, pivot["exitY"] - y)
-        engine_owner, hinge = builder.game_object(f"Engine gimbal {index}", parent=transform, position=xyz(x, y))
+        engine_owner, hinge = builder.game_object(f"Engine gimbal {index + 1}", parent=transform, position=xyz(x, y))
         rotation = builder.move_element(0, hinge, [(-1., -max_angle), (1., max_angle)])
         movement = builder.mono("MoveModule", engine_owner, time=reference(0), targetTime=reference(0),
                                 animationTime=.1, unscaledTime=0, animationElements=[rotation])
         flow = create_flow(builder, owner, variables, intake, fuel)
-        engine = create_engine(builder, engine_owner, variables, thrust, isp, exit_position, flow, throttle, movement)
+        engine = create_engine(builder, engine_owner, variables, thrust, isp, exit_position, flow,
+                               throttle, movement, engine_on=engine_on)
         builder.attach(owner, flow)
         builder.attach(engine_owner, movement, engine)
-        for layer_name, layer in artwork_layers.get(index - 1, ()):
+        for layer_name, layer in artwork_layers.get(index, ()):
             builder.draw_artwork_layer(layer, hinge, ppu, material, layer_name, pivot=(x, y))
-        if first_engine is None:
-            first_engine = engine
-        plumes.append((*exit_position, pivot["width"] / 2, hinge))
+        if group_id not in actions:
+            actions[group_id] = [event(engine, "ToggleEngine")]
+        plumes[group_id].append((*exit_position, pivot["width"] / 2, hinge))
 
-    add_effects(builder, owner, transform, throttle, plumes, flame)
-    return [event(first_engine, "ToggleEngine")]
+    for group_id, exhausts in plumes.items():
+        add_effects(builder, owner, transform, throttles[group_id], exhausts, flame)
+    return actions[None] if not config.get("groups") else {group["id"]: actions[group["id"]] for group in groups}
 
 
 def add_engine(builder, owner, transform, variables, config, *, artwork_layers=None, ppu=None, material=None):

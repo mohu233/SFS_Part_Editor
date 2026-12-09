@@ -90,6 +90,9 @@ def add_rcs(builder, owner, transform, variables, config):
     params = config.get("nozzles")
     if not isinstance(params, list) or not params:
         raise ValueError("The RCS part requires local nozzle positions and force directions")
+    torque_angle = _finite(config, "torqueAngleThreshold", 35.0)
+    if not 0.0 <= torque_angle <= 90.0:
+        raise ValueError("The RCS torque angle threshold must be between 0 and 90 degrees")
     nozzles = []
     for index, nozzle in enumerate(params, 1):
         x, y = _finite(nozzle, "x"), _finite(nozzle, "y")
@@ -155,7 +158,7 @@ def add_rcs(builder, owner, transform, variables, config):
             thrust=thrust,
             thrustPosition=xy(x, y),
             thrusters=[{"effect": pointer(effect), "thrustNormal": xy(dx, dy)}],
-            torqueAngleThreshold=35.0,
+            torqueAngleThreshold=torque_angle,
         )
         builder.attach(owner, effect, flow, rcs)
         if first_module is None:

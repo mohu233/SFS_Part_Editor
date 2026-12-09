@@ -1,6 +1,8 @@
 #include "editorview.h"
+#include "adbblueprint.h"
 
 #include <QCoreApplication>
+#include <QCryptographicHash>
 #include <QDir>
 #include <QFile>
 #include <QFileDialog>
@@ -9,10 +11,16 @@
 #include <QJsonObject>
 #include <QProcess>
 #include <QRegularExpression>
+#include <QSaveFile>
 #include <QTemporaryDir>
 #include <QLabel>
 #include <QLibrary>
+#include <QLockFile>
 #include <QMimeDatabase>
+#include <QNetworkAccessManager>
+#include <QNetworkProxy>
+#include <QNetworkReply>
+#include <QNetworkRequest>
 #include <QPointer>
 #include <QStandardPaths>
 #include <QTimer>
@@ -34,6 +42,42 @@ namespace {
 constexpr auto origin = L"https://sfs-editor.local/";
 constexpr auto host = "sfs-editor.local";
 constexpr auto resourcePrefix = ":/sfs-editor";
+constexpr auto nativePreviewFile = "native-previews.json";
+constexpr qint64 nativePreviewLimit = 24 * 1024 * 1024;
+
+QString blueprintArtworkDirectory()
+{
+    const QString base = QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation);
+    return base.isEmpty() ? QString() : QDir(base).filePath(QStringLiteral("BlueprintArtwork"));
+}
+
+bool saveNativePreviewCache(const QByteArray &bytes, const QJsonObject &source)
+{
+    const QString directory = blueprintArtworkDirectory();
+    if (directory.isEmpty() || !QDir().mkpath(directory))
+        return false;
+    const QString path = QDir(directory).filePath(QLatin1String(nativePreviewFile));
+    QLockFile lock(path + QStringLiteral(".lock"));
+    if (!lock.tryLock())
+        return false;
+    {
+        QFile previous(path);
+        if (previous.open(QIODevice::ReadOnly) && previous.size() <= nativePreviewLimit) {
+            const QByteArray stored = previous.readAll();
+            if (stored == bytes)
+                return true;
+            const QJsonObject cached = QJsonDocument::fromJson(stored).object();
+            // A career game may expose fewer parts than the existing sandbox cache.
+            if (cached.value(QStringLiteral("schema")).toInt() == 1
+                && cached.value(QStringLiteral("state")) == QStringLiteral("ready")
+                && cached.value(QStringLiteral("version")) == source.value(QStringLiteral("version"))
+                && cached.value(QStringLiteral("parts")).toObject().size() > source.value(QStringLiteral("parts")).toObject().size())
+                return true;
+        }
+    }
+    QSaveFile file(path);
+    return file.open(QIODevice::WriteOnly) && file.write(bytes) == bytes.size() && file.commit();
+}
 
 GUID interfaceId(const wchar_t *id)
 {
@@ -125,9 +169,21 @@ HRESULT replyToAsset(ICoreWebView2Environment *environment,
     if (path == QStringLiteral("/"))
         path = QStringLiteral("/index.html");
 
-    QFile asset(QLatin1String(resourcePrefix) + path);
-    const bool found = editorUrl(address) && method == QStringLiteral("GET")
-        && asset.open(QIODevice::ReadOnly);
+    const QString originalsPrefix = QStringLiteral("/blueprint-originals/");
+    const bool original = path.startsWith(originalsPrefix);
+    bool nativeCache = false;
+    QString assetPath = QLatin1String(resourcePrefix) + path;
+    if (original) {
+        static const QRegularExpression pngName(QStringLiteral(R"(^[A-Za-z0-9][A-Za-z0-9 _.\-]{0,95}\.png$)"));
+        const QString name = path.mid(originalsPrefix.size());
+        const QString base = blueprintArtworkDirectory();
+        nativeCache = name == QLatin1String(nativePreviewFile);
+        assetPath = !base.isEmpty() && (nativeCache || name == QStringLiteral("index.json") || pngName.match(name).hasMatch())
+            ? QDir(base).filePath(name) : QString();
+    }
+    QFile asset(assetPath);
+    const bool found = editorUrl(address) && method == QStringLiteral("GET") && !assetPath.isEmpty()
+        && asset.open(QIODevice::ReadOnly) && (!original || asset.size() <= (nativeCache ? nativePreviewLimit : 12 * 1024 * 1024));
     const QString mime = found
         ? QMimeDatabase().mimeTypeForFile(path, QMimeDatabase::MatchExtension).name()
         : QStringLiteral("text/plain");
@@ -164,6 +220,7 @@ void saveDownload(QWidget *parent, ICoreWebView2DownloadStartingEventArgs *args)
     const QString suffix = QFileInfo(proposed).suffix().toLower();
     const QString filter = suffix == QStringLiteral("png") ? QObject::tr("PNG 图像 (*.png)")
         : suffix == QStringLiteral("json") ? QObject::tr("JSON 文件 (*.json)")
+        : suffix == QStringLiteral("txt") ? QObject::tr("文本文档 (*.txt)")
         : QObject::tr("所有文件 (*)");
     const QString path = QFileDialog::getSaveFileName(parent, QObject::tr("保存文件"),
         proposed, filter);
@@ -177,8 +234,10 @@ void saveDownload(QWidget *parent, ICoreWebView2DownloadStartingEventArgs *args)
 struct EditorView::Impl
 {
     bool started = false;
-    bool exportingSolar = false;
+    bool exportingPack = false;
     QLabel *status = nullptr;
+    QNetworkAccessManager *previewConnection = nullptr;
+    QByteArray lastPreviewCacheDigest;
     ComPtr<ICoreWebView2Environment> environment;
     ComPtr<ICoreWebView2Controller> controller;
     ComPtr<ICoreWebView2> webview;
@@ -245,83 +304,245 @@ void EditorView::showError(const QString &text, long code)
     impl->status->show();
 }
 
-void EditorView::solarPackResult(const QString &id, bool ok, const QString &message, bool canceled)
+void EditorView::exportResult(const QString &type, const QString &id, bool ok, const QString &message, bool canceled)
 {
-    if (!impl->webview)
-        return;
-    const QJsonDocument result(QJsonObject{
-        {QStringLiteral("type"), QStringLiteral("solar-pack-result")},
+    postWebResult({
+        {QStringLiteral("type"), type},
         {QStringLiteral("id"), id},
         {QStringLiteral("ok"), ok},
         {QStringLiteral("canceled"), canceled},
         {QStringLiteral("message"), message},
     });
-    impl->webview->PostWebMessageAsJson(QString::fromUtf8(result.toJson(QJsonDocument::Compact))
+}
+
+void EditorView::postWebResult(const QJsonObject &result)
+{
+    if (!impl->webview)
+        return;
+    impl->webview->PostWebMessageAsJson(QString::fromUtf8(QJsonDocument(result).toJson(QJsonDocument::Compact))
         .toStdWString().c_str());
 }
 
-void EditorView::exportSolarPack(const QString &id, const QJsonObject &payload)
+void EditorView::loadNativePartPreviews(const QString &id)
 {
-    if (impl->exportingSolar) {
-        solarPackResult(id, false, tr("正在导出另一份零件包。"));
+    if (!impl->previewConnection) {
+        impl->previewConnection = new QNetworkAccessManager(this);
+        impl->previewConnection->setProxy(QNetworkProxy::NoProxy);
+    }
+
+    QNetworkRequest request(QUrl(QStringLiteral("http://127.0.0.1:18485/v1/previews")));
+    request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::ManualRedirectPolicy);
+    request.setTransferTimeout(3500);
+    auto *reply = impl->previewConnection->get(request);
+    const auto buffer = std::make_shared<QByteArray>();
+    const auto collect = [reply, buffer] {
+        if (reply->bytesAvailable() > nativePreviewLimit - buffer->size()) {
+            reply->abort();
+            return;
+        }
+        buffer->append(reply->readAll());
+    };
+    connect(reply, &QIODevice::readyRead, this, collect);
+    connect(reply, &QNetworkReply::finished, this, [this, id, reply, buffer, collect] {
+        const bool received = reply->error() == QNetworkReply::NoError
+            && reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt() == 200;
+        if (received)
+            collect();
+        const QJsonObject source = received ? QJsonDocument::fromJson(*buffer).object() : QJsonObject();
+        const bool ok = source.value(QStringLiteral("schema")).toInt() == 1
+            && source.value(QStringLiteral("parts")).isObject();
+        if (ok && source.value(QStringLiteral("state")) == QStringLiteral("ready")
+            && !source.value(QStringLiteral("version")).toString().isEmpty()
+            && !source.value(QStringLiteral("parts")).toObject().isEmpty()) {
+            const QByteArray digest = QCryptographicHash::hash(*buffer, QCryptographicHash::Sha256);
+            if (digest != impl->lastPreviewCacheDigest && saveNativePreviewCache(*buffer, source))
+                impl->lastPreviewCacheDigest = digest;
+        }
+        postWebResult({
+            {QStringLiteral("type"), QStringLiteral("native-part-previews-result")},
+            {QStringLiteral("id"), id},
+            {QStringLiteral("ok"), ok},
+            {QStringLiteral("message"), ok ? QString() : tr("未读取到游戏原图，请检查 Steam 游戏与原版预览插件。")},
+            {QStringLiteral("source"), ok ? source : QJsonObject()},
+        });
+        reply->deleteLater();
+    });
+}
+
+void EditorView::handleAdbRequest(const QString &type, const QString &id, const QJsonObject &payload)
+{
+    const auto reply = [this, responseType = type + QStringLiteral("-result"), id](const QJsonObject &result) {
+        QJsonObject message = result;
+        message.insert(QStringLiteral("type"), responseType);
+        message.insert(QStringLiteral("id"), id);
+        postWebResult(message);
+    };
+    if (type == QStringLiteral("adb-devices"))
+        queryAdbDevices(this, reply);
+    else
+        installAdbBlueprint(this, payload, reply);
+}
+
+void EditorView::exportBlueprint(const QString &id, const QJsonObject &payload)
+{
+    const auto reply = [this, &id](bool ok, const QString &message, bool canceled = false) {
+        exportResult(QStringLiteral("blueprint-export-result"), id, ok, message, canceled);
+    };
+    const QByteArray blueprint = payload.value(QStringLiteral("blueprint")).toString().toUtf8();
+    if (blueprint.isEmpty() || blueprint.size() > 24 * 1024 * 1024
+        || !QJsonDocument::fromJson(blueprint).object().value(QStringLiteral("parts")).isArray()) {
+        reply(false, tr("无法导出此蓝图。Blueprint.txt 必须包含零件数组，并小于 24 MB。"));
+        return;
+    }
+    QString name = payload.value(QStringLiteral("name")).toString().left(100).trimmed();
+    name.replace(QRegularExpression(QStringLiteral("[\\\\/:*?\"<>|\\x00-\\x1f]")), QStringLiteral("_"));
+    name.remove(QRegularExpression(QStringLiteral("[. ]+$")));
+    if (name.isEmpty())
+        name = QStringLiteral("火箭蓝图");
+    const QRegularExpression reserved(QStringLiteral("^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\\.|$)"),
+                                      QRegularExpression::CaseInsensitiveOption);
+    if (reserved.match(name).hasMatch())
+        name.prepend(QLatin1Char('_'));
+
+    const QString version = payload.value(QStringLiteral("version")).toString();
+    const QRegularExpression versionFormat(QStringLiteral("^[0-9]{1,4}(?:\\.[0-9]{1,4}){1,4}$"));
+    if (!versionFormat.match(version).hasMatch()) {
+        reply(false, tr("无法导出此蓝图。游戏版本号无效。"));
+        return;
+    }
+
+    const QString path = QFileDialog::getExistingDirectory(this, tr("选择保存 SFS 蓝图的目录"),
+        QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation));
+    if (path.isEmpty()) {
+        reply(false, QString(), true);
+        return;
+    }
+
+    QDir parent(path);
+    QTemporaryDir staging(parent.filePath(QStringLiteral(".sfs-blueprint-XXXXXX")));
+    const auto write = [&staging](const QString &fileName, const QByteArray &bytes) {
+        QFile file(staging.filePath(fileName));
+        return file.open(QIODevice::WriteOnly) && file.write(bytes) == bytes.size() && file.flush();
+    };
+    const QByteArray versionText = QByteArray("\"") + version.toLatin1() + "\"\n";
+    if (!staging.isValid() || !write(QStringLiteral("Blueprint.txt"), blueprint)
+        || !write(QStringLiteral("Version.txt"), versionText)) {
+        reply(false, tr("无法写入蓝图文件。"));
+        return;
+    }
+
+    const QString temporary = QFileInfo(staging.path()).fileName();
+    for (int number = 1; number <= 100; ++number) {
+        const QString destination = number == 1 ? name : name + QStringLiteral(" (%1)").arg(number);
+        if (QFileInfo::exists(parent.filePath(destination)))
+            continue;
+        if (parent.rename(temporary, destination)) {
+            staging.setAutoRemove(false);
+            reply(true, tr("已导出 %1").arg(QDir::toNativeSeparators(parent.filePath(destination))));
+            return;
+        }
+        break;
+    }
+    reply(false, tr("无法创建蓝图文件夹。请选择可写的目录。"));
+}
+
+void EditorView::exportPack(const QString &id, const QJsonObject &request, bool installOnDevice)
+{
+    const QString type = installOnDevice ? QStringLiteral("adb-pack-install-result") : QStringLiteral("solar-pack-result");
+    const auto fail = [this, type, id](const QString &message, bool canceled = false) {
+        exportResult(type, id, false, message, canceled);
+    };
+    if (impl->exportingPack) {
+        fail(tr("正在导出或安装另一份零件包。"));
+        return;
+    }
+    const QJsonObject payload = installOnDevice ? request.value(QStringLiteral("pack")).toObject() : request;
+    const QString serial = installOnDevice ? request.value(QStringLiteral("serial")).toString() : QString();
+    if (payload.isEmpty() || (installOnDevice && (serial.isEmpty() || serial.size() > 128))) {
+        fail(tr("请先选择设备和可导出的零件包。"));
         return;
     }
     const QString exporter = QCoreApplication::applicationDirPath()
         + QStringLiteral("/SFS-Solar-Pack-Exporter.exe");
     if (!QFileInfo::exists(exporter)) {
-        solarPackResult(id, false, tr("找不到随 Qt 编辑器部署的 SFS 零件包导出器。"));
+        fail(tr("找不到随 Qt 编辑器部署的 SFS 零件包导出器。"));
         return;
     }
 
     const QByteArray serialized = QJsonDocument(payload).toJson(QJsonDocument::Compact);
     if (serialized.size() > 48 * 1024 * 1024) {
-        solarPackResult(id, false, tr("动画和贴图文件过大，请降低 PNG 导出密度。"));
+        fail(tr("动画和贴图文件过大，请降低导出分辨率。"));
         return;
     }
-
-    impl->exportingSolar = true;
-    QString name = payload.value(QStringLiteral("name")).toString().trimmed();
-    name.replace(QRegularExpression(QStringLiteral("[\\\\/:*?\"<>|]")), QStringLiteral("_"));
-    if (name.isEmpty())
-        name = QStringLiteral("SolarWing");
-    QString path = QFileDialog::getSaveFileName(this, tr("导出 SFS Android 零件包"),
-        QDir(QStandardPaths::writableLocation(QStandardPaths::DownloadLocation))
-            .filePath(name + QStringLiteral("-Android.pack")),
-        tr("SFS 零件包 (*.pack)"));
-    if (path.isEmpty()) {
-        impl->exportingSolar = false;
-        solarPackResult(id, false, QString(), true);
-        return;
-    }
-    if (!path.endsWith(QStringLiteral(".pack"), Qt::CaseInsensitive))
-        path += QStringLiteral(".pack");
 
     const auto work = std::make_shared<QTemporaryDir>();
+    if (!work->isValid()) {
+        fail(tr("无法创建零件包临时目录。"));
+        return;
+    }
+
+    impl->exportingPack = true;
+    QString name = payload.value(QStringLiteral("name")).toString().trimmed().left(80);
+    name.replace(QRegularExpression(QStringLiteral("[\\\\/:*?\"<>|]")), QStringLiteral("_"));
+    if (name.isEmpty())
+        name = QStringLiteral("SFS-MOD");
+    const QString defaultName = name + QStringLiteral("-Android.pack");
+    QString path = work->filePath(QStringLiteral("output.pack"));
+    if (!installOnDevice) {
+        path = QFileDialog::getSaveFileName(this, tr("导出 SFS Android 零件包"),
+            QDir(QStandardPaths::writableLocation(QStandardPaths::DownloadLocation)).filePath(defaultName),
+            tr("SFS 零件包 (*.pack)"));
+        if (path.isEmpty()) {
+            impl->exportingPack = false;
+            fail(QString(), true);
+            return;
+        }
+        if (!path.endsWith(QStringLiteral(".pack"), Qt::CaseInsensitive))
+            path += QStringLiteral(".pack");
+    }
     const QString input = work->filePath(QStringLiteral("part-export.json"));
     QFile json(input);
-    if (!work->isValid() || !json.open(QIODevice::WriteOnly) || json.write(serialized) != serialized.size() ||
-        !json.flush()) {
-        impl->exportingSolar = false;
-        solarPackResult(id, false, tr("无法写入临时零件包数据。"));
+    if (!json.open(QIODevice::WriteOnly) || json.write(serialized) != serialized.size() || !json.flush()) {
+        impl->exportingPack = false;
+        fail(tr("无法写入临时零件包数据。"));
         return;
     }
     json.close();
 
     auto *process = new QProcess(this);
-    const auto finish = [this, process, work, id](bool ok, const QString &message) {
-        impl->exportingSolar = false;
-        solarPackResult(id, ok, message);
-        process->deleteLater();
+    const auto finish = [this, work, type, id](QJsonObject result) {
+        impl->exportingPack = false;
+        result.insert(QStringLiteral("type"), type);
+        result.insert(QStringLiteral("id"), id);
+        postWebResult(result);
     };
-    connect(process, &QProcess::finished, this, [this, process, path, finish](int code, QProcess::ExitStatus status) {
+    connect(process, &QProcess::finished, this, [this, process, path, serial, defaultName, installOnDevice, finish]
+            (int code, QProcess::ExitStatus status) {
         const bool ok = status == QProcess::NormalExit && code == 0 && QFileInfo(path).size() > 0;
         const QString detail = QString::fromUtf8(process->readAllStandardError()).trimmed();
-        finish(ok, ok ? tr("已导出 %1").arg(QFileInfo(path).fileName())
-                      : detail.isEmpty() ? tr("SFS 零件包导出失败。") : detail);
+        const bool timedOut = process->property("exportTimedOut").toBool();
+        process->deleteLater();
+        if (ok && installOnDevice) {
+            installAdbPack(this, serial, path, defaultName, finish);
+            return;
+        }
+        const QString message = ok ? tr("已导出 %1").arg(QFileInfo(path).fileName())
+            : timedOut ? tr("打包超时，请降低导出分辨率或分装配导出。")
+            : detail.isEmpty() ? tr("SFS 零件包导出失败。") : detail;
+        finish({{QStringLiteral("ok"), ok}, {QStringLiteral("message"), message}});
     });
-    connect(process, &QProcess::errorOccurred, this, [this, process, finish](QProcess::ProcessError error) {
-        if (error == QProcess::FailedToStart)
-            finish(false, tr("无法启动 SFS 导出器。\n%1").arg(process->errorString()));
+    connect(process, &QProcess::errorOccurred, this, [process, finish](QProcess::ProcessError error) {
+        if (error != QProcess::FailedToStart)
+            return;
+        finish({{QStringLiteral("ok"), false},
+                {QStringLiteral("message"), tr("无法启动 SFS 导出器。\n%1").arg(process->errorString())}});
+        process->deleteLater();
+    });
+    QTimer::singleShot(300'000, process, [process] {
+        if (process->state() == QProcess::NotRunning)
+            return;
+        process->setProperty("exportTimedOut", true);
+        process->kill();
     });
     process->setCreateProcessArgumentsModifier([](QProcess::CreateProcessArguments *args) {
         args->flags |= CREATE_NO_WINDOW;
@@ -403,14 +624,27 @@ void EditorView::start()
                     return S_OK;
                 const QString message = readString([args](auto text) { return args->get_WebMessageAsJson(text); });
                 const QJsonObject request = QJsonDocument::fromJson(message.toUtf8()).object();
-                if (request.value(QStringLiteral("type")).toString() != QStringLiteral("export-solar-pack"))
+                const QString type = request.value(QStringLiteral("type")).toString();
+                const bool adbRequest = type == QStringLiteral("adb-devices") || type == QStringLiteral("adb-blueprint-install");
+                const bool previewsRequest = type == QStringLiteral("native-part-previews");
+                const bool installPack = type == QStringLiteral("adb-pack-install");
+                if (!adbRequest && !previewsRequest && !installPack && type != QStringLiteral("export-solar-pack")
+                    && type != QStringLiteral("export-blueprint"))
                     return S_OK;
                 const QString id = request.value(QStringLiteral("id")).toString();
                 const QJsonObject payload = request.value(QStringLiteral("payload")).toObject();
-                if (!id.isEmpty() && !payload.isEmpty()) {
-                    QTimer::singleShot(0, self.data(), [self, id, payload] {
-                        if (self)
-                            self->exportSolarPack(id, payload);
+                if (!id.isEmpty() && id.size() <= 100 && (adbRequest || previewsRequest || !payload.isEmpty())) {
+                    QTimer::singleShot(0, self.data(), [self, type, id, payload, adbRequest, previewsRequest, installPack] {
+                        if (!self)
+                            return;
+                        if (adbRequest)
+                            self->handleAdbRequest(type, id, payload);
+                        else if (previewsRequest)
+                            self->loadNativePartPreviews(id);
+                        else if (type == QStringLiteral("export-blueprint"))
+                            self->exportBlueprint(id, payload);
+                        else
+                            self->exportPack(id, payload, installPack);
                     });
                 }
                 return S_OK;

@@ -23,8 +23,12 @@ private:
 
     void start();
     void resizeSurface();
-    void exportSolarPack(const QString &id, const QJsonObject &payload);
-    void solarPackResult(const QString &id, bool ok, const QString &message, bool canceled = false);
+    void exportPack(const QString &id, const QJsonObject &request, bool installOnDevice);
+    void exportBlueprint(const QString &id, const QJsonObject &payload);
+    void exportResult(const QString &type, const QString &id, bool ok, const QString &message, bool canceled = false);
+    void postWebResult(const QJsonObject &result);
+    void loadNativePartPreviews(const QString &id);
+    void handleAdbRequest(const QString &type, const QString &id, const QJsonObject &payload);
     void showError(const QString &text, long code = 0);
 };
 

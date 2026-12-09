@@ -1,5 +1,5 @@
-import { barePipeTip, bendPoint, captureGroup, capturePartSelection, clamp, createId, dockingEdges, LIMIT, MAX_STROKE_POINTS, mirrorFrame, moveGroup, movePartSelection,
-  movePanelVertex, panelBounds, partContour, partInstances, pipeBend, pipeBendLimit, pipeEndCap, profileWidth, rotateGroup, tidy,
+import { barePipeTip, bendPoint, captureGroup, capturePartSelection, clamp, createId, dockingEdges, isFairingArtwork, LIMIT, markedFairingIds, MAX_STROKE_POINTS, MIN_INTERVAL, mirrorFrame, moveGroup, movePartSelection,
+  movePanelVertex, panelBounds, panelMaskContains, partContour, partInstances, pipeBend, pipeBendLimit, pipeEndCap, profileWidth, rotateGroup, tidy,
   unbendPoint, updateStation } from "./project.js";
 import { strokePath } from "./renderer.js";
 import { gimbalInstanceKey } from "./game-modules.js";
@@ -12,6 +12,9 @@ const signedAngle = (angle) => ((angle + 180) % 360 + 360) % 360 - 180;
 const REFERENCE_MIN_SIZE = .005;
 const REFERENCE_MAX_SIZE = 2 * LIMIT;
 const MODIFIED_CLICK_DISTANCE = 4;
+const ZOOM_SETTLE_MS = 110;
+const RASTER_PREPARE_MS = 4;
+const NO_HOVER_TOOLS = new Set(["select", "pan", "reference", "box"]);
 const referenceCorners = [xy(-1, -1), xy(-1, 1), xy(1, -1), xy(1, 1)];
 
 function referenceBounds(reference) {
@@ -213,14 +216,16 @@ export function createViewport(canvas, renderer, editor) {
   const ctx = canvas.getContext("2d");
   const view = { x: 0, y: 2, scale: 96, width: 0, height: 0, ratio: 1 };
   let gesture, hover, measurement, raf, fitted, space, partsContext;
+  let rasterDensity, densityPreview, densityTimer, densityFrame;
+  let numericPreviewPending = false;
   const flameImages = new Map();
 
+  const options = editor.options;
   const project = () => editor.history.project;
   const visibleProject = () => editor.visibleProject?.() ?? project();
+  const orderedInstances = (scene = visibleProject()) => partInstances(scene, { fairingsBehind: options.interiorPreview });
   const componentMembers = component => editor.componentMemberIds?.(component) ?? component.memberIds;
-  const visibleComponent = component => visibleProject().components?.some(item => item.id === component.id);
   const visibleReference = () => project().reference?.visible ? project().reference : null;
-  const options = editor.options;
   const screen = () => ({ originX: view.width / 2 - view.x * view.scale,
     originY: view.height / 2 + view.y * view.scale, scale: view.scale });
   const toScreen = (x, y) => {
@@ -287,7 +292,7 @@ export function createViewport(canvas, renderer, editor) {
 
   function drawReference() {
     const reference = visibleReference();
-    const image = reference && editor.referenceImage?.();
+    const image = reference?.opacity > 0 && editor.referenceImage?.();
     if (!image) return;
     const bounds = referenceBounds(reference);
     const p = toScreen(bounds.minX, bounds.maxY);
@@ -342,9 +347,12 @@ export function createViewport(canvas, renderer, editor) {
   function drawCollisions() {
     if (!options.collisions) return;
     const activeId = editor.activePart()?.id;
-    const outlines = partInstances(visibleProject()).map(part => ({
+    const scene = visibleProject();
+    const fairingIds = options.interiorPreview ? markedFairingIds(scene) : undefined;
+    const outlines = orderedInstances(scene).map(part => ({
       outline: partOutline(part), active: part.id === activeId && !part.reflected,
-    })).sort((a, b) => Number(a.active) - Number(b.active));
+      behind: options.interiorPreview && isFairingArtwork(part, fairingIds),
+    })).sort((a, b) => Number(b.behind) - Number(a.behind) || Number(a.active) - Number(b.active));
 
     ctx.save();
     ctx.setLineDash([]);
@@ -361,15 +369,15 @@ export function createViewport(canvas, renderer, editor) {
     ctx.restore();
   }
 
-  function panelInstances(part) {
-    return partInstances(visibleProject()).filter(instance => instance.id === part.id);
+  function panelInstances(partId) {
+    return orderedInstances().filter(instance => instance.id === partId && instance.kind === "panel");
   }
 
   function drawPanelHandles(part) {
     const selected = editor.panelSelection;
     const active = !selected?.partId || selected.partId === part.id ? selected : null;
     ctx.save();
-    for (const instance of panelInstances(part)) {
+    for (const instance of panelInstances(part.id)) {
       ctx.strokeStyle = instance.reflected ? "rgba(175,216,245,.65)" : "#afd8f5";
       ctx.lineWidth = 1;
       ctx.setLineDash(instance.reflected ? [4, 4] : []);
@@ -487,7 +495,7 @@ export function createViewport(canvas, renderer, editor) {
     const doc = visibleProject();
     const component = editor.activeComponent?.()?.id === group.id;
     const members = new Set(component ? componentMembers(group) : group.memberIds);
-    const parts = (component ? partInstances(doc) : doc.parts).filter(part => members.has(part.id));
+    const parts = (component ? orderedInstances(doc) : doc.parts).filter(part => members.has(part.id));
     return pointBounds(parts.flatMap((part) => {
       const toGroup = (point) => worldToRigid(group, point);
       const vertices = hullVertices(part).map(toGroup);
@@ -549,7 +557,7 @@ export function createViewport(canvas, renderer, editor) {
     const group = activeTransform();
     ctx.save();
     ctx.lineWidth = 1.4;
-    const instances = partInstances(scene).filter(part => selection.has(part.id));
+    const instances = orderedInstances(scene).filter(part => selection.has(part.id));
     for (const part of instances) {
       ctx.strokeStyle = part.reflected ? "rgba(166,237,255,.66)" : "#a6edff";
       ctx.setLineDash(part.reflected ? [4, 4] : []);
@@ -603,18 +611,65 @@ export function createViewport(canvas, renderer, editor) {
     return [xy(minX, minY), xy(maxX, minY), xy(maxX, maxY), xy(minX, maxY)];
   }
 
+  function panelMaskPath(instance, { x, y, width, height }) {
+    const corners = rectangleCorners(xy(x, y), xy(x + width, y + height));
+    return polygonPath(corners.map(corner => partToWorld(instance, corner)));
+  }
+
+  function maskRect(from, to) {
+    const { minX, minY, maxX, maxY } = pointBounds([from, to]);
+    return { x: minX, y: minY, width: tidy(maxX - minX), height: tidy(maxY - minY) };
+  }
+
+  function drawPanelMaskGuides(placement, selection) {
+    const { partId, selectedIndex } = placement ?? selection;
+    const current = gesture?.type === "panel-mask" ? gesture : null;
+    ctx.save();
+    for (const instance of panelInstances(partId)) {
+      if (placement) {
+        ctx.strokeStyle = "#b2d3f0";
+        ctx.lineWidth = 1;
+        ctx.setLineDash([5, 4]);
+        strokeOutline(partOutline(instance));
+      }
+      for (const [index, rect] of (instance.panelMasks ?? []).entries()) {
+        const selected = index === selectedIndex;
+        if (!placement && !selected) continue;
+        ctx.strokeStyle = selected ? "#ffdca1" : "#adf0ff";
+        ctx.lineWidth = selected ? 1.8 : 1.1;
+        ctx.setLineDash(selected ? [] : [3, 3]);
+        ctx.stroke(panelMaskPath(instance, rect));
+      }
+      if (current) {
+        const path = panelMaskPath(instance, maskRect(current.from, current.to));
+        ctx.setLineDash([]);
+        ctx.fillStyle = "rgba(166,237,255,.15)";
+        ctx.strokeStyle = "#a6edff";
+        ctx.lineWidth = 1.5;
+        ctx.fill(path);
+        ctx.stroke(path);
+      }
+    }
+    ctx.restore();
+  }
+
   function drawActivationZones() {
     const draft = gesture?.type === "activation" ? gesture : null;
-    const zones = editor.activeZones?.() ?? [];
-    if (draft) zones.push({ points: rectangleCorners(draft.from, draft.to), highlighted: true });
+    if (gesture && !draft && gesture.type !== "pan") return;
+    let zones = editor.activeZones?.() ?? [];
+    if (draft) {
+      const corners = rectangleCorners(draft.from, draft.to);
+      zones = [...zones, ...(editor.activationDraftZones?.(corners) ?? [{ points: corners, highlighted: true }])];
+    }
     ctx.save();
-    for (const { points, highlighted } of zones) {
+    for (const { points, highlighted, mirrored, whole, color } of zones) {
       const path = polygonPath(points);
-      ctx.strokeStyle = highlighted ? "#ffe0a0" : "rgba(255,224,160,.56)";
-      ctx.fillStyle = highlighted ? "rgba(255,202,113,.2)" : "rgba(255,202,113,.08)";
-      ctx.lineWidth = highlighted ? 2 : 1;
-      ctx.setLineDash([5, 4]);
-      ctx.fill(path);
+      ctx.strokeStyle = color ?? (whole || mirrored ? "rgba(255,224,160,.72)" : "#ffe0a0");
+      ctx.fillStyle = color ? color + (highlighted ? "30" : "18") :
+        mirrored ? "rgba(255,202,113,.1)" : "rgba(255,202,113,.2)";
+      ctx.lineWidth = highlighted && !whole ? 2 : 1;
+      ctx.setLineDash(whole || color ? [] : mirrored ? [3, 4] : [5, 4]);
+      if (!whole) ctx.fill(path);
       ctx.stroke(path);
     }
     ctx.restore();
@@ -665,7 +720,7 @@ export function createViewport(canvas, renderer, editor) {
 
   function drawContourPickGuide(placement, color, drawEdge) {
     if (!placement || space || gesture?.type === "pan") return;
-    const part = placement.stage === "part" && hover ? hitPart(hover, placement.memberIds)?.instance
+    const part = placement.stage === "part" && hover ? hitPart(hover, placement.memberIds, true)?.instance
       : editor.edgeTargetPart?.();
     if (!part) return;
     ctx.save();
@@ -721,6 +776,61 @@ export function createViewport(canvas, renderer, editor) {
     if (editor.snapPlacement && hover && !space && gesture?.type !== "pan") drawAttachmentMarker(hover, true);
   }
 
+  function drawConnectionDiagnostics() {
+    const comparison = editor.connectionDiagnostics?.();
+    if (!comparison) return;
+    const { points, rails, collision } = comparison;
+    const sourceColor = "#8ce7ff", targetColor = "#ffd584";
+    ctx.save();
+    if (collision.pair) {
+      ctx.fillStyle = "#ff66551d";
+      ctx.strokeStyle = "#ffafa2";
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 4]);
+      for (const vertices of [collision.pair.first, collision.pair.second]) {
+        const path = polygonPath(vertices);
+        ctx.fill(path);
+        ctx.stroke(path);
+      }
+    }
+    if (rails) {
+      for (const [edge, color, dash] of [[rails.first, sourceColor, []], [rails.second, targetColor, [6, 4]]]) {
+        const a = toScreen(edge.start.x, edge.start.y), b = toScreen(edge.end.x, edge.end.y);
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        if (edge.normal && !edge.nativeWithoutNormal) {
+          const x = (a.x + b.x) / 2, y = (a.y + b.y) / 2;
+          ctx.moveTo(x, y);
+          ctx.lineTo(x + 13 * edge.normal.x, y - 13 * edge.normal.y);
+        }
+        ctx.setLineDash(dash);
+        ctx.lineWidth = 3.5;
+        ctx.strokeStyle = color;
+        ctx.stroke();
+      }
+    }
+    if (points) {
+      const a = toScreen(points.first.x, points.first.y), b = toScreen(points.second.x, points.second.y);
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(b.x, b.y);
+      ctx.setLineDash([3, 3]);
+      ctx.strokeStyle = "#edfaff";
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.lineWidth = 2;
+      for (const [p, radius, color] of [[b, 8, targetColor], [a, 5, sourceColor]]) {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
+        ctx.strokeStyle = color;
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
   function drawParachuteMarker(point, color) {
     const { x, y } = toScreen(point.x, point.y);
     ctx.save();
@@ -761,10 +871,10 @@ export function createViewport(canvas, renderer, editor) {
       flameImages.set(preview.style, texture);
     }
     if (!texture.naturalWidth) return;
-    const plumeWidth = preview.nozzleWidth * view.scale;
-    const width = plumeWidth * preview.widthScale;
-    const height = plumeWidth * (texture.naturalHeight / texture.naturalWidth) * preview.lengthScale;
-    for (const { pivot, exit } of preview.flames) {
+    for (const { pivot, exit, width: nozzleWidth } of preview.flames) {
+      const plumeWidth = (nozzleWidth ?? preview.nozzleWidth) * view.scale;
+      const width = plumeWidth * preview.widthScale;
+      const height = plumeWidth * (texture.naturalHeight / texture.naturalWidth) * preview.lengthScale;
       const base = pivot ?? exit;
       const screen = toScreen(base.x, base.y);
       ctx.save();
@@ -829,7 +939,7 @@ export function createViewport(canvas, renderer, editor) {
 
   function poseGimbalArtwork(scene, preview) {
     if (!preview?.artworkOwners?.size) return scene;
-    const parts = partInstances(scene).map(part => {
+    const parts = orderedInstances(scene).map(part => {
       const index = preview.artworkOwners.get(gimbalInstanceKey(part));
       const pivot = preview.nozzles[index]?.pivot;
       if (!pivot) return part;
@@ -844,7 +954,7 @@ export function createViewport(canvas, renderer, editor) {
     ctx.save();
     ctx.strokeStyle = "#81f5bf";
     ctx.lineWidth = 2;
-    for (const part of partInstances(scene)) {
+    for (const part of orderedInstances(scene)) {
       if (!preview.selectedMembers.has(gimbalInstanceKey(part))) continue;
       ctx.setLineDash(part.reflected ? [4, 3] : []);
       strokeOutline(partOutline(part));
@@ -875,19 +985,67 @@ export function createViewport(canvas, renderer, editor) {
     ctx.restore();
   }
 
+  function drawParallelogramHinge({ x, y, rectWidth, rectHeight, axisAngle = 0, direction = 1 }) {
+    if (!(rectWidth > 0) || !(rectHeight > 0)) return;
+    const halfWidth = rectWidth / 2;
+    const fromLocal = (point) => {
+      const rotated = rotate(point, axisAngle);
+      return xy(x + rotated.x, y + rotated.y);
+    };
+    const corners = [
+      xy(-halfWidth, 0), xy(halfWidth, 0), xy(halfWidth, rectHeight), xy(-halfWidth, rectHeight),
+    ].map(fromLocal);
+
+    ctx.save();
+    ctx.strokeStyle = "#ffeaaa";
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([6, 4]);
+    ctx.stroke(polygonPath(corners));
+    ctx.setLineDash([]);
+
+    const arrowStart = fromLocal(xy(direction < 0 ? halfWidth * .45 : -halfWidth * .45, rectHeight * .72));
+    const arrowEnd = fromLocal(xy(direction < 0 ? -halfWidth * .62 : halfWidth * .62, rectHeight * .28));
+    const a = toScreen(arrowStart.x, arrowStart.y);
+    const b = toScreen(arrowEnd.x, arrowEnd.y);
+    const length = Math.hypot(b.x - a.x, b.y - a.y);
+    if (length > 2) {
+      const dx = (b.x - a.x) / length, dy = (b.y - a.y) / length;
+      const head = Math.min(8, length / 3);
+      const base = xy(b.x - dx * head, b.y - dy * head);
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+      ctx.moveTo(base.x - dy * head / 2, base.y + dx * head / 2);
+      ctx.lineTo(b.x, b.y);
+      ctx.lineTo(base.x + dy * head / 2, base.y - dx * head / 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+    drawHingeMark(xy(x, y));
+  }
+
   function drawHingePlacement() {
     const current = gesture?.type === "hinge" ? gesture : null;
     const from = current?.from ?? hover;
-    if (from) drawHingeMark(from, current?.placement === "fold" ? current.to : null);
+    if (!from) return;
+    if (current?.placement === "parallelogram") {
+      const { minX, minY, maxX, maxY } = pointBounds([from, current.to]);
+      if (maxX > minX && maxY > minY) {
+        drawParallelogramHinge({ x: (minX + maxX) / 2, y: minY, rectWidth: maxX - minX, rectHeight: maxY - minY });
+        return;
+      }
+    }
+    drawHingeMark(from, current?.placement === "fold" ? current.to : null);
   }
 
   function drawTrackHinge() {
     const concreteSelection = ["part", "group"].includes(editor.selection?.kind);
     const component = editor.activeComponent?.() ?? (concreteSelection ? editor.currentComponent?.() : null);
-    if (!component || !visibleComponent(component)) return;
+    if (!component || !visibleProject().components?.some(item => item.id === component.id)) return;
     const track = project().animation?.tracks.find((item) => item.componentId === component.id);
     if (!track?.hingeType) return;
-    if (track.hingeType === "fold" && track.axisLength > 0) {
+    if (track.hingeType === "parallelogram") {
+      drawParallelogramHinge(track);
+    } else if (track.hingeType === "fold" && track.axisLength > 0) {
       const angle = radians(track.axisAngle);
       const dx = Math.cos(angle) * track.axisLength / 2;
       const dy = Math.sin(angle) * track.axisLength / 2;
@@ -907,7 +1065,7 @@ export function createViewport(canvas, renderer, editor) {
     ctx.save();
     ctx.lineWidth = 1;
     ctx.setLineDash([4, 4]);
-    for (const instance of partInstances(visibleProject())) {
+    for (const instance of orderedInstances()) {
       if (instance.id !== part.id) continue;
       ctx.strokeStyle = instance.reflected ? "rgba(166,237,255,.65)" : "#a6edff";
       ctx.stroke(polygonPath(outline.map(point => partToWorld(instance, point))));
@@ -979,14 +1137,77 @@ export function createViewport(canvas, renderer, editor) {
     ctx.restore();
   }
 
-  function drawPartPreview(scene) {
+  function targetRasterDensity() {
+    return Math.min(160, Math.max(32, 2 ** Math.ceil(Math.log2(view.scale * view.ratio * 1.25))));
+  }
+
+  function clearDensitySchedule() {
+    clearTimeout(densityTimer);
+    cancelAnimationFrame(densityFrame);
+    densityTimer = densityFrame = undefined;
+  }
+
+  function deferRasterDensity() {
+    const target = targetRasterDensity();
+    clearDensitySchedule();
+    const visible = view.width > 0 && view.height > 0 && !document.hidden;
+    if (!visible || densityPreview?.targetDensity !== target) densityPreview = undefined;
+    if (!visible) return;
+    if (!rasterDensity || !renderer.createDensityPreview) rasterDensity = target;
+    if (target === rasterDensity) return;
+    densityTimer = setTimeout(() => {
+      densityTimer = undefined;
+      if (!canvas.isConnected || !view.width || !view.height || document.hidden) return;
+      densityPreview ??= renderer.createDensityPreview(rasterDensity, target);
+      redraw();
+    }, ZOOM_SETTLE_MS);
+  }
+
+  function prepareRasterFrame(preview) {
+    if (densityTimer || densityFrame || gesture || document.hidden) return;
+    densityFrame = requestAnimationFrame(() => {
+      densityFrame = undefined;
+      if (densityPreview !== preview || !canvas.isConnected || !view.width || !view.height || gesture || document.hidden) return;
+      const { changed, pending } = preview.advance(performance.now() + RASTER_PREPARE_MS);
+      if (changed || !pending) redraw();
+      if (pending) prepareRasterFrame(preview);
+    });
+  }
+
+  function drawPartPreview(scene, activationArtwork) {
     const opacity = Number.isFinite(options.partsOpacity) ? clamp(options.partsOpacity, 0, 1) : 1;
+    if (opacity === 0 || !view.width || !view.height) return;
+    const halfWidth = view.width / (2 * view.scale), halfHeight = view.height / (2 * view.scale);
+    // Keep the last painted density while zooming. After input settles, replace cached rasters in small batches.
+    rasterDensity ??= targetRasterDensity();
+    const preview = densityPreview;
+    const settings = { ...screen(), fairingsBehind: options.interiorPreview,
+      rasterDensity: preview?.targetDensity ?? rasterDensity, densityPreview: preview,
+      viewportBounds: { minX: view.x - halfWidth, maxX: view.x + halfWidth,
+        minY: view.y - halfHeight, maxY: view.y + halfHeight } };
+    const subject = activationArtwork ? { ...scene,
+      parts: scene.parts.filter(part => !activationArtwork.dynamicParts.has(part.id)) } : scene;
+    function paint(context) {
+      preview?.beginFrame();
+      renderer.draw(context, subject, settings);
+      if (preview) {
+        if (preview.endFrame()) prepareRasterFrame(preview);
+        else if (!densityTimer && preview.promote()) {
+          rasterDensity = preview.targetDensity;
+          densityPreview = undefined;
+          redraw();
+        }
+      }
+      if (!activationArtwork) return;
+      context.save();
+      context.transform(settings.scale, 0, 0, -settings.scale, settings.originX, settings.originY);
+      activationArtwork.paint(context);
+      context.restore();
+    }
     if (opacity === 1) {
-      renderer.draw(ctx, scene, screen());
+      paint(ctx);
       return;
     }
-    if (opacity === 0) return;
-
     partsContext ??= canvas.ownerDocument.createElement("canvas").getContext("2d");
     const layer = partsContext.canvas;
     if (layer.width !== canvas.width) layer.width = canvas.width;
@@ -994,7 +1215,7 @@ export function createViewport(canvas, renderer, editor) {
     partsContext.resetTransform();
     partsContext.clearRect(0, 0, layer.width, layer.height);
     partsContext.setTransform(view.ratio, 0, 0, view.ratio, 0, 0);
-    renderer.draw(partsContext, scene, screen());
+    paint(partsContext);
 
     // Composite the entire layer once in backing pixels, so rear parts cannot
     // build up opacity through the opaque faces in front of them.
@@ -1007,22 +1228,30 @@ export function createViewport(canvas, renderer, editor) {
 
   function draw() {
     raf = false;
+    if (numericPreviewPending) {
+      numericPreviewPending = false;
+      editor.updateNumericPreview();
+    }
     ctx.setTransform(view.ratio, 0, 0, view.ratio, 0, 0);
     grid();
-    const doc = editor.drawingProject?.() ?? project();
+    const doc = editor.drawingProject?.() ?? visibleProject();
     const draft = gesture?.type === "brush" ? strokeDecal(gesture) : gesture?.object;
     const scene = draft ? { ...doc, parts: doc.parts.map((part) =>
       part.id === gesture.part.id ? { ...part, decals: [...part.decals, draft] } : part) } : doc;
     const enginePreview = editor.enginePreviewState?.();
     const displayedScene = poseGimbalArtwork(scene, enginePreview);
+    const activationArtwork = (!gesture || ["activation", "pan"].includes(gesture.type)) && editor.activationArtwork?.();
     drawEngineFlames(enginePreview);
-    drawPartPreview(displayedScene);
+    drawPartPreview(displayedScene, activationArtwork);
     drawCollisions();
     drawSymmetryGuide();
-    handles();
-    if (!enginePreview?.choosingMembers) drawPartSelection(displayedScene);
+    const maskPlacement = editor.panelMaskPlacement;
+    const maskSelection = editor.panelMaskSelection;
+    if (maskPlacement || maskSelection) drawPanelMaskGuides(maskPlacement, maskSelection);
+    if (!maskPlacement) handles();
+    if (!activationArtwork && !enginePreview?.choosingMembers) drawPartSelection(displayedScene);
     drawSelection();
-    drawRotationHandle();
+    if (!maskPlacement) drawRotationHandle();
     drawBendHandle();
     drawMeasure();
     drawReferenceFrame();
@@ -1030,6 +1259,7 @@ export function createViewport(canvas, renderer, editor) {
     drawActivationZones();
     drawDockingGuide();
     drawAttachmentGuide();
+    drawConnectionDiagnostics();
     drawParachuteGuide();
     drawGimbalArtworkSelection(displayedScene, enginePreview);
     drawGimbalPoints(enginePreview);
@@ -1039,7 +1269,7 @@ export function createViewport(canvas, renderer, editor) {
       return;
     }
     drawTrackHinge();
-    if (hover && !gesture && !space && !["select", "pan", "reference", "box"].includes(options.tool)) {
+    if (hover && !gesture && !space && !NO_HOVER_TOOLS.has(options.tool)) {
       const p = toScreen(hover.x, hover.y);
       ctx.strokeStyle = "#a6e8ff";
       ctx.lineWidth = 1;
@@ -1071,12 +1301,16 @@ export function createViewport(canvas, renderer, editor) {
     view.scale = clamp(scale, 5, 1000);
     view.x = anchor.x - (at.x - view.width / 2) / view.scale;
     view.y = anchor.y + (at.y - view.height / 2) / view.scale;
+    deferRasterDensity();
     reportView();
   }
 
   function fit() {
     const reference = visibleReference();
-    const b = renderer.bounds(visibleProject()) ?? (reference && referenceBounds(reference));
+    fitTo(renderer.bounds(visibleProject()) ?? (reference && referenceBounds(reference)));
+  }
+
+  function fitTo(b) {
     fitted = true;
     if (!b) {
       reportView();
@@ -1086,6 +1320,7 @@ export function createViewport(canvas, renderer, editor) {
     view.y = (b.maxY + b.minY) / 2;
     view.scale = clamp(Math.min((view.width - 100) / Math.max(.5, b.maxX - b.minX),
                                 (view.height - 100) / Math.max(.5, b.maxY - b.minY)), 5, 240);
+    deferRasterDensity();
     reportView();
   }
 
@@ -1130,7 +1365,7 @@ export function createViewport(canvas, renderer, editor) {
 
   function hitPanelItem(part, point) {
     let vertexDistance = 10, edgeDistance = 7, vertex, edge;
-    for (const instance of panelInstances(part)) {
+    for (const instance of panelInstances(part.id)) {
       const corners = instance.vertices.map(item => partScreen(instance, item.x, item.y));
       for (const [index, item] of instance.vertices.entries()) {
         const a = corners[index], b = corners[(index + 1) % corners.length];
@@ -1162,14 +1397,14 @@ export function createViewport(canvas, renderer, editor) {
     return result;
   }
 
-  function hitPart(world, memberIds) {
+  function hitPart(world, memberIds, geometryOnly = false) {
     const doc = visibleProject();
-    const instances = partInstances(doc);
+    const instances = orderedInstances(doc);
     for (let i = instances.length - 1; i >= 0; i--) {
       const instance = instances[i];
       if (memberIds && !memberIds.has(instance.id)) continue;
       const local = worldToPart(instance, world);
-      const body = withinHull(instance, local);
+      const body = withinHull(instance, local) && (geometryOnly || panelMaskContains(instance, local.x, local.y));
       const socket = body ? null : socketInWorld(instance);
       if (body || (socket && withinCircle(world, socket)) || withinBareTip(instance, world)) {
         const part = instance.reflected ? doc.parts.find((source) => source.id === instance.id) : instance;
@@ -1212,7 +1447,7 @@ export function createViewport(canvas, renderer, editor) {
     const crossing = end.x < start.x;
     const parts = [];
     const worldToScreen = (point) => toScreen(point.x, point.y);
-    for (const instance of partInstances(visibleProject())) {
+    for (const instance of orderedInstances()) {
       if (memberIds && !memberIds.has(instance.id)) continue;
       const vertices = hullVertices(instance).map(worldToScreen);
       const bodyIncluded = crossing
@@ -1237,11 +1472,28 @@ export function createViewport(canvas, renderer, editor) {
 
   function editingInstance(part, world) {
     if (project().decalsOnTop !== false) {
-      return partInstances(visibleProject()).reverse().find(instance =>
+      return orderedInstances().findLast(instance =>
         instance.id === part.id && withinHull(instance, worldToPart(instance, world))) ?? part;
     }
     const hit = hitPart(world);
     return hit?.part.id === part.id ? hit.instance : part;
+  }
+
+  function panelMaskInstance(partId, world) {
+    let nearest, distance = Infinity;
+    for (const instance of panelInstances(partId).reverse()) {
+      const local = worldToPart(instance, world);
+      if (withinHull(instance, local)) return instance;
+      const vertices = instance.vertices;
+      for (const [index, vertex] of vertices.entries()) {
+        const gap = distanceToSegment(local, vertex, vertices[(index + 1) % vertices.length]);
+        if (gap < distance) {
+          distance = gap;
+          nearest = instance;
+        }
+      }
+    }
+    return nearest;
   }
 
   function hitDecal(part, local) {
@@ -1265,7 +1517,7 @@ export function createViewport(canvas, renderer, editor) {
   function hitInstanceDecal(instance, world, local) {
     if (!instance.decals.length) return null;
     local ??= worldToPart(instance, world);
-    if (!withinHull(instance, local)) return null;
+    if (!withinHull(instance, local) || !panelMaskContains(instance, local.x, local.y)) return null;
     const index = hitDecal(instance, local);
     return index < 0 ? null : { item: instance.decals[index], index, instance, local };
   }
@@ -1280,10 +1532,11 @@ export function createViewport(canvas, renderer, editor) {
     return hit.instance.reflected ? frontDecal(hitInstanceDecal(hit.part, world), front) : front;
   }
 
-  function hitTopDecal(world) {
-    const instances = partInstances(visibleProject());
+  function hitTopDecal(world, hitForeground, fairingIds) {
+    const instances = orderedInstances();
     for (let index = instances.length - 1; index >= 0; index--) {
       const front = instances[index];
+      if (hitForeground && isFairingArtwork(front, fairingIds)) break;
       let part = front;
       let hit = hitInstanceDecal(front, world);
       // Mirror instances are adjacent within their original part's layer.
@@ -1359,7 +1612,7 @@ export function createViewport(canvas, renderer, editor) {
       const snapped = event.shiftKey ? Math.round(target / 15) * 15 : target;
       rotateGroup(project(), group, origin, moving ? tidy(signedAngle(snapped)) : origin.rotation);
     }
-    editor.updateNumericPreview();
+    numericPreviewPending = true;
   }
 
   function moveSelection(current, p, world, event) {
@@ -1379,7 +1632,7 @@ export function createViewport(canvas, renderer, editor) {
     const delta = dragDelta(point, from, type === "part" ? instance : undefined);
     const moving = Math.hypot(p.x - start.x, p.y - start.y) > 2;
     Object.assign(item ?? part, moving ? snap(xy(origin.x + delta.x, origin.y + delta.y), event) : origin);
-    editor.updateNumericPreview();
+    numericPreviewPending = true;
   }
 
   function findComponentDrop(current, p, event) {
@@ -1400,7 +1653,7 @@ export function createViewport(canvas, renderer, editor) {
     } else {
       Object.assign(current.part, current.origin);
     }
-    editor.updateNumericPreview();
+    numericPreviewPending = true;
   }
 
   function bendDirection(part, world) {
@@ -1419,7 +1672,7 @@ export function createViewport(canvas, renderer, editor) {
     const snapped = event.shiftKey ? Math.round(target / 15) * 15 : target;
     const limit = pipeBendLimit(part);
     part.bend = moving ? tidy(clamp(snapped, -limit, limit)) : bend;
-    editor.updateNumericPreview();
+    numericPreviewPending = true;
   }
 
   function startPanelItem(part, start, world) {
@@ -1438,7 +1691,7 @@ export function createViewport(canvas, renderer, editor) {
       ? snap(xy(origin.x + local.x - from.x, origin.y + local.y - from.y), event)
       : origin;
     const valid = movePanelVertex(part, id, target.x, target.y);
-    if (valid) editor.updateNumericPreview();
+    if (valid) numericPreviewPending = true;
     return valid;
   }
 
@@ -1451,13 +1704,16 @@ export function createViewport(canvas, renderer, editor) {
       return beginGroup(activeGroup, start, world, "group-rotate");
     }
 
+    const hit = hitPart(world);
+    const fairingIds = options.interiorPreview ? markedFairingIds(project()) : undefined;
+    const hitForeground = options.interiorPreview && hit && !isFairingArtwork(hit.instance, fairingIds);
     const individual = !collectiveSelection();
-    const part = !movePart && individual && selectedPart();
+    const selected = !movePart && individual && selectedPart();
+    const part = hitForeground && isFairingArtwork(selected, fairingIds) ? null : selected;
     if (part?.kind === "panel") {
       const operation = startPanelItem(part, start, world);
       if (operation) return operation;
     }
-    const hit = hitPart(world);
     const pickedIds = editor.selection?.kind === "multiple" ? selectedPartIds() : [];
     if (hit && pickedIds.includes(hit.part.id)) {
       const selection = capturePartSelection(project(), pickedIds, editor.selectedAssemblyIds?.() ?? []);
@@ -1478,7 +1734,8 @@ export function createViewport(canvas, renderer, editor) {
     const active = editor.activePart();
     const editingPart = hit && active?.id === hit.part.id &&
       ["part", "station", "decal"].includes(editor.selection?.kind);
-    const topDecal = individual && !movePart && project().decalsOnTop !== false ? hitTopDecal(world) : null;
+    const topDecal = individual && !movePart && project().decalsOnTop !== false
+      ? hitTopDecal(world, hitForeground, fairingIds) : null;
     const hoveredGroup = hit && !editingPart && !topDecal && editor.groupForPart?.(hit.part.id);
     if (hoveredGroup) {
       const operation = beginGroup(hoveredGroup, start, world, "group-move", hit.instance);
@@ -1504,7 +1761,8 @@ export function createViewport(canvas, renderer, editor) {
       }
     }
 
-    const station = !movePart && individual && active && hitStation(active, start);
+    const station = !movePart && individual && active && !(hitForeground && isFairingArtwork(active, fairingIds))
+      && hitStation(active, start);
     if (station) {
       const { item, sign } = station;
       selectPartItem(active, "station", item.id);
@@ -1589,6 +1847,13 @@ export function createViewport(canvas, renderer, editor) {
       const from = snap(world, event);
       gesture = { type: "activation", placement: activation, start, from, to: from };
     }
+    else if (tool === "panel-mask") {
+      const partId = editor.panelMaskPlacement?.partId;
+      const instance = panelMaskInstance(partId, world);
+      if (!instance) return;
+      const from = snap(worldToPart(instance, world), event);
+      gesture = { type: "panel-mask", partId, instance, start, from, to: from };
+    }
     else if (tool === "hinge") {
       const from = snap(world, event);
       gesture = { type: "hinge", placement, start, from, to: from };
@@ -1645,6 +1910,10 @@ export function createViewport(canvas, renderer, editor) {
       hover = editor.edgePlacement ? world : editor.snapPlacement ? snapAttachmentPoint(world, event) : snap(world, event);
       if (gesture?.type === "activation") gesture.to = hover;
       if (gesture?.type === "gimbal" && gesture.placement.mode === "members") gesture.to = p;
+      if (gesture?.type === "panel-mask") {
+        gesture.to = snap(worldToPart(gesture.instance, world), event);
+        hover = partToWorld(gesture.instance, gesture.to);
+      }
       editor.status("coordinates", "X " + tidy(hover.x) + "   Y " + tidy(hover.y) + " m");
       redraw();
       return;
@@ -1704,7 +1973,7 @@ export function createViewport(canvas, renderer, editor) {
       const width = 2 * Math.abs(Math.abs(dx) * view.scale > 1 ? point.x : origin.x);
       updateStation(part.profile, item, y, width);
       if (part.kind === "pipe") part.bend = pipeBend({ ...part, bend: projection.bend });
-      editor.updateNumericPreview();
+      numericPreviewPending = true;
     } else if (gesture?.type === "part" || gesture?.type === "decal") {
       movePartOrDecal(gesture, p, world, event);
     } else if (gesture?.type === "rotate") {
@@ -1714,7 +1983,7 @@ export function createViewport(canvas, renderer, editor) {
         const current = degrees(Math.atan2(world.y - part.y, world.x - part.x));
         const target = rotation + signedAngle(current - angle);
         part.rotation = moving ? tidy(signedAngle(event.shiftKey ? Math.round(target / 15) * 15 : target)) : rotation;
-        editor.updateNumericPreview();
+        numericPreviewPending = true;
       }
     } else if (gesture?.type === "draw") {
       const to = snap(worldToPart(gesture.instance, world), event);
@@ -1726,7 +1995,7 @@ export function createViewport(canvas, renderer, editor) {
       }
       appendBrushPoint(gesture, world);
     } else if (gesture?.type === "measure") gesture.to = hover;
-    redraw();
+    if (gesture || (!space && !NO_HOVER_TOOLS.has(options.tool))) redraw();
   });
 
   function finish(event, canceled) {
@@ -1759,9 +2028,9 @@ export function createViewport(canvas, renderer, editor) {
         const p = pixel(event);
         if (Math.hypot(p.x - current.start.x, p.y - current.start.y) < MODIFIED_CLICK_DISTANCE) {
           if (current.placement.stage === "part") {
-            editor.selectEdgePart(current.placement, hitPart(toWorld(p.x, p.y), current.placement.memberIds)?.instance);
+            editor.selectEdgePart(current.placement, hitPart(toWorld(p.x, p.y), current.placement.memberIds, true)?.instance);
           } else {
-            editor.placeContourEdge(current.placement, hoveredDockingEdge(editor.edgeTargetPart(), p));
+            editor.placeContourEdge(current.placement, hoveredDockingEdge(editor.edgeTargetPart?.(), p));
           }
         }
       }
@@ -1798,6 +2067,17 @@ export function createViewport(canvas, renderer, editor) {
       redraw();
       return;
     }
+    if (current.type === "panel-mask") {
+      if (!canceled && editor.panelMaskPlacement?.partId === current.partId) {
+        const p = pixel(event);
+        const rect = maskRect(current.from, snap(worldToPart(current.instance, toWorld(p.x, p.y)), event));
+        if (Math.hypot(p.x - current.start.x, p.y - current.start.y) >= MODIFIED_CLICK_DISTANCE &&
+            rect.width >= MIN_INTERVAL && rect.height >= MIN_INTERVAL) editor.placePanelMask(rect);
+        else editor.status("message", "请拖出宽高至少 " + MIN_INTERVAL + " m 的蒙版矩形");
+      }
+      redraw();
+      return;
+    }
     if (current.type === "hinge") {
       if (!canceled && editor.hingePlacement?.type === current.placement) {
         const p = pixel(event);
@@ -1806,6 +2086,9 @@ export function createViewport(canvas, renderer, editor) {
           const end = hingeEndpoint(current.from, toWorld(p.x, p.y), event);
           if (drag && (end.x !== current.from.x || end.y !== current.from.y)) editor.placeHinge(current.from, end);
           else editor.status("message", "在蓝图上拖出一条折叠轴");
+        } else if (current.placement === "parallelogram") {
+          if (drag) editor.placeHinge(current.from, snap(toWorld(p.x, p.y), event));
+          else editor.status("message", "在蓝图上拖出平行四边形铰链的定位矩形");
         } else if (!drag) editor.placeHinge(current.from, null);
         else editor.status("message", "在蓝图上单击放置旋转铰点");
       }
@@ -1914,7 +2197,10 @@ export function createViewport(canvas, renderer, editor) {
     }
     finish(event, true);
   });
-  canvas.addEventListener("pointerleave", () => { hover = null; redraw(); });
+  canvas.addEventListener("pointerleave", () => {
+    hover = null;
+    if (editor.placementTool || (!space && !NO_HOVER_TOOLS.has(options.tool))) redraw();
+  });
   canvas.addEventListener("contextmenu", (event) => event.preventDefault());
   canvas.addEventListener("wheel", (event) => {
     event.preventDefault();
@@ -1928,8 +2214,16 @@ export function createViewport(canvas, renderer, editor) {
     canvas.width = Math.max(1, Math.round(view.width * view.ratio));
     canvas.height = Math.max(1, Math.round(view.height * view.ratio));
     if (!fitted && view.width > 100 && view.height > 100) fit();
-    else reportView();
+    else {
+      deferRasterDensity();
+      reportView();
+    }
   }).observe(canvas.parentElement);
+
+  document.addEventListener("visibilitychange", () => {
+    deferRasterDensity();
+    if (!document.hidden) redraw();
+  });
 
   function clearMeasure() {
     measurement = null;
@@ -1967,6 +2261,10 @@ export function createViewport(canvas, renderer, editor) {
       hover = null;
       editor.cancelGimbalPlacement?.();
     }
+    if (editor.panelMaskPlacement) {
+      hover = null;
+      editor.cancelPanelMaskPlacement?.();
+    }
     clearMeasure();
     editor.refresh();
   }
@@ -1976,7 +2274,7 @@ export function createViewport(canvas, renderer, editor) {
     else editor.clearComponentDrop?.();
   });
 
-  return { redraw, fit, zoom, view, screenCenter, clearMeasure, cancel,
+  return { redraw, fit, fitTo, zoom, view, screenCenter, clearMeasure, cancel,
     space(active) {
       space = active;
       canvas.parentElement.dataset.tool = space ? "pan" : editor.placementTool ?? options.tool;

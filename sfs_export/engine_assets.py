@@ -61,6 +61,18 @@ def append_serialized(builder, identifier, source, fields, nodes=None):
 
 
 PLUME_STYLES = {"frontier": "frontier-p2", "valiant": "valiant"}
+ORANGE_ESCAPE_STYLE = "valiant-orange"
+
+# Frontier's warm RGB palette on the Valiant plume and glow. Keep the donor alpha.
+ORANGE_PLUME_COLORS = {
+    "_FlameColor": (1., .762, .325),
+    "_OuterColor": (.962, .645, .458),
+    "_TailColor": (1., .358, 0.),
+}
+ORANGE_GLOW_COLORS = {
+    "groundData": ((1., .779, .524), (1., .571, .250)),
+    "vacuumData": ((1., .780, .525), (1., .579, .297)),
+}
 
 
 @lru_cache(maxsize=len(PLUME_STYLES))
@@ -96,7 +108,13 @@ def add_engine_effects(builder, owner, transform, throttle, exhausts, *,
     if not positions or any(not isfinite(scale) or scale <= 0 for scale in (width_scale, length_scale)):
         raise ValueError("An engine exhaust needs positive width and length scales.")
 
-    objects, donor_root, donor_transform, donor_effects, donor_plume = engine_donor(style)
+    orange_escape = style == ORANGE_ESCAPE_STYLE
+    donor_style = "valiant" if orange_escape else style
+    objects, donor_root, donor_transform, donor_effects, donor_plume = engine_donor(donor_style)
+    effects = objects[donor_effects]
+    fields = effects.read_typetree()
+    source_meshes, source_glows = fields["flameMeshes"], fields["flameGlows"]
+    glow_ids = {ref["m_PathID"] for ref in source_glows}
     shared_by_style = getattr(builder, "_engine_plume_assets", None)
     if shared_by_style is None:
         shared_by_style = builder._engine_plume_assets = {}
@@ -116,12 +134,20 @@ def add_engine_effects(builder, owner, transform, throttle, exhausts, *,
             x, y, radius, parent = position
             width, length = radius * width_scale, radius * length_scale
             fields.update(m_LocalPosition=xyz(x, y), m_LocalScale=xyz(width, length, width))
+        if orange_escape and source.type.name == "Material":
+            for key, color in fields["m_SavedProperties"]["m_Colors"]:
+                if key in ORANGE_PLUME_COLORS:
+                    color.update(zip("rgb", ORANGE_PLUME_COLORS[key]))
+        if orange_escape and path_id in glow_ids:
+            for environment, (glow, exit_glow) in ORANGE_GLOW_COLORS.items():
+                data = fields[environment]
+                data["color"].update(zip("rgb", glow))
+                data["exitColor"].update(zip("rgb", exit_glow))
+                for highlight in data["highlights"]:
+                    highlight["color"].update(zip("rgb", (1., .833, .638)))
         append_serialized(builder, identifier, source, fields)
         return identifier
 
-    effects = objects[donor_effects]
-    fields = effects.read_typetree()
-    source_meshes, source_glows = fields["flameMeshes"], fields["flameGlows"]
     meshes, glows, children = [], [], {}
     for position in positions:
         parent = position[3]

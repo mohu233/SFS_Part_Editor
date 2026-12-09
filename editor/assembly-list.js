@@ -25,10 +25,12 @@ function enableListResize(list, separator) {
   }
 
   function fitHeight() {
-    const furniture = section.offsetHeight - list.offsetHeight + separator.offsetHeight;
-    const nextHeading = separator.nextElementSibling?.firstElementChild?.offsetHeight ?? 0;
+    if (!list.getClientRects().length) return;
+    const furniture = section.offsetHeight - list.offsetHeight;
+    const nextHeading = section.nextElementSibling?.firstElementChild?.offsetHeight ?? 0;
+    const spacing = Number.parseFloat(getComputedStyle(sidebar).rowGap) || 0;
     const available = Math.min(window.innerHeight, sidebar.clientHeight);
-    maxHeight = Math.max(minListHeight, available - furniture - nextHeading);
+    maxHeight = Math.max(minListHeight, available - furniture - nextHeading - spacing);
     applyHeight();
   }
 
@@ -87,6 +89,7 @@ function enableListResize(list, separator) {
   });
 
   new ResizeObserver(fitHeight).observe(sidebar);
+  section.addEventListener("dock-panel-toggle", fitHeight);
   window.addEventListener("resize", fitHeight);
   fitHeight();
 }

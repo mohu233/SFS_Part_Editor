@@ -1,14 +1,18 @@
-QT += core gui widgets
+QT += core gui widgets network
 CONFIG += c++17
 TARGET = SFS-Texture-Editor
 DESTDIR = $$OUT_PWD/bin
 
 !win32: error("The SFS texture editor uses Microsoft Edge WebView2 on Windows.")
 
-SOURCES += main.cpp mainwindow.cpp editorview.cpp
-HEADERS += mainwindow.h editorview.h
+SOURCES += main.cpp mainwindow.cpp editorview.cpp adbblueprint.cpp
+HEADERS += mainwindow.h editorview.h adbblueprint.h
 FORMS += mainwindow.ui
 RESOURCES += editor_resources.qrc
+exists($$PWD/third_party/android-platform-tools/adb.exe) {
+    RESOURCES += adb_resources.qrc
+}
+DISTFILES += adb_resources.qrc
 
 WEBVIEW2_SDK = $$PWD/third_party/webview2
 INCLUDEPATH += $$WEBVIEW2_SDK

@@ -4,6 +4,7 @@
 /debug/
 /release/
 /sfs_export/bin/
+/third_party/android-platform-tools/
 *.pro.user*
 __pycache__/
 *.py[cod]

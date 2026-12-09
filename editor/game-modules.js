@@ -1,17 +1,39 @@
 export const gameModuleDefinitions = {
   heatShield: { fields: { tolerance: [2, 0, 2] } },
+  fairing: { interactive: true, fields: {} },
   control: { fields: { torque: [2, 0.001, 10000] } },
   docking: { interactive: true, fields: {} },
-  parachute: { interactive: true, fields: {} },
+  parachute: { interactive: true, fields: { canopyCount: [1, 1, 3], canopyScale: [1, .25, 3] } },
   solar: { interactive: true, fields: {} },
   engine: { interactive: true, fields: { thrust: [105, 0.001, 100000], isp: [280, 0.001, 100000] } },
-  rcs: { interactive: true, fields: { thrust: [0.18, 0.001, 100000], isp: [120, 0.001, 100000] } },
+  rcs: { interactive: true, fields: {
+    thrust: [0.18, 0.001, 100000], isp: [120, 0.001, 100000], propellant: [0.14, 0.001, 100000],
+  } },
   separator: { interactive: true, fields: { force: [40, 0.001, 10000] } },
+  fuel: { fields: { capacity: [12, 0.001, 100000], amount: [12, 0, 100000] } },
+  escapeTower: { interactive: true, fields: {
+    thrust: [35, 0.001, 100000], isp: [200, 0.001, 100000], propellant: [0.55, 0.001, 100000],
+  } },
 };
 
-export const isInteractiveModule = kind => Object.hasOwn(gameModuleDefinitions, kind) && Boolean(gameModuleDefinitions[kind].interactive);
+export const isInteractiveModule = (kind, module) => Object.hasOwn(gameModuleDefinitions, kind) &&
+  Boolean(gameModuleDefinitions[kind].interactive) && (kind !== "fairing" || module?.jettison === true);
+
+export function moduleActivationMode(module) {
+  return module?.activationMode ?? (module?.activation || module?.activationOpen || module?.activationAreas?.length
+    ? "custom" : "whole");
+}
+
+export function moduleActivationField(state) {
+  return state === "open" ? "activationOpen" : "activation";
+}
 
 export const MAX_GIMBAL_POINTS = 16;
+export const MAX_ENGINE_GROUPS = 16;
+export const MAX_ENGINE_GROUP_ZONES = 16;
+export const MAX_RCS_ACTIVATION_AREAS = 16;
+export const rcsActivationAreas = module => module?.activationAreas ?? (module?.activation ? [module.activation] : []);
+export const ENGINE_GROUP_COLORS = ["#f47777", "#a6dc6d", "#84c6ed", "#f4ca75", "#caabff", "#69d8bc"];
 export const DEFAULT_GIMBAL_ANGLE = 5;
 export const MAX_GIMBAL_ANGLE = 30;
 export const FLAME_STYLES = { frontier: "Frontier 真空尾焰", valiant: "Valiant 尾焰" };
@@ -77,6 +99,19 @@ export function contourEdgeKey(face) {
   return JSON.stringify(normalizeContourEdgeReference(face));
 }
 
+export function normalizeAttachmentSegment({ start, end, normal } = {}) {
+  if (!finitePoint(start) || !finitePoint(end)) throw new Error("连接边的端点无效");
+  const dx = end.x - start.x, dy = end.y - start.y;
+  const length = Math.hypot(dx, dy);
+  if (length < MIN_ATTACHMENT_EDGE_WIDTH - 1e-8) throw new Error("连接边至少需要 0.05 m");
+  if (normal === undefined) return { start: pointRecord(start), end: pointRecord(end) };
+  const magnitude = finitePoint(normal) ? Math.hypot(normal.x, normal.y) : 0;
+  const alignment = magnitude && (dx * normal.y - dy * normal.x) / (length * magnitude);
+  if (Math.abs(alignment) < .999) throw new Error("连接边法线必须垂直于边");
+  return { start: pointRecord(start), end: pointRecord(end),
+    normal: { x: -Math.sign(alignment) * dy / length, y: Math.sign(alignment) * dx / length } };
+}
+
 export function normalizeAttachments(raw) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new Error("装配连接数据无效");
   const { snaps = [], edges = [] } = raw;
@@ -93,13 +128,33 @@ export function normalizeAttachments(raw) {
   }
   const faces = new Map();
   for (const face of edges) {
-    const normalized = normalizeContourEdgeReference(face);
+    const normalized = face?.start || face?.end ? normalizeAttachmentSegment(face) : normalizeContourEdgeReference(face);
     faces.set(JSON.stringify(normalized), normalized);
   }
   return { snaps: points, edges: [...faces.values()] };
 }
 
+export const MODULE_POSITION_RANGE = [undefined, -600, 600];
+export const MODULE_SIZE_RANGE = [undefined, .001, 1200];
+export const MODULE_EXHAUST_LIMIT = 16;
+
+function optionalPoint(raw, key, target, error) {
+  if (raw[key] === undefined) return;
+  if (!finitePoint(raw[key])) throw new Error(error);
+  target[key] = pointRecord(raw[key]);
+}
+
+function optionalNumber(raw, key, target, range, error) {
+  const value = raw[key];
+  const [, min, max] = range;
+  if (value === undefined) return;
+  if (!Number.isFinite(value) || value < min || value > max) throw new Error(error);
+  target[key] = value;
+}
+
 function normalizeEngineSettings(raw, module) {
+  optionalPoint(raw, "mount", module, "发动机安装点坐标无效");
+  optionalNumber(raw, "mountWidth", module, MODULE_SIZE_RANGE, "发动机安装宽度超出范围");
   if (raw.gimbalAngle !== undefined) {
     if (!Number.isFinite(raw.gimbalAngle) || raw.gimbalAngle < 0 || raw.gimbalAngle > MAX_GIMBAL_ANGLE) {
       throw new Error("偏转角超出范围");
@@ -114,6 +169,7 @@ function normalizeEngineSettings(raw, module) {
     }
     if (points.length) module.gimbalPoints = points.map(point => {
       const normalized = { ...pointRecord(point), ...(point.exit ? { exit: pointRecord(point.exit) } : {}) };
+      optionalNumber(point, "width", normalized, MODULE_SIZE_RANGE, "喷口宽度超出范围");
       for (const key of GIMBAL_ARTWORK_FIELDS) {
         if (point[key] === undefined) continue;
         const ids = point[key];
@@ -139,39 +195,138 @@ function normalizeEngineSettings(raw, module) {
   }
 }
 
+function normalizeExhausts(raw, key) {
+  const isRcs = key === "nozzles";
+  if (!Array.isArray(raw) || raw.length > MODULE_EXHAUST_LIMIT || !raw.every(finitePoint)) {
+    throw new Error("喷口列表无效");
+  }
+  return raw.map(exhaust => {
+    const result = pointRecord(exhaust);
+    optionalNumber(exhaust, "width", result, MODULE_SIZE_RANGE, "喷口宽度超出范围");
+    if (isRcs) {
+      const { dx, dy } = exhaust;
+      if (!finitePoint({ x: dx, y: dy }) || Math.hypot(dx, dy) <= 1e-8) {
+        throw new Error("姿控喷口需要有效的推力方向");
+      }
+      Object.assign(result, { dx, dy });
+      optionalNumber(exhaust, "length", result, MODULE_SIZE_RANGE, "尾焰长度超出范围");
+      optionalNumber(exhaust, "thrust", result, gameModuleDefinitions.rcs.fields.thrust, "喷口推力超出范围");
+    } else {
+      optionalNumber(exhaust, "angle", result, [0, -360, 360], "尾焰角超出范围");
+    }
+    return result;
+  });
+}
+
+function normalizeActivation(corners) {
+  if (!Array.isArray(corners) || corners.length !== 4 || !corners.every(finitePoint)) {
+    throw new Error("激活区需要四个有效角点");
+  }
+  const turns = corners.map((a, index) => {
+    const b = corners[(index + 1) % 4], c = corners[(index + 2) % 4];
+    return (b.x - a.x) * (c.y - b.y) - (b.y - a.y) * (c.x - b.x);
+  });
+  if (!turns.every(turn => turn > 1e-8) && !turns.every(turn => turn < -1e-8)) {
+    throw new Error("激活区面积太小或轮廓无效");
+  }
+  return corners.map(pointRecord);
+}
+
+function normalizeEngineActivationGroups(raw, pointCount) {
+  if (!Array.isArray(raw) || raw.length > MAX_ENGINE_GROUPS) throw new Error("发动机分组列表无效");
+  const groupIds = new Set(), assigned = new Set();
+  return raw.map(group => {
+    const { id, name, pointIndices, zones } = group ?? {};
+    if (!validObjectId(id) || groupIds.has(id) || typeof name !== "string" || !name.trim() || name.length > 60 ||
+        !Array.isArray(pointIndices) || pointIndices.length > pointCount || !Array.isArray(zones) ||
+        zones.length > MAX_ENGINE_GROUP_ZONES) throw new Error("发动机分组的名称、喷口或激活区无效");
+    groupIds.add(id);
+    for (const index of pointIndices) {
+      if (!Number.isInteger(index) || index < 0 || index >= pointCount || assigned.has(index)) {
+        throw new Error("一个喷口只能分配给一个发动机组");
+      }
+      assigned.add(index);
+    }
+    return { id, name: name.trim(), pointIndices: [...pointIndices], zones: zones.map(normalizeActivation) };
+  });
+}
+
 export function normalizeGameModule(kind, raw = {}) {
   if (!Object.hasOwn(gameModuleDefinitions, kind) || !raw || typeof raw !== "object" || Array.isArray(raw)) {
     throw new Error("零件功能模块格式无效");
   }
   const module = {};
   for (const [key, [fallback, min, max]] of Object.entries(gameModuleDefinitions[kind].fields)) {
-    const value = raw[key] ?? fallback;
+    const value = raw[key] ?? (kind === "fuel" && key === "amount" ? module.capacity : fallback);
     if (!Number.isFinite(value) || value < min || value > max ||
-        (key === "tolerance" && !Number.isInteger(value))) {
+        ((key === "tolerance" || key === "canopyCount") && !Number.isInteger(value))) {
       throw new Error("零件功能参数超出范围");
     }
     module[key] = value;
   }
+  if (kind === "fuel" && module.amount > module.capacity) throw new Error("初始燃料不能超过容量");
 
-  if (isInteractiveModule(kind) && raw.activation !== undefined) {
-    const corners = raw.activation;
-    if (!Array.isArray(corners) || corners.length !== 4 || !corners.every(finitePoint)) {
-      throw new Error("激活区需要四个有效角点");
+  // Keep the drafted click area when jettison is temporarily turned off.
+  if (gameModuleDefinitions[kind].interactive) {
+    if (raw.activationMode !== undefined) {
+      if (raw.activationMode !== "whole" && raw.activationMode !== "custom") {
+        throw new Error("点击范围模式无效");
+      }
+      module.activationMode = raw.activationMode;
     }
-    module.activation = corners.map(pointRecord);
-    const turns = module.activation.map((a, index, points) => {
-      const b = points[(index + 1) % 4], c = points[(index + 2) % 4];
-      return (b.x - a.x) * (c.y - b.y) - (b.y - a.y) * (c.x - b.x);
-    });
-    if (!turns.every(turn => turn > 1e-8) && !turns.every(turn => turn < -1e-8)) {
-      throw new Error("激活区面积太小或轮廓无效");
+    if (raw.activation !== undefined) module.activation = normalizeActivation(raw.activation);
+    if (kind === "solar" && raw.activationOpen !== undefined) {
+      module.activationOpen = normalizeActivation(raw.activationOpen);
     }
   }
-  if (kind === "engine") normalizeEngineSettings(raw, module);
-  if (kind === "docking" && raw.face !== undefined) module.face = normalizeContourEdgeReference(raw.face);
-  if (kind === "parachute" && raw.position !== undefined) {
-    if (!finitePoint(raw.position)) throw new Error("降落伞位置坐标无效");
-    module.position = pointRecord(raw.position);
+  if (kind === "fairing" && raw.jettison !== undefined) {
+    if (typeof raw.jettison !== "boolean") throw new Error("整流罩抛离设置无效");
+    module.jettison = raw.jettison;
+  }
+  if (kind === "engine") {
+    normalizeEngineSettings(raw, module);
+    if (raw.activationGroups !== undefined) {
+      const groups = normalizeEngineActivationGroups(raw.activationGroups, module.gimbalPoints?.length ?? 0);
+      if (groups.length) module.activationGroups = groups;
+    }
+  }
+  if (kind === "docking") {
+    if (raw.face !== undefined) module.face = normalizeContourEdgeReference(raw.face);
+    if (raw.edge !== undefined) {
+      module.edge = normalizeAttachmentSegment(raw.edge);
+      if (!module.edge.normal) throw new Error("对接边需要指定朝向");
+    }
+  }
+  if (kind === "parachute") optionalPoint(raw, "position", module, "降落伞位置坐标无效");
+  if (kind === "separator") {
+    optionalPoint(raw, "position", module, "分离位置坐标无效");
+    optionalNumber(raw, "width", module, MODULE_SIZE_RANGE, "分离宽度超出范围");
+    if (raw.activatedByLES !== undefined) {
+      if (typeof raw.activatedByLES !== "boolean") throw new Error("逃逸联动参数无效");
+      module.activatedByLES = raw.activatedByLES;
+    }
+  }
+  if (kind === "rcs") {
+    if (raw.nozzles !== undefined) module.nozzles = normalizeExhausts(raw.nozzles, "nozzles");
+    optionalNumber(raw, "torqueAngleThreshold", module, [35, 0, 90], "姿控喷口转向角范围无效");
+    if (raw.activationAreas !== undefined) {
+      if (!Array.isArray(raw.activationAreas) || raw.activationAreas.length > MAX_RCS_ACTIVATION_AREAS) {
+        throw new Error("姿控喷口激活区列表无效");
+      }
+      if (raw.activationAreas.length) module.activationAreas = raw.activationAreas.map(normalizeActivation);
+    }
+  }
+  if (kind === "escapeTower") {
+    optionalPoint(raw, "position", module, "逃逸塔推力点坐标无效");
+    if (raw.exhausts !== undefined) module.exhausts = normalizeExhausts(raw.exhausts, "exhausts");
+    if (raw.orangeFlame !== undefined) {
+      if (typeof raw.orangeFlame !== "boolean") throw new Error("逃逸塔尾焰颜色设置无效");
+      module.orangeFlame = raw.orangeFlame;
+    }
+    if (raw.poweredJettison !== undefined) {
+      if (typeof raw.poweredJettison !== "boolean") throw new Error("正常抛塔点火设置无效");
+      module.poweredJettison = raw.poweredJettison;
+    }
   }
   return module;
 }

@@ -1,0 +1,4928 @@
+[
+  {
+    "key": "Landing Leg:0:0",
+    "id": "Landing Leg",
+    "label": "着陆腿",
+    "category": "Basic",
+    "categoryLabel": "基础",
+    "categories": [
+      "Basic",
+      "Other"
+    ],
+    "priority": -10,
+    "section": "着陆",
+    "w": 0.675,
+    "h": 2.221,
+    "shape": "generic",
+    "bounds": {
+      "minX": -0.088,
+      "minY": -0.038,
+      "maxX": 0.587,
+      "maxY": 2.183
+    },
+    "defaults": {
+      "N": {
+        "state": 0.0,
+        "state_target": 0.0
+      }
+    }
+  },
+  {
+    "key": "Booster Tut 3:0:0",
+    "id": "Booster Tut 3",
+    "label": "固体火箭助推器",
+    "category": "Basic",
+    "categoryLabel": "基础",
+    "categories": [
+      "Basic"
+    ],
+    "priority": -7,
+    "section": "None",
+    "w": 2.3,
+    "h": 5.0,
+    "shape": "tank",
+    "bounds": {
+      "minX": -1.15,
+      "minY": 0.0,
+      "maxX": 1.15,
+      "maxY": 5.0
+    },
+    "defaults": {
+      "N": {
+        "width": 2.0,
+        "height": 5.0,
+        "fuel_percent": 1.0
+      },
+      "B": {
+        "primed": false,
+        "heat_on__for_creative_use": true
+      }
+    }
+  },
+  {
+    "key": "Booster Tut 1:0:0",
+    "id": "Booster Tut 1",
+    "label": "固体火箭助推器",
+    "category": "Basic",
+    "categoryLabel": "基础",
+    "categories": [
+      "Basic"
+    ],
+    "priority": -6,
+    "section": "None",
+    "w": 2.3,
+    "h": 2.5,
+    "shape": "tank",
+    "bounds": {
+      "minX": -1.15,
+      "minY": 0.0,
+      "maxX": 1.15,
+      "maxY": 2.5
+    },
+    "defaults": {
+      "N": {
+        "width": 2.0,
+        "height": 2.5,
+        "fuel_percent": 1.0
+      },
+      "B": {
+        "primed": false,
+        "heat_on__for_creative_use": true
+      }
+    }
+  },
+  {
+    "key": "Cone:0:0",
+    "id": "Cone",
+    "label": "气动鼻锥 2×2.25 米",
+    "category": "Basic",
+    "categoryLabel": "基础",
+    "categories": [
+      "Basic"
+    ],
+    "priority": -5,
+    "section": "气动",
+    "w": 2.0,
+    "h": 2.25,
+    "shape": "fairing",
+    "bounds": {
+      "minX": -1.0,
+      "minY": 0.0,
+      "maxX": 1.0,
+      "maxY": 2.25
+    },
+    "defaults": {
+      "N": {
+        "size": 2.0
+      },
+      "T": {
+        "color_tex": "_",
+        "shape_tex": "_"
+      }
+    }
+  },
+  {
+    "key": "Cone Side:0:0",
+    "id": "Cone Side",
+    "label": "气动鼻锥 2×2.26 米",
+    "category": "Basic",
+    "categoryLabel": "基础",
+    "categories": [
+      "Basic",
+      "Aero"
+    ],
+    "priority": -5,
+    "section": "气动",
+    "w": 2.0,
+    "h": 2.26,
+    "shape": "fairing",
+    "bounds": {
+      "minX": -1.0,
+      "minY": 0.0,
+      "maxX": 1.0,
+      "maxY": 2.26
+    },
+    "defaults": {
+      "N": {
+        "size": 2.0
+      },
+      "T": {
+        "color_tex": "_",
+        "shape_tex": "_"
+      }
+    }
+  },
+  {
+    "key": "Engine Kolibri:0:0",
+    "id": "Engine Kolibri",
+    "label": "蜂鸟 RF9 发动机",
+    "category": "Basic",
+    "categoryLabel": "基础",
+    "categories": [
+      "Basic",
+      "Engines"
+    ],
+    "priority": 0,
+    "section": "真空发动机",
+    "w": 1.0,
+    "h": 1.45,
+    "shape": "engine",
+    "bounds": {
+      "minX": -0.5,
+      "minY": -1.45,
+      "maxX": 0.5,
+      "maxY": 0.0
+    },
+    "defaults": {
+      "N": {
+        "glow": 0.0
+      },
+      "B": {
+        "engine_on": false,
+        "heat_on__for_creative_use": true,
+        "gimbal_on": true
+      }
+    }
+  },
+  {
+    "key": "Martin Engine:0:0",
+    "id": "Martin Engine",
+    "label": "飞燕 LM 发动机",
+    "category": "Basic",
+    "categoryLabel": "基础",
+    "categories": [
+      "Basic",
+      "Engines"
+    ],
+    "priority": 0,
+    "section": "着陆发动机",
+    "w": 1.7,
+    "h": 1.1,
+    "shape": "engine",
+    "bounds": {
+      "minX": -0.85,
+      "minY": -1.1,
+      "maxX": 0.85,
+      "maxY": 0.0
+    },
+    "defaults": {
+      "N": {
+        "glow": 0.0
+      },
+      "B": {
+        "engine_on": false,
+        "heat_on__for_creative_use": true,
+        "gimbal_on": true
+      }
+    }
+  },
+  {
+    "key": "RCS V2:0:0",
+    "id": "RCS V2",
+    "label": "RCS推进器",
+    "category": "Basic",
+    "categoryLabel": "基础",
+    "categories": [
+      "Basic",
+      "Other"
+    ],
+    "priority": 0,
+    "section": "实用",
+    "w": 0.451,
+    "h": 0.672,
+    "shape": "generic",
+    "bounds": {
+      "minX": 0.0,
+      "minY": -0.336,
+      "maxX": 0.451,
+      "maxY": 0.336
+    },
+    "defaults": {}
+  },
+  {
+    "key": "Side Separator:0:0",
+    "id": "Side Separator",
+    "label": "侧边分离器",
+    "category": "Basic",
+    "categoryLabel": "基础",
+    "categories": [
+      "Basic"
+    ],
+    "priority": 0,
+    "section": "分离",
+    "w": 0.6,
+    "h": 1.5,
+    "shape": "separator",
+    "bounds": {
+      "minX": -0.05,
+      "minY": -0.75,
+      "maxX": 0.55,
+      "maxY": 0.75
+    },
+    "defaults": {
+      "N": {
+        "force_percent": 0.5
+      },
+      "T": {
+        "fragment": ""
+      }
+    }
+  },
+  {
+    "key": "Engine Hawk:0:0",
+    "id": "Engine Hawk",
+    "label": "猎鹰 1D 发动机",
+    "category": "Basic",
+    "categoryLabel": "基础",
+    "categories": [
+      "Basic",
+      "Engines"
+    ],
+    "priority": 1,
+    "section": "第一级发动机",
+    "w": 2.0,
+    "h": 2.8,
+    "shape": "engine",
+    "bounds": {
+      "minX": -1.0,
+      "minY": -2.8,
+      "maxX": 1.0,
+      "maxY": 0.0
+    },
+    "defaults": {
+      "N": {
+        "glow": 0.0
+      },
+      "B": {
+        "engine_on": false,
+        "heat_on__for_creative_use": true,
+        "gimbal_on": true
+      }
+    }
+  },
+  {
+    "key": "Engine Peregrine:0:0",
+    "id": "Engine Peregrine",
+    "label": "Engine Peregrine",
+    "category": "Basic",
+    "categoryLabel": "基础",
+    "categories": [
+      "Basic",
+      "Engines"
+    ],
+    "priority": 1,
+    "section": "None",
+    "w": 2.0,
+    "h": 2.526,
+    "shape": "engine",
+    "bounds": {
+      "minX": -1.0,
+      "minY": -2.526,
+      "maxX": 1.0,
+      "maxY": 0.0
+    },
+    "defaults": {
+      "B": {
+        "engine_on": false,
+        "heat_on__for_creative_use": true,
+        "gimbal_on": true
+      }
+    }
+  },
+  {
+    "key": "Engine Valiant:0:0",
+    "id": "Engine Valiant",
+    "label": "勇者 BV 发动机",
+    "category": "Basic",
+    "categoryLabel": "基础",
+    "categories": [
+      "Basic",
+      "Engines"
+    ],
+    "priority": 1,
+    "section": "真空发动机",
+    "w": 1.5,
+    "h": 2.33,
+    "shape": "engine",
+    "bounds": {
+      "minX": -0.75,
+      "minY": -2.33,
+      "maxX": 0.75,
+      "maxY": 0.0
+    },
+    "defaults": {
+      "N": {
+        "glow": 0.0
+      },
+      "B": {
+        "engine_on": false,
+        "heat_on__for_creative_use": true,
+        "gimbal_on": true
+      }
+    }
+  },
+  {
+    "key": "Fuel Tank:0:0",
+    "id": "Fuel Tank",
+    "label": "燃料箱 2×1 米",
+    "category": "Basic",
+    "categoryLabel": "基础",
+    "categories": [
+      "Basic"
+    ],
+    "priority": 2,
+    "section": "燃料箱",
+    "w": 2.0,
+    "h": 1.0,
+    "shape": "tank",
+    "bounds": {
+      "minX": -1.0,
+      "minY": 0.0,
+      "maxX": 1.0,
+      "maxY": 1.0
+    },
+    "defaults": {
+      "N": {
+        "width_original": 2.0,
+        "width_a": 2.0,
+        "width_b": 2.0,
+        "height": 1.0,
+        "fuel_percent": 1.0
+      },
+      "T": {
+        "color_tex": "_",
+        "shape_tex": "_"
+      }
+    }
+  },
+  {
+    "key": "Fuel Tank:0:1",
+    "id": "Fuel Tank",
+    "label": "燃料箱 2×2 米",
+    "category": "Basic",
+    "categoryLabel": "基础",
+    "categories": [
+      "Basic"
+    ],
+    "priority": 2,
+    "section": "燃料箱",
+    "w": 2.0,
+    "h": 2.0,
+    "shape": "tank",
+    "bounds": {
+      "minX": -1.0,
+      "minY": 0.0,
+      "maxX": 1.0,
+      "maxY": 2.0
+    },
+    "defaults": {
+      "N": {
+        "width_original": 2.0,
+        "width_a": 2.0,
+        "width_b": 2.0,
+        "height": 2.0,
+        "fuel_percent": 1.0
+      },
+      "T": {
+        "color_tex": "_",
+        "shape_tex": "_"
+      }
+    }
+  },
+  {
+    "key": "Fuel Tank:0:2",
+    "id": "Fuel Tank",
+    "label": "燃料箱 2×3 米",
+    "category": "Basic",
+    "categoryLabel": "基础",
+    "categories": [
+      "Basic"
+    ],
+    "priority": 2,
+    "section": "燃料箱",
+    "w": 2.0,
+    "h": 3.0,
+    "shape": "tank",
+    "bounds": {
+      "minX": -1.0,
+      "minY": 0.0,
+      "maxX": 1.0,
+      "maxY": 3.0
+    },
+    "defaults": {
+      "N": {
+        "width_original": 2.0,
+        "width_a": 2.0,
+        "width_b": 2.0,
+        "height": 3.0,
+        "fuel_percent": 1.0
+      },
+      "T": {
+        "color_tex": "_",
+        "shape_tex": "_"
+      }
+    }
+  },
+  {
+    "key": "Fuel Tank:0:3",
+    "id": "Fuel Tank",
+    "label": "燃料箱 2×4 米",
+    "category": "Basic",
+    "categoryLabel": "基础",
+    "categories": [
+      "Basic"
+    ],
+    "priority": 2,
+    "section": "燃料箱",
+    "w": 2.0,
+    "h": 4.0,
+    "shape": "tank",
+    "bounds": {
+      "minX": -1.0,
+      "minY": 0.0,
+      "maxX": 1.0,
+      "maxY": 4.0
+    },
+    "defaults": {
+      "N": {
+        "width_original": 2.0,
+        "width_a": 2.0,
+        "width_b": 2.0,
+        "height": 4.0,
+        "fuel_percent": 1.0
+      },
+      "T": {
+        "color_tex": "_",
+        "shape_tex": "_"
+      }
+    }
+  },
+  {
+    "key": "Separator:0:0",
+    "id": "Separator",
+    "label": "多级分离器 2 米",
+    "category": "Basic",
+    "categoryLabel": "基础",
+    "categories": [
+      "Basic"
+    ],
+    "priority": 3,
+    "section": "分离",
+    "w": 2.0,
+    "h": 0.5,
+    "shape": "separator",
+    "bounds": {
+      "minX": -1.0,
+      "minY": 0.0,
+      "maxX": 1.0,
+      "maxY": 0.5
+    },
+    "defaults": {
+      "N": {
+        "width": 2.0,
+        "width_b": 2.0,
+        "height": 0.0,
+        "height_max": 4.5,
+        "force_percent": 0.5
+      },
+      "T": {
+        "color_tex": ""
+      }
+    }
+  },
+  {
+    "key": "Separator New:0:0",
+    "id": "Separator New",
+    "label": "多级分离器 2 米",
+    "category": "Basic",
+    "categoryLabel": "基础",
+    "categories": [
+      "Basic"
+    ],
+    "priority": 3,
+    "section": "",
+    "w": 2.0,
+    "h": 0.5,
+    "shape": "separator",
+    "bounds": {
+      "minX": -1.0,
+      "minY": 0.0,
+      "maxX": 1.0,
+      "maxY": 0.5
+    },
+    "defaults": {
+      "N": {
+        "width": 2.0,
+        "width_b": 2.0,
+        "height": 0.0,
+        "height_max": 4.0,
+        "force_percent": 0.5
+      },
+      "B": {
+        "truss_interstage": false
+      },
+      "T": {
+        "color_tex": ""
+      }
+    }
+  },
+  {
+    "key": "Capsule:0:0",
+    "id": "Capsule",
+    "label": "太空舱",
+    "category": "Basic",
+    "categoryLabel": "基础",
+    "categories": [
+      "Basic"
+    ],
+    "priority": 4,
+    "section": "控制",
+    "w": 2.0,
+    "h": 2.0,
+    "shape": "capsule",
+    "bounds": {
+      "minX": -1.0,
+      "minY": 0.0,
+      "maxX": 1.0,
+      "maxY": 2.0
+    },
+    "defaults": {
+      "B": {
+        "needs_crew": false
+      }
+    }
+  },
+  {
+    "key": "Heat Shield:0:0",
+    "id": "Heat Shield",
+    "label": "隔热罩 2 米",
+    "category": "Basic",
+    "categoryLabel": "基础",
+    "categories": [
+      "Basic"
+    ],
+    "priority": 4,
+    "section": "隔热罩",
+    "w": 2.0,
+    "h": 0.25,
+    "shape": "separator",
+    "bounds": {
+      "minX": -1.0,
+      "minY": -0.25,
+      "maxX": 1.0,
+      "maxY": 0.0
+    },
+    "defaults": {
+      "N": {
+        "width_original": 2.0,
+        "width": 2.0
+      }
+    }
+  },
+  {
+    "key": "Crew Seat:0:0",
+    "id": "Crew Seat",
+    "label": "Astronaut Seat",
+    "category": "Basic",
+    "categoryLabel": "基础",
+    "categories": [
+      "Basic"
+    ],
+    "priority": 5,
+    "section": "None",
+    "w": 1.0,
+    "h": 1.0,
+    "shape": "generic",
+    "bounds": {
+      "minX": -0.4,
+      "minY": 0.0,
+      "maxX": 0.6,
+      "maxY": 1.0
+    },
+    "defaults": {
+      "N": {
+        "fuel": -1.0,
+        "oxygen": -1.0
+      },
+      "T": {
+        "seat_1": ""
+      }
+    }
+  },
+  {
+    "key": "Lander Can:0:0",
+    "id": "Lander Can",
+    "label": "Lander Can",
+    "category": "Basic",
+    "categoryLabel": "基础",
+    "categories": [
+      "Basic"
+    ],
+    "priority": 5,
+    "section": "None",
+    "w": 2.0,
+    "h": 2.0,
+    "shape": "capsule",
+    "bounds": {
+      "minX": -1.0,
+      "minY": 0.0,
+      "maxX": 1.0,
+      "maxY": 2.0
+    },
+    "defaults": {
+      "T": {
+        "seat_1": ""
+      }
+    }
+  },
+  {
+    "key": "Small Probe:0:0",
+    "id": "Small Probe",
+    "label": "Unmanned Probe",
+    "category": "Basic",
+    "categoryLabel": "基础",
+    "categories": [
+      "Basic"
+    ],
+    "priority": 5,
+    "section": "None",
+    "w": 1.0,
+    "h": 0.5,
+    "shape": "capsule",
+    "bounds": {
+      "minX": -0.5,
+      "minY": 0.0,
+      "maxX": 0.5,
+      "maxY": 0.5
+    },
+    "defaults": {}
+  },
+  {
+    "key": "Parachute:0:0",
+    "id": "Parachute",
+    "label": "降落伞",
+    "category": "Basic",
+    "categoryLabel": "基础",
+    "categories": [
+      "Basic",
+      "Aero"
+    ],
+    "priority": 6,
+    "section": "着陆",
+    "w": 0.824,
+    "h": 0.5,
+    "shape": "generic",
+    "bounds": {
+      "minX": -0.412,
+      "minY": 0.0,
+      "maxX": 0.412,
+      "maxY": 0.5
+    },
+    "defaults": {
+      "N": {
+        "deploy_state": 0.0,
+        "animation_state": 0.0
+      }
+    }
+  },
+  {
+    "key": "Osprey Engine:0:0",
+    "id": "Osprey Engine",
+    "label": "鱼鹰 RD2 发动机",
+    "category": "Engines",
+    "categoryLabel": "发动机",
+    "categories": [
+      "Engines"
+    ],
+    "priority": -25,
+    "section": "真空发动机",
+    "w": 4.0,
+    "h": 5.4,
+    "shape": "engine",
+    "bounds": {
+      "minX": -2.0,
+      "minY": -5.4,
+      "maxX": 2.0,
+      "maxY": 0.0
+    },
+    "defaults": {
+      "N": {
+        "glow": 0.0
+      },
+      "B": {
+        "engine_on": false,
+        "heat_on__for_creative_use": true,
+        "gimbal_on": true
+      }
+    }
+  },
+  {
+    "key": "Placeholder ION:0:0",
+    "id": "Placeholder ION",
+    "label": "离子发动机",
+    "category": "Engines",
+    "categoryLabel": "发动机",
+    "categories": [
+      "Engines",
+      "Other"
+    ],
+    "priority": -20,
+    "section": "电力",
+    "w": 0.8,
+    "h": 0.5,
+    "shape": "engine",
+    "bounds": {
+      "minX": -0.4,
+      "minY": -0.5,
+      "maxX": 0.4,
+      "maxY": 0.0
+    },
+    "defaults": {
+      "B": {
+        "engine_on": false
+      }
+    }
+  },
+  {
+    "key": "Albatross Engine:0:0",
+    "id": "Albatross Engine",
+    "label": "信天翁 B4 发动机",
+    "category": "Engines",
+    "categoryLabel": "发动机",
+    "categories": [
+      "Engines"
+    ],
+    "priority": -15,
+    "section": "真空发动机",
+    "w": 3.0,
+    "h": 3.85,
+    "shape": "engine",
+    "bounds": {
+      "minX": -1.5,
+      "minY": -3.85,
+      "maxX": 1.5,
+      "maxY": 0.0
+    },
+    "defaults": {
+      "N": {
+        "cover": 1.0
+      },
+      "B": {
+        "engine_on": false,
+        "heat_on__for_creative_use": true,
+        "gimbal_on": true
+      }
+    }
+  },
+  {
+    "key": "Engine Valiant Double:0:0",
+    "id": "Engine Valiant Double",
+    "label": "勇者 BW 发动机",
+    "category": "Engines",
+    "categoryLabel": "发动机",
+    "categories": [
+      "Engines"
+    ],
+    "priority": -10,
+    "section": "真空发动机",
+    "w": 3.0,
+    "h": 2.33,
+    "shape": "engine",
+    "bounds": {
+      "minX": -1.498,
+      "minY": -2.33,
+      "maxX": 1.502,
+      "maxY": 0.0
+    },
+    "defaults": {
+      "N": {
+        "glow": 0.0
+      },
+      "B": {
+        "engine_on": false,
+        "heat_on__for_creative_use": true,
+        "gimbal_on": true
+      }
+    }
+  },
+  {
+    "key": "Titan Engine:0:0",
+    "id": "Titan Engine",
+    "label": "泰坦 S1B 发动机",
+    "category": "Engines",
+    "categoryLabel": "发动机",
+    "categories": [
+      "Engines"
+    ],
+    "priority": 30,
+    "section": "第一级发动机",
+    "w": 3.286,
+    "h": 4.5,
+    "shape": "engine",
+    "bounds": {
+      "minX": -1.5,
+      "minY": -4.5,
+      "maxX": 1.786,
+      "maxY": 0.0
+    },
+    "defaults": {
+      "N": {
+        "glow": 0.0
+      },
+      "B": {
+        "engine_on": false,
+        "heat_on__for_creative_use": true,
+        "gimbal_on": true
+      }
+    }
+  },
+  {
+    "key": "Cerberus Engine:0:0",
+    "id": "Cerberus Engine",
+    "label": "冥犬 R18 发动机",
+    "category": "Engines",
+    "categoryLabel": "发动机",
+    "categories": [
+      "Engines"
+    ],
+    "priority": 40,
+    "section": "第一级发动机",
+    "w": 4.288,
+    "h": 3.9,
+    "shape": "engine",
+    "bounds": {
+      "minX": -2.144,
+      "minY": -3.9,
+      "maxX": 2.144,
+      "maxY": 0.0
+    },
+    "defaults": {
+      "N": {
+        "glow": 0.0
+      },
+      "B": {
+        "engine_on": false,
+        "heat_on__for_creative_use": true,
+        "gimbal_on": true
+      }
+    }
+  },
+  {
+    "key": "Engine Frontier:0:0",
+    "id": "Engine Frontier",
+    "label": "前沿 P2 发动机",
+    "category": "Engines",
+    "categoryLabel": "发动机",
+    "categories": [
+      "Engines"
+    ],
+    "priority": 50,
+    "section": "第一级发动机",
+    "w": 2.0,
+    "h": 3.5,
+    "shape": "engine",
+    "bounds": {
+      "minX": -1.0,
+      "minY": -3.5,
+      "maxX": 1.0,
+      "maxY": 0.0
+    },
+    "defaults": {
+      "N": {
+        "glow": 0.0
+      },
+      "B": {
+        "engine_on": false,
+        "heat_on__for_creative_use": true,
+        "gimbal_on": true
+      }
+    }
+  },
+  {
+    "key": "Harrier Engine:0:0",
+    "id": "Harrier Engine",
+    "label": "鹞鹰 L8 发动机",
+    "category": "Engines",
+    "categoryLabel": "发动机",
+    "categories": [
+      "Engines"
+    ],
+    "priority": 60,
+    "section": "第一级发动机",
+    "w": 3.0,
+    "h": 2.8,
+    "shape": "engine",
+    "bounds": {
+      "minX": -1.5,
+      "minY": -2.8,
+      "maxX": 1.5,
+      "maxY": 0.0
+    },
+    "defaults": {
+      "N": {
+        "nozzle_glow": 0.0
+      },
+      "B": {
+        "engine_on": false,
+        "gimbal_on": true,
+        "heat_on__for_creative_use": true
+      }
+    }
+  },
+  {
+    "key": "Kinglet Engine:0:0",
+    "id": "Kinglet Engine",
+    "label": "戴菊 K5 发动机",
+    "category": "Engines",
+    "categoryLabel": "发动机",
+    "categories": [
+      "Engines"
+    ],
+    "priority": 80,
+    "section": "第一级发动机",
+    "w": 1.0,
+    "h": 1.25,
+    "shape": "engine",
+    "bounds": {
+      "minX": -0.5,
+      "minY": -1.25,
+      "maxX": 0.5,
+      "maxY": 0.0
+    },
+    "defaults": {
+      "N": {
+        "glow": 0.0
+      },
+      "B": {
+        "engine_on": false,
+        "heat_on__for_creative_use": true,
+        "gimbal_on": true
+      }
+    }
+  },
+  {
+    "key": "Sparrow Engine:0:0",
+    "id": "Sparrow Engine",
+    "label": "麻雀 SX 发动机",
+    "category": "Engines",
+    "categoryLabel": "发动机",
+    "categories": [
+      "Engines"
+    ],
+    "priority": 85,
+    "section": "第一级发动机",
+    "w": 0.919,
+    "h": 1.499,
+    "shape": "engine",
+    "bounds": {
+      "minX": 0.0,
+      "minY": -1.0,
+      "maxX": 0.919,
+      "maxY": 0.499
+    },
+    "defaults": {
+      "N": {
+        "glow": 0.0
+      },
+      "B": {
+        "engine_on": false,
+        "heat_on__for_creative_use": true,
+        "gimbal_on": true
+      }
+    }
+  },
+  {
+    "key": "Hornet Engine:0:0",
+    "id": "Hornet Engine",
+    "label": "黄蜂 RTD 发动机",
+    "category": "Engines",
+    "categoryLabel": "发动机",
+    "categories": [
+      "Engines"
+    ],
+    "priority": 95,
+    "section": "第一级发动机",
+    "w": 0.5,
+    "h": 0.67,
+    "shape": "engine",
+    "bounds": {
+      "minX": 0.0,
+      "minY": -0.67,
+      "maxX": 0.5,
+      "maxY": 0.0
+    },
+    "defaults": {
+      "N": {
+        "glow": 0.0
+      },
+      "B": {
+        "engine_on": false,
+        "heat_on__for_creative_use": true,
+        "gimbal_on": true
+      }
+    }
+  },
+  {
+    "key": "Gargantua Booster:0:0",
+    "id": "Gargantua Booster",
+    "label": "Gargantua NE432 助推器",
+    "category": "Boosters",
+    "categoryLabel": "助推器",
+    "categories": [
+      "Boosters"
+    ],
+    "priority": 50,
+    "section": "助推器",
+    "w": 4.0,
+    "h": 24.0,
+    "shape": "tank",
+    "bounds": {
+      "minX": -2.0,
+      "minY": -24.0,
+      "maxX": 2.0,
+      "maxY": 0.0
+    },
+    "defaults": {
+      "N": {
+        "fuel_percent": 1.0,
+        "throttle": 0.0
+      },
+      "B": {
+        "primed": false,
+        "heat_on__for_creative_use": true
+      }
+    }
+  },
+  {
+    "key": "Behemoth Booster:0:0",
+    "id": "Behemoth Booster",
+    "label": "Behemoth NE180 助推器",
+    "category": "Boosters",
+    "categoryLabel": "助推器",
+    "categories": [
+      "Boosters"
+    ],
+    "priority": 55,
+    "section": "助推器",
+    "w": 3.0,
+    "h": 13.0,
+    "shape": "tank",
+    "bounds": {
+      "minX": -1.5,
+      "minY": -13.0,
+      "maxX": 1.5,
+      "maxY": 0.0
+    },
+    "defaults": {
+      "N": {
+        "fuel_percent": 1.0,
+        "throttle": 0.0
+      },
+      "B": {
+        "primed": false,
+        "heat_on__for_creative_use": true
+      }
+    }
+  },
+  {
+    "key": "Chimera Booster:0:0",
+    "id": "Chimera Booster",
+    "label": "Chimera A96 助推器",
+    "category": "Boosters",
+    "categoryLabel": "助推器",
+    "categories": [
+      "Boosters"
+    ],
+    "priority": 60,
+    "section": "助推器",
+    "w": 2.64,
+    "h": 12.0,
+    "shape": "tank",
+    "bounds": {
+      "minX": -1.32,
+      "minY": -12.0,
+      "maxX": 1.32,
+      "maxY": 0.0
+    },
+    "defaults": {
+      "N": {
+        "fuel_percent": 1.0,
+        "throttle": 0.0,
+        "glow": 0.0
+      },
+      "B": {
+        "primed": false,
+        "heat_on__for_creative_use": true
+      }
+    }
+  },
+  {
+    "key": "Manticore Booster:0:0",
+    "id": "Manticore Booster",
+    "label": "Manticore A24 助推器",
+    "category": "Boosters",
+    "categoryLabel": "助推器",
+    "categories": [
+      "Boosters"
+    ],
+    "priority": 65,
+    "section": "助推器",
+    "w": 1.5,
+    "h": 13.0,
+    "shape": "tank",
+    "bounds": {
+      "minX": -0.5,
+      "minY": -13.0,
+      "maxX": 1.0,
+      "maxY": 0.0
+    },
+    "defaults": {
+      "N": {
+        "fuel_percent": 1.0,
+        "throttle": 0.0
+      },
+      "B": {
+        "primed": false,
+        "heat_on__for_creative_use": true
+      }
+    }
+  },
+  {
+    "key": "Basilisk Booster:0:0",
+    "id": "Basilisk Booster",
+    "label": "Basilisk A16 助推器",
+    "category": "Boosters",
+    "categoryLabel": "助推器",
+    "categories": [
+      "Boosters"
+    ],
+    "priority": 70,
+    "section": "助推器",
+    "w": 1.5,
+    "h": 9.0,
+    "shape": "tank",
+    "bounds": {
+      "minX": -0.5,
+      "minY": -9.0,
+      "maxX": 1.0,
+      "maxY": 0.0
+    },
+    "defaults": {
+      "N": {
+        "fuel_percent": 1.0,
+        "throttle": 0.0
+      },
+      "B": {
+        "primed": false,
+        "heat_on__for_creative_use": true
+      }
+    }
+  },
+  {
+    "key": "Centaur Booster:0:0",
+    "id": "Centaur Booster",
+    "label": "Centaur A48 助推器",
+    "category": "Boosters",
+    "categoryLabel": "助推器",
+    "categories": [
+      "Boosters"
+    ],
+    "priority": 75,
+    "section": "助推器",
+    "w": 2.4,
+    "h": 7.0,
+    "shape": "tank",
+    "bounds": {
+      "minX": -1.2,
+      "minY": -7.0,
+      "maxX": 1.2,
+      "maxY": 0.0
+    },
+    "defaults": {
+      "N": {
+        "fuel_percent": 1.0,
+        "throttle": 0.0,
+        "glow": 0.0
+      },
+      "B": {
+        "primed": false,
+        "heat_on__for_creative_use": true
+      }
+    }
+  },
+  {
+    "key": "Minotaur Booster:0:0",
+    "id": "Minotaur Booster",
+    "label": "Minotaur A32 助推器",
+    "category": "Boosters",
+    "categoryLabel": "助推器",
+    "categories": [
+      "Boosters"
+    ],
+    "priority": 80,
+    "section": "助推器",
+    "w": 2.0,
+    "h": 5.0,
+    "shape": "tank",
+    "bounds": {
+      "minX": -1.0,
+      "minY": -5.0,
+      "maxX": 1.0,
+      "maxY": 0.0
+    },
+    "defaults": {
+      "N": {
+        "fuel_percent": 1.0,
+        "throttle": 0.0,
+        "glow": 0.0
+      },
+      "B": {
+        "primed": false,
+        "heat_on__for_creative_use": true
+      }
+    }
+  },
+  {
+    "key": "Pegasus Booster:0:0",
+    "id": "Pegasus Booster",
+    "label": "Pegasus A8 助推器",
+    "category": "Boosters",
+    "categoryLabel": "助推器",
+    "categories": [
+      "Boosters"
+    ],
+    "priority": 90,
+    "section": "助推器",
+    "w": 2.0,
+    "h": 3.0,
+    "shape": "tank",
+    "bounds": {
+      "minX": -1.0,
+      "minY": -3.0,
+      "maxX": 1.0,
+      "maxY": 0.0
+    },
+    "defaults": {
+      "N": {
+        "fuel_percent": 1.0,
+        "throttle": 0.0
+      },
+      "B": {
+        "primed": false,
+        "heat_on__for_creative_use": true
+      }
+    }
+  },
+  {
+    "key": "Python Booster:0:0",
+    "id": "Python Booster",
+    "label": "Python S2 助推器",
+    "category": "Boosters",
+    "categoryLabel": "助推器",
+    "categories": [
+      "Boosters"
+    ],
+    "priority": 100,
+    "section": "助推器",
+    "w": 0.5,
+    "h": 3.0,
+    "shape": "tank",
+    "bounds": {
+      "minX": 0.0,
+      "minY": -3.0,
+      "maxX": 0.5,
+      "maxY": 0.0
+    },
+    "defaults": {
+      "N": {
+        "fuel_percent": 1.0,
+        "throttle": 0.0
+      },
+      "B": {
+        "primed": false,
+        "heat_on__for_creative_use": true
+      }
+    }
+  },
+  {
+    "key": "Strut:0:0",
+    "id": "Strut",
+    "label": "结构部件 0.5×0.5 米",
+    "category": "Structural",
+    "categoryLabel": "结构",
+    "categories": [
+      "Structural"
+    ],
+    "priority": 0,
+    "section": "结构",
+    "w": 0.5,
+    "h": 0.5,
+    "shape": "tank",
+    "bounds": {
+      "minX": 0.0,
+      "minY": 0.0,
+      "maxX": 0.5,
+      "maxY": 0.5
+    },
+    "defaults": {
+      "N": {
+        "size": 0.5
+      }
+    }
+  },
+  {
+    "key": "Strut:0:1",
+    "id": "Strut",
+    "label": "结构部件 1×0.5 米",
+    "category": "Structural",
+    "categoryLabel": "结构",
+    "categories": [
+      "Structural"
+    ],
+    "priority": 0,
+    "section": "结构",
+    "w": 1.0,
+    "h": 0.5,
+    "shape": "tank",
+    "bounds": {
+      "minX": 0.0,
+      "minY": 0.0,
+      "maxX": 1.0,
+      "maxY": 0.5
+    },
+    "defaults": {
+      "N": {
+        "size": 1.0
+      }
+    }
+  },
+  {
+    "key": "Strut:0:2",
+    "id": "Strut",
+    "label": "结构部件 2×0.5 米",
+    "category": "Structural",
+    "categoryLabel": "结构",
+    "categories": [
+      "Structural"
+    ],
+    "priority": 0,
+    "section": "结构",
+    "w": 2.0,
+    "h": 0.5,
+    "shape": "tank",
+    "bounds": {
+      "minX": 0.0,
+      "minY": 0.0,
+      "maxX": 2.0,
+      "maxY": 0.5
+    },
+    "defaults": {
+      "N": {
+        "size": 2.0
+      }
+    }
+  },
+  {
+    "key": "Strut:0:3",
+    "id": "Strut",
+    "label": "结构部件 4×0.5 米",
+    "category": "Structural",
+    "categoryLabel": "结构",
+    "categories": [
+      "Structural"
+    ],
+    "priority": 0,
+    "section": "结构",
+    "w": 4.0,
+    "h": 0.5,
+    "shape": "tank",
+    "bounds": {
+      "minX": 0.0,
+      "minY": 0.0,
+      "maxX": 4.0,
+      "maxY": 0.5
+    },
+    "defaults": {
+      "N": {
+        "size": 4.0
+      }
+    }
+  },
+  {
+    "key": "Strut:0:4",
+    "id": "Strut",
+    "label": "结构部件 6×0.5 米",
+    "category": "Structural",
+    "categoryLabel": "结构",
+    "categories": [
+      "Structural"
+    ],
+    "priority": 0,
+    "section": "结构",
+    "w": 6.0,
+    "h": 0.5,
+    "shape": "tank",
+    "bounds": {
+      "minX": 0.0,
+      "minY": 0.0,
+      "maxX": 6.0,
+      "maxY": 0.5
+    },
+    "defaults": {
+      "N": {
+        "size": 6.0
+      }
+    }
+  },
+  {
+    "key": "Strut 2:0:0",
+    "id": "Strut 2",
+    "label": "结构部件 1×1 米",
+    "category": "Structural",
+    "categoryLabel": "结构",
+    "categories": [
+      "Structural"
+    ],
+    "priority": 0,
+    "section": "结构",
+    "w": 1.0,
+    "h": 1.0,
+    "shape": "tank",
+    "bounds": {
+      "minX": 0.0,
+      "minY": 0.0,
+      "maxX": 1.0,
+      "maxY": 1.0
+    },
+    "defaults": {
+      "N": {
+        "size": 1.0
+      }
+    }
+  },
+  {
+    "key": "Strut 2:0:1",
+    "id": "Strut 2",
+    "label": "结构部件 2×1 米",
+    "category": "Structural",
+    "categoryLabel": "结构",
+    "categories": [
+      "Structural"
+    ],
+    "priority": 0,
+    "section": "结构",
+    "w": 2.0,
+    "h": 1.0,
+    "shape": "tank",
+    "bounds": {
+      "minX": 0.0,
+      "minY": 0.0,
+      "maxX": 2.0,
+      "maxY": 1.0
+    },
+    "defaults": {
+      "N": {
+        "size": 2.0
+      }
+    }
+  },
+  {
+    "key": "Strut 2:0:2",
+    "id": "Strut 2",
+    "label": "结构部件 4×1 米",
+    "category": "Structural",
+    "categoryLabel": "结构",
+    "categories": [
+      "Structural"
+    ],
+    "priority": 0,
+    "section": "结构",
+    "w": 4.0,
+    "h": 1.0,
+    "shape": "tank",
+    "bounds": {
+      "minX": 0.0,
+      "minY": 0.0,
+      "maxX": 4.0,
+      "maxY": 1.0
+    },
+    "defaults": {
+      "N": {
+        "size": 4.0
+      }
+    }
+  },
+  {
+    "key": "Strut 2:0:3",
+    "id": "Strut 2",
+    "label": "结构部件 8×1 米",
+    "category": "Structural",
+    "categoryLabel": "结构",
+    "categories": [
+      "Structural"
+    ],
+    "priority": 0,
+    "section": "结构",
+    "w": 8.0,
+    "h": 1.0,
+    "shape": "tank",
+    "bounds": {
+      "minX": 0.0,
+      "minY": 0.0,
+      "maxX": 8.0,
+      "maxY": 1.0
+    },
+    "defaults": {
+      "N": {
+        "size": 8.0
+      }
+    }
+  },
+  {
+    "key": "Fairing:1:9",
+    "id": "Fairing",
+    "label": "整流罩 7×1 米",
+    "category": "Fairings",
+    "categoryLabel": "整流罩",
+    "categories": [
+      "Fairings"
+    ],
+    "priority": -7,
+    "section": "整流罩",
+    "w": 7.4,
+    "h": 1.0,
+    "shape": "tank",
+    "bounds": {
+      "minX": -3.7,
+      "minY": 0.0,
+      "maxX": 3.7,
+      "maxY": 1.0
+    },
+    "defaults": {
+      "N": {
+        "width_original": 7.0,
+        "width_a": 7.0,
+        "width_b": 7.0,
+        "height": 1.0,
+        "force_percent": 0.5
+      },
+      "B": {
+        "occupied_a": false,
+        "detach_edge": true,
+        "adapt_to_tank": true
+      },
+      "T": {
+        "fragment": "",
+        "color_tex": "_",
+        "shape_tex": "_"
+      }
+    }
+  },
+  {
+    "key": "Fairing:1:10",
+    "id": "Fairing",
+    "label": "整流罩 7×2 米",
+    "category": "Fairings",
+    "categoryLabel": "整流罩",
+    "categories": [
+      "Fairings"
+    ],
+    "priority": -7,
+    "section": "整流罩",
+    "w": 7.4,
+    "h": 2.0,
+    "shape": "tank",
+    "bounds": {
+      "minX": -3.7,
+      "minY": 0.0,
+      "maxX": 3.7,
+      "maxY": 2.0
+    },
+    "defaults": {
+      "N": {
+        "width_original": 7.0,
+        "width_a": 7.0,
+        "width_b": 7.0,
+        "height": 2.0,
+        "force_percent": 0.5
+      },
+      "B": {
+        "occupied_a": false,
+        "detach_edge": true,
+        "adapt_to_tank": true
+      },
+      "T": {
+        "fragment": "",
+        "color_tex": "_",
+        "shape_tex": "_"
+      }
+    }
+  },
+  {
+    "key": "Fairing:1:11",
+    "id": "Fairing",
+    "label": "整流罩 7×3 米",
+    "category": "Fairings",
+    "categoryLabel": "整流罩",
+    "categories": [
+      "Fairings"
+    ],
+    "priority": -7,
+    "section": "整流罩",
+    "w": 7.4,
+    "h": 3.0,
+    "shape": "tank",
+    "bounds": {
+      "minX": -3.7,
+      "minY": 0.0,
+      "maxX": 3.7,
+      "maxY": 3.0
+    },
+    "defaults": {
+      "N": {
+        "width_original": 7.0,
+        "width_a": 7.0,
+        "width_b": 7.0,
+        "height": 3.0,
+        "force_percent": 0.5
+      },
+      "B": {
+        "occupied_a": false,
+        "detach_edge": true,
+        "adapt_to_tank": true
+      },
+      "T": {
+        "fragment": "",
+        "color_tex": "_",
+        "shape_tex": "_"
+      }
+    }
+  },
+  {
+    "key": "Fairing:1:6",
+    "id": "Fairing",
+    "label": "整流罩 6×1 米",
+    "category": "Fairings",
+    "categoryLabel": "整流罩",
+    "categories": [
+      "Fairings"
+    ],
+    "priority": -6,
+    "section": "整流罩",
+    "w": 6.4,
+    "h": 1.0,
+    "shape": "tank",
+    "bounds": {
+      "minX": -3.2,
+      "minY": 0.0,
+      "maxX": 3.2,
+      "maxY": 1.0
+    },
+    "defaults": {
+      "N": {
+        "width_original": 6.0,
+        "width_a": 6.0,
+        "width_b": 6.0,
+        "height": 1.0,
+        "force_percent": 0.5
+      },
+      "B": {
+        "occupied_a": false,
+        "detach_edge": true,
+        "adapt_to_tank": true
+      },
+      "T": {
+        "fragment": "",
+        "color_tex": "_",
+        "shape_tex": "_"
+      }
+    }
+  },
+  {
+    "key": "Fairing:1:7",
+    "id": "Fairing",
+    "label": "整流罩 6×2 米",
+    "category": "Fairings",
+    "categoryLabel": "整流罩",
+    "categories": [
+      "Fairings"
+    ],
+    "priority": -6,
+    "section": "整流罩",
+    "w": 6.4,
+    "h": 2.0,
+    "shape": "tank",
+    "bounds": {
+      "minX": -3.2,
+      "minY": 0.0,
+      "maxX": 3.2,
+      "maxY": 2.0
+    },
+    "defaults": {
+      "N": {
+        "width_original": 6.0,
+        "width_a": 6.0,
+        "width_b": 6.0,
+        "height": 2.0,
+        "force_percent": 0.5
+      },
+      "B": {
+        "occupied_a": false,
+        "detach_edge": true,
+        "adapt_to_tank": true
+      },
+      "T": {
+        "fragment": "",
+        "color_tex": "_",
+        "shape_tex": "_"
+      }
+    }
+  },
+  {
+    "key": "Fairing:1:8",
+    "id": "Fairing",
+    "label": "整流罩 6×3 米",
+    "category": "Fairings",
+    "categoryLabel": "整流罩",
+    "categories": [
+      "Fairings"
+    ],
+    "priority": -6,
+    "section": "整流罩",
+    "w": 6.4,
+    "h": 3.0,
+    "shape": "tank",
+    "bounds": {
+      "minX": -3.2,
+      "minY": 0.0,
+      "maxX": 3.2,
+      "maxY": 3.0
+    },
+    "defaults": {
+      "N": {
+        "width_original": 6.0,
+        "width_a": 6.0,
+        "width_b": 6.0,
+        "height": 3.0,
+        "force_percent": 0.5
+      },
+      "B": {
+        "occupied_a": false,
+        "detach_edge": true,
+        "adapt_to_tank": true
+      },
+      "T": {
+        "fragment": "",
+        "color_tex": "_",
+        "shape_tex": "_"
+      }
+    }
+  },
+  {
+    "key": "Fairing Cone Round:0:5",
+    "id": "Fairing Cone Round",
+    "label": "整流罩 7 米",
+    "category": "Fairings",
+    "categoryLabel": "整流罩",
+    "categories": [
+      "Fairings"
+    ],
+    "priority": -6,
+    "section": "整流罩",
+    "w": 7.4,
+    "h": 10.932,
+    "shape": "fairing",
+    "bounds": {
+      "minX": -3.7,
+      "minY": 0.0,
+      "maxX": 3.7,
+      "maxY": 10.932
+    },
+    "defaults": {
+      "N": {
+        "force_percent": 0.5,
+        "width_original": 7.0,
+        "width": 7.0
+      },
+      "B": {
+        "detach_edge": true,
+        "adapt_to_tank": true
+      },
+      "T": {
+        "fragment": "",
+        "color_tex": "_",
+        "shade_tex": "_"
+      }
+    }
+  },
+  {
+    "key": "Fairing:1:3",
+    "id": "Fairing",
+    "label": "整流罩 5×1 米",
+    "category": "Fairings",
+    "categoryLabel": "整流罩",
+    "categories": [
+      "Fairings"
+    ],
+    "priority": -5,
+    "section": "整流罩",
+    "w": 5.4,
+    "h": 1.0,
+    "shape": "tank",
+    "bounds": {
+      "minX": -2.7,
+      "minY": 0.0,
+      "maxX": 2.7,
+      "maxY": 1.0
+    },
+    "defaults": {
+      "N": {
+        "width_original": 5.0,
+        "width_a": 5.0,
+        "width_b": 5.0,
+        "height": 1.0,
+        "force_percent": 0.5
+      },
+      "B": {
+        "occupied_a": false,
+        "detach_edge": true,
+        "adapt_to_tank": true
+      },
+      "T": {
+        "fragment": "",
+        "color_tex": "_",
+        "shape_tex": "_"
+      }
+    }
+  },
+  {
+    "key": "Fairing:1:4",
+    "id": "Fairing",
+    "label": "整流罩 5×2 米",
+    "category": "Fairings",
+    "categoryLabel": "整流罩",
+    "categories": [
+      "Fairings"
+    ],
+    "priority": -5,
+    "section": "整流罩",
+    "w": 5.4,
+    "h": 2.0,
+    "shape": "tank",
+    "bounds": {
+      "minX": -2.7,
+      "minY": 0.0,
+      "maxX": 2.7,
+      "maxY": 2.0
+    },
+    "defaults": {
+      "N": {
+        "width_original": 5.0,
+        "width_a": 5.0,
+        "width_b": 5.0,
+        "height": 2.0,
+        "force_percent": 0.5
+      },
+      "B": {
+        "occupied_a": false,
+        "detach_edge": true,
+        "adapt_to_tank": true
+      },
+      "T": {
+        "fragment": "",
+        "color_tex": "_",
+        "shape_tex": "_"
+      }
+    }
+  },
+  {
+    "key": "Fairing:1:5",
+    "id": "Fairing",
+    "label": "整流罩 5×3 米",
+    "category": "Fairings",
+    "categoryLabel": "整流罩",
+    "categories": [
+      "Fairings"
+    ],
+    "priority": -5,
+    "section": "整流罩",
+    "w": 5.4,
+    "h": 3.0,
+    "shape": "tank",
+    "bounds": {
+      "minX": -2.7,
+      "minY": 0.0,
+      "maxX": 2.7,
+      "maxY": 3.0
+    },
+    "defaults": {
+      "N": {
+        "width_original": 5.0,
+        "width_a": 5.0,
+        "width_b": 5.0,
+        "height": 3.0,
+        "force_percent": 0.5
+      },
+      "B": {
+        "occupied_a": false,
+        "detach_edge": true,
+        "adapt_to_tank": true
+      },
+      "T": {
+        "fragment": "",
+        "color_tex": "_",
+        "shape_tex": "_"
+      }
+    }
+  },
+  {
+    "key": "Fairing Cone Round:0:4",
+    "id": "Fairing Cone Round",
+    "label": "整流罩 6 米",
+    "category": "Fairings",
+    "categoryLabel": "整流罩",
+    "categories": [
+      "Fairings"
+    ],
+    "priority": -5,
+    "section": "整流罩",
+    "w": 6.4,
+    "h": 9.455,
+    "shape": "fairing",
+    "bounds": {
+      "minX": -3.2,
+      "minY": 0.0,
+      "maxX": 3.2,
+      "maxY": 9.455
+    },
+    "defaults": {
+      "N": {
+        "force_percent": 0.5,
+        "width_original": 6.0,
+        "width": 6.0
+      },
+      "B": {
+        "detach_edge": true,
+        "adapt_to_tank": true
+      },
+      "T": {
+        "fragment": "",
+        "color_tex": "_",
+        "shade_tex": "_"
+      }
+    }
+  },
+  {
+    "key": "Fairing:1:0",
+    "id": "Fairing",
+    "label": "整流罩 4×1 米",
+    "category": "Fairings",
+    "categoryLabel": "整流罩",
+    "categories": [
+      "Fairings"
+    ],
+    "priority": -4,
+    "section": "整流罩",
+    "w": 4.4,
+    "h": 1.0,
+    "shape": "tank",
+    "bounds": {
+      "minX": -2.2,
+      "minY": 0.0,
+      "maxX": 2.2,
+      "maxY": 1.0
+    },
+    "defaults": {
+      "N": {
+        "width_original": 4.0,
+        "width_a": 4.0,
+        "width_b": 4.0,
+        "height": 1.0,
+        "force_percent": 0.5
+      },
+      "B": {
+        "occupied_a": false,
+        "detach_edge": true,
+        "adapt_to_tank": true
+      },
+      "T": {
+        "fragment": "",
+        "color_tex": "_",
+        "shape_tex": "_"
+      }
+    }
+  },
+  {
+    "key": "Fairing:1:1",
+    "id": "Fairing",
+    "label": "整流罩 4×2 米",
+    "category": "Fairings",
+    "categoryLabel": "整流罩",
+    "categories": [
+      "Fairings"
+    ],
+    "priority": -4,
+    "section": "整流罩",
+    "w": 4.4,
+    "h": 2.0,
+    "shape": "tank",
+    "bounds": {
+      "minX": -2.2,
+      "minY": 0.0,
+      "maxX": 2.2,
+      "maxY": 2.0
+    },
+    "defaults": {
+      "N": {
+        "width_original": 4.0,
+        "width_a": 4.0,
+        "width_b": 4.0,
+        "height": 2.0,
+        "force_percent": 0.5
+      },
+      "B": {
+        "occupied_a": false,
+        "detach_edge": true,
+        "adapt_to_tank": true
+      },
+      "T": {
+        "fragment": "",
+        "color_tex": "_",
+        "shape_tex": "_"
+      }
+    }
+  },
+  {
+    "key": "Fairing:1:2",
+    "id": "Fairing",
+    "label": "整流罩 4×3 米",
+    "category": "Fairings",
+    "categoryLabel": "整流罩",
+    "categories": [
+      "Fairings"
+    ],
+    "priority": -4,
+    "section": "整流罩",
+    "w": 4.4,
+    "h": 3.0,
+    "shape": "tank",
+    "bounds": {
+      "minX": -2.2,
+      "minY": 0.0,
+      "maxX": 2.2,
+      "maxY": 3.0
+    },
+    "defaults": {
+      "N": {
+        "width_original": 4.0,
+        "width_a": 4.0,
+        "width_b": 4.0,
+        "height": 3.0,
+        "force_percent": 0.5
+      },
+      "B": {
+        "occupied_a": false,
+        "detach_edge": true,
+        "adapt_to_tank": true
+      },
+      "T": {
+        "fragment": "",
+        "color_tex": "_",
+        "shape_tex": "_"
+      }
+    }
+  },
+  {
+    "key": "Fairing Cone Round:0:3",
+    "id": "Fairing Cone Round",
+    "label": "整流罩 5 米",
+    "category": "Fairings",
+    "categoryLabel": "整流罩",
+    "categories": [
+      "Fairings"
+    ],
+    "priority": -4,
+    "section": "整流罩",
+    "w": 5.4,
+    "h": 7.977,
+    "shape": "fairing",
+    "bounds": {
+      "minX": -2.7,
+      "minY": 0.0,
+      "maxX": 2.7,
+      "maxY": 7.977
+    },
+    "defaults": {
+      "N": {
+        "force_percent": 0.5,
+        "width_original": 5.0,
+        "width": 5.0
+      },
+      "B": {
+        "detach_edge": true,
+        "adapt_to_tank": true
+      },
+      "T": {
+        "fragment": "",
+        "color_tex": "_",
+        "shade_tex": "_"
+      }
+    }
+  },
+  {
+    "key": "Fairing:0:2",
+    "id": "Fairing",
+    "label": "整流罩 3×1 米",
+    "category": "Fairings",
+    "categoryLabel": "整流罩",
+    "categories": [
+      "Fairings"
+    ],
+    "priority": -3,
+    "section": "整流罩",
+    "w": 3.4,
+    "h": 1.0,
+    "shape": "tank",
+    "bounds": {
+      "minX": -1.7,
+      "minY": 0.0,
+      "maxX": 1.7,
+      "maxY": 1.0
+    },
+    "defaults": {
+      "N": {
+        "width_original": 3.0,
+        "width_a": 3.0,
+        "width_b": 3.0,
+        "height": 1.0,
+        "force_percent": 0.5
+      },
+      "B": {
+        "occupied_a": false,
+        "detach_edge": true,
+        "adapt_to_tank": true
+      },
+      "T": {
+        "fragment": "",
+        "color_tex": "_",
+        "shape_tex": "_"
+      }
+    }
+  },
+  {
+    "key": "Fairing:0:3",
+    "id": "Fairing",
+    "label": "整流罩 3×2 米",
+    "category": "Fairings",
+    "categoryLabel": "整流罩",
+    "categories": [
+      "Fairings"
+    ],
+    "priority": -3,
+    "section": "整流罩",
+    "w": 3.4,
+    "h": 2.0,
+    "shape": "tank",
+    "bounds": {
+      "minX": -1.7,
+      "minY": 0.0,
+      "maxX": 1.7,
+      "maxY": 2.0
+    },
+    "defaults": {
+      "N": {
+        "width_original": 3.0,
+        "width_a": 3.0,
+        "width_b": 3.0,
+        "height": 2.0,
+        "force_percent": 0.5
+      },
+      "B": {
+        "occupied_a": false,
+        "detach_edge": true,
+        "adapt_to_tank": true
+      },
+      "T": {
+        "fragment": "",
+        "color_tex": "_",
+        "shape_tex": "_"
+      }
+    }
+  },
+  {
+    "key": "Fairing:0:4",
+    "id": "Fairing",
+    "label": "整流罩 3×3 米",
+    "category": "Fairings",
+    "categoryLabel": "整流罩",
+    "categories": [
+      "Fairings"
+    ],
+    "priority": -3,
+    "section": "整流罩",
+    "w": 3.4,
+    "h": 3.0,
+    "shape": "tank",
+    "bounds": {
+      "minX": -1.7,
+      "minY": 0.0,
+      "maxX": 1.7,
+      "maxY": 3.0
+    },
+    "defaults": {
+      "N": {
+        "width_original": 3.0,
+        "width_a": 3.0,
+        "width_b": 3.0,
+        "height": 3.0,
+        "force_percent": 0.5
+      },
+      "B": {
+        "occupied_a": false,
+        "detach_edge": true,
+        "adapt_to_tank": true
+      },
+      "T": {
+        "fragment": "",
+        "color_tex": "_",
+        "shape_tex": "_"
+      }
+    }
+  },
+  {
+    "key": "Fairing Cone Round:0:2",
+    "id": "Fairing Cone Round",
+    "label": "整流罩 4 米",
+    "category": "Fairings",
+    "categoryLabel": "整流罩",
+    "categories": [
+      "Fairings"
+    ],
+    "priority": -3,
+    "section": "整流罩",
+    "w": 4.4,
+    "h": 6.5,
+    "shape": "fairing",
+    "bounds": {
+      "minX": -2.2,
+      "minY": 0.0,
+      "maxX": 2.2,
+      "maxY": 6.5
+    },
+    "defaults": {
+      "N": {
+        "force_percent": 0.5,
+        "width_original": 4.0,
+        "width": 4.0
+      },
+      "B": {
+        "detach_edge": true,
+        "adapt_to_tank": true
+      },
+      "T": {
+        "fragment": "",
+        "color_tex": "_",
+        "shade_tex": "_"
+      }
+    }
+  },
+  {
+    "key": "Fairing:0:0",
+    "id": "Fairing",
+    "label": "整流罩 2×1 米",
+    "category": "Fairings",
+    "categoryLabel": "整流罩",
+    "categories": [
+      "Fairings"
+    ],
+    "priority": -2,
+    "section": "整流罩",
+    "w": 2.4,
+    "h": 1.0,
+    "shape": "tank",
+    "bounds": {
+      "minX": -1.2,
+      "minY": 0.0,
+      "maxX": 1.2,
+      "maxY": 1.0
+    },
+    "defaults": {
+      "N": {
+        "width_original": 2.0,
+        "width_a": 2.0,
+        "width_b": 2.0,
+        "height": 1.0,
+        "force_percent": 0.5
+      },
+      "B": {
+        "occupied_a": false,
+        "detach_edge": true,
+        "adapt_to_tank": true
+      },
+      "T": {
+        "fragment": "",
+        "color_tex": "_",
+        "shape_tex": "_"
+      }
+    }
+  },
+  {
+    "key": "Fairing:0:1",
+    "id": "Fairing",
+    "label": "整流罩 2×2 米",
+    "category": "Fairings",
+    "categoryLabel": "整流罩",
+    "categories": [
+      "Fairings"
+    ],
+    "priority": -2,
+    "section": "整流罩",
+    "w": 2.4,
+    "h": 2.0,
+    "shape": "tank",
+    "bounds": {
+      "minX": -1.2,
+      "minY": 0.0,
+      "maxX": 1.2,
+      "maxY": 2.0
+    },
+    "defaults": {
+      "N": {
+        "width_original": 2.0,
+        "width_a": 2.0,
+        "width_b": 2.0,
+        "height": 2.0,
+        "force_percent": 0.5
+      },
+      "B": {
+        "occupied_a": false,
+        "detach_edge": true,
+        "adapt_to_tank": true
+      },
+      "T": {
+        "fragment": "",
+        "color_tex": "_",
+        "shape_tex": "_"
+      }
+    }
+  },
+  {
+    "key": "Fairing Cone Round:0:1",
+    "id": "Fairing Cone Round",
+    "label": "整流罩 3 米",
+    "category": "Fairings",
+    "categoryLabel": "整流罩",
+    "categories": [
+      "Fairings"
+    ],
+    "priority": -2,
+    "section": "整流罩",
+    "w": 3.4,
+    "h": 5.023,
+    "shape": "fairing",
+    "bounds": {
+      "minX": -1.7,
+      "minY": 0.0,
+      "maxX": 1.7,
+      "maxY": 5.023
+    },
+    "defaults": {
+      "N": {
+        "force_percent": 0.5,
+        "width_original": 3.0,
+        "width": 3.0
+      },
+      "B": {
+        "detach_edge": true,
+        "adapt_to_tank": true
+      },
+      "T": {
+        "fragment": "",
+        "color_tex": "_",
+        "shade_tex": "_"
+      }
+    }
+  },
+  {
+    "key": "Fairing Cone Round:0:0",
+    "id": "Fairing Cone Round",
+    "label": "整流罩 2 米",
+    "category": "Fairings",
+    "categoryLabel": "整流罩",
+    "categories": [
+      "Fairings"
+    ],
+    "priority": -1,
+    "section": "整流罩",
+    "w": 2.4,
+    "h": 3.545,
+    "shape": "fairing",
+    "bounds": {
+      "minX": -1.2,
+      "minY": 0.0,
+      "maxX": 1.2,
+      "maxY": 3.545
+    },
+    "defaults": {
+      "N": {
+        "force_percent": 0.5,
+        "width_original": 2.0,
+        "width": 2.0
+      },
+      "B": {
+        "detach_edge": true,
+        "adapt_to_tank": true
+      },
+      "T": {
+        "fragment": "",
+        "color_tex": "_",
+        "shade_tex": "_"
+      }
+    }
+  },
+  {
+    "key": "Fairing Cone:0:0",
+    "id": "Fairing Cone",
+    "label": "整流罩 2×2 米",
+    "category": "Fairings",
+    "categoryLabel": "整流罩",
+    "categories": [
+      "Fairings"
+    ],
+    "priority": 1,
+    "section": "整流罩",
+    "w": 2.4,
+    "h": 1.78,
+    "shape": "fairing",
+    "bounds": {
+      "minX": -1.2,
+      "minY": 0.0,
+      "maxX": 1.2,
+      "maxY": 1.78
+    },
+    "defaults": {
+      "N": {
+        "width_original": 2.0,
+        "width": 2.0,
+        "height": 2.0,
+        "force_percent": 0.5
+      },
+      "B": {
+        "detach_edge": true,
+        "adapt_to_tank": true
+      },
+      "T": {
+        "fragment": "",
+        "color_tex": "_",
+        "shade_tex": "_"
+      }
+    }
+  },
+  {
+    "key": "Fairing Cone:0:1",
+    "id": "Fairing Cone",
+    "label": "整流罩 3×3.9 米",
+    "category": "Fairings",
+    "categoryLabel": "整流罩",
+    "categories": [
+      "Fairings"
+    ],
+    "priority": 1,
+    "section": "整流罩",
+    "w": 3.4,
+    "h": 3.471,
+    "shape": "fairing",
+    "bounds": {
+      "minX": -1.7,
+      "minY": 0.0,
+      "maxX": 1.7,
+      "maxY": 3.471
+    },
+    "defaults": {
+      "N": {
+        "width_original": 3.0,
+        "width": 3.0,
+        "height": 3.9,
+        "force_percent": 0.5
+      },
+      "B": {
+        "detach_edge": true,
+        "adapt_to_tank": true
+      },
+      "T": {
+        "fragment": "",
+        "color_tex": "_",
+        "shade_tex": "_"
+      }
+    }
+  },
+  {
+    "key": "Cone:0:2",
+    "id": "Cone",
+    "label": "气动鼻锥 3×3.375 米",
+    "category": "Aero",
+    "categoryLabel": "空气动力",
+    "categories": [
+      "Aero",
+      "6 wide"
+    ],
+    "priority": 0,
+    "section": "气动",
+    "w": 3.0,
+    "h": 3.375,
+    "shape": "fairing",
+    "bounds": {
+      "minX": -1.5,
+      "minY": 0.0,
+      "maxX": 1.5,
+      "maxY": 3.375
+    },
+    "defaults": {
+      "N": {
+        "size": 3.0
+      },
+      "T": {
+        "color_tex": "_",
+        "shape_tex": "_"
+      }
+    }
+  },
+  {
+    "key": "Cone:0:3",
+    "id": "Cone",
+    "label": "气动鼻锥 4×4.5 米",
+    "category": "Aero",
+    "categoryLabel": "空气动力",
+    "categories": [
+      "Aero",
+      "8 wide"
+    ],
+    "priority": 0,
+    "section": "气动",
+    "w": 4.0,
+    "h": 4.5,
+    "shape": "fairing",
+    "bounds": {
+      "minX": -2.0,
+      "minY": 0.0,
+      "maxX": 2.0,
+      "maxY": 4.5
+    },
+    "defaults": {
+      "N": {
+        "size": 4.0
+      },
+      "T": {
+        "color_tex": "_",
+        "shape_tex": "_"
+      }
+    }
+  },
+  {
+    "key": "Cone Round:0:0",
+    "id": "Cone Round",
+    "label": "气动鼻锥 3×3.136 米",
+    "category": "Aero",
+    "categoryLabel": "空气动力",
+    "categories": [
+      "Aero",
+      "6 wide"
+    ],
+    "priority": 0,
+    "section": "气动",
+    "w": 3.0,
+    "h": 3.136,
+    "shape": "fairing",
+    "bounds": {
+      "minX": -1.5,
+      "minY": 0.0,
+      "maxX": 1.5,
+      "maxY": 3.136
+    },
+    "defaults": {
+      "N": {
+        "size": 3.0
+      },
+      "T": {
+        "color_tex": "_",
+        "shape_tex": "_"
+      }
+    }
+  },
+  {
+    "key": "Cone Round:0:1",
+    "id": "Cone Round",
+    "label": "气动鼻锥 4×4.182 米",
+    "category": "Aero",
+    "categoryLabel": "空气动力",
+    "categories": [
+      "Aero",
+      "8 wide"
+    ],
+    "priority": 0,
+    "section": "气动",
+    "w": 4.0,
+    "h": 4.182,
+    "shape": "fairing",
+    "bounds": {
+      "minX": -2.0,
+      "minY": 0.0,
+      "maxX": 2.0,
+      "maxY": 4.182
+    },
+    "defaults": {
+      "N": {
+        "size": 4.0
+      },
+      "T": {
+        "color_tex": "_",
+        "shape_tex": "_"
+      }
+    }
+  },
+  {
+    "key": "Cone Side:0:1",
+    "id": "Cone Side",
+    "label": "气动鼻锥 3×3.39 米",
+    "category": "Aero",
+    "categoryLabel": "空气动力",
+    "categories": [
+      "Aero",
+      "6 wide"
+    ],
+    "priority": 0,
+    "section": "气动",
+    "w": 3.0,
+    "h": 3.39,
+    "shape": "fairing",
+    "bounds": {
+      "minX": -1.5,
+      "minY": 0.0,
+      "maxX": 1.5,
+      "maxY": 3.39
+    },
+    "defaults": {
+      "N": {
+        "size": 3.0
+      },
+      "T": {
+        "color_tex": "_",
+        "shape_tex": "_"
+      }
+    }
+  },
+  {
+    "key": "Cone Side:0:2",
+    "id": "Cone Side",
+    "label": "气动鼻锥 4×4.52 米",
+    "category": "Aero",
+    "categoryLabel": "空气动力",
+    "categories": [
+      "Aero",
+      "8 wide"
+    ],
+    "priority": 0,
+    "section": "气动",
+    "w": 4.0,
+    "h": 4.52,
+    "shape": "fairing",
+    "bounds": {
+      "minX": -2.0,
+      "minY": 0.0,
+      "maxX": 2.0,
+      "maxY": 4.52
+    },
+    "defaults": {
+      "N": {
+        "size": 4.0
+      },
+      "T": {
+        "color_tex": "_",
+        "shape_tex": "_"
+      }
+    }
+  },
+  {
+    "key": "Cone:0:1",
+    "id": "Cone",
+    "label": "气动鼻锥 2×2.25 米",
+    "category": "Aero",
+    "categoryLabel": "空气动力",
+    "categories": [
+      "Aero"
+    ],
+    "priority": 1,
+    "section": "气动",
+    "w": 2.0,
+    "h": 2.25,
+    "shape": "fairing",
+    "bounds": {
+      "minX": -1.0,
+      "minY": 0.0,
+      "maxX": 1.0,
+      "maxY": 2.25
+    },
+    "defaults": {
+      "N": {
+        "size": 2.0
+      },
+      "T": {
+        "color_tex": "_",
+        "shape_tex": "_"
+      }
+    }
+  },
+  {
+    "key": "Cone Small:0:0",
+    "id": "Cone Small",
+    "label": "气动鼻锥",
+    "category": "Aero",
+    "categoryLabel": "空气动力",
+    "categories": [
+      "Aero"
+    ],
+    "priority": 1,
+    "section": "气动",
+    "w": 1.5,
+    "h": 2.5,
+    "shape": "fairing",
+    "bounds": {
+      "minX": -0.5,
+      "minY": 0.0,
+      "maxX": 1.0,
+      "maxY": 2.5
+    },
+    "defaults": {
+      "T": {
+        "color_tex": "_",
+        "shape_tex": "_"
+      }
+    }
+  },
+  {
+    "key": "Cone Small Side:0:0",
+    "id": "Cone Small Side",
+    "label": "气动鼻锥",
+    "category": "Aero",
+    "categoryLabel": "空气动力",
+    "categories": [
+      "Aero"
+    ],
+    "priority": 1,
+    "section": "气动",
+    "w": 1.5,
+    "h": 2.5,
+    "shape": "fairing",
+    "bounds": {
+      "minX": -0.5,
+      "minY": 0.0,
+      "maxX": 1.0,
+      "maxY": 2.5
+    },
+    "defaults": {
+      "T": {
+        "color_tex": "_",
+        "shape_tex": "_"
+      }
+    }
+  },
+  {
+    "key": "Side Fuselage:0:0",
+    "id": "Side Fuselage",
+    "label": "气动机身 1.625×3.75 米",
+    "category": "Aero",
+    "categoryLabel": "空气动力",
+    "categories": [
+      "Aero"
+    ],
+    "priority": 1,
+    "section": "气动",
+    "w": 1.625,
+    "h": 3.75,
+    "shape": "tank",
+    "bounds": {
+      "minX": -1.25,
+      "minY": 0.0,
+      "maxX": 0.375,
+      "maxY": 3.75
+    },
+    "defaults": {
+      "N": {
+        "size": 2.5
+      },
+      "T": {
+        "color_tex": "_",
+        "shape_tex": "_"
+      }
+    }
+  },
+  {
+    "key": "Side Fuselage:0:1",
+    "id": "Side Fuselage",
+    "label": "气动机身 2.275×5.25 米",
+    "category": "Aero",
+    "categoryLabel": "空气动力",
+    "categories": [
+      "Aero"
+    ],
+    "priority": 1,
+    "section": "气动",
+    "w": 2.275,
+    "h": 5.25,
+    "shape": "tank",
+    "bounds": {
+      "minX": -1.75,
+      "minY": 0.0,
+      "maxX": 0.525,
+      "maxY": 5.25
+    },
+    "defaults": {
+      "N": {
+        "size": 3.5
+      },
+      "T": {
+        "color_tex": "_",
+        "shape_tex": "_"
+      }
+    }
+  },
+  {
+    "key": "Parachute Side:0:0",
+    "id": "Parachute Side",
+    "label": "降落伞",
+    "category": "Aero",
+    "categoryLabel": "空气动力",
+    "categories": [
+      "Aero"
+    ],
+    "priority": 3,
+    "section": "着陆",
+    "w": 0.264,
+    "h": 1.0,
+    "shape": "generic",
+    "bounds": {
+      "minX": 0.0,
+      "minY": 0.0,
+      "maxX": 0.264,
+      "maxY": 1.0
+    },
+    "defaults": {
+      "N": {
+        "deploy_state": 0.0,
+        "animation_state": 0.0
+      }
+    }
+  },
+  {
+    "key": "Wheel Big:0:0",
+    "id": "Wheel Big",
+    "label": "漫游轮",
+    "category": "Other",
+    "categoryLabel": "其他",
+    "categories": [
+      "Other"
+    ],
+    "priority": -2,
+    "section": "轮子",
+    "w": 1.3,
+    "h": 1.45,
+    "shape": "wheel",
+    "bounds": {
+      "minX": -0.4,
+      "minY": -1.45,
+      "maxX": 0.9,
+      "maxY": 0.0
+    },
+    "defaults": {
+      "B": {
+        "wheel_on": false
+      }
+    }
+  },
+  {
+    "key": "Solar Array 2:0:0",
+    "id": "Solar Array 2",
+    "label": "太阳能电池板",
+    "category": "Other",
+    "categoryLabel": "其他",
+    "categories": [
+      "Other"
+    ],
+    "priority": -1,
+    "section": "电力",
+    "w": 0.54,
+    "h": 1.9,
+    "shape": "solar",
+    "bounds": {
+      "minX": -0.04,
+      "minY": -0.95,
+      "maxX": 0.5,
+      "maxY": 0.95
+    },
+    "defaults": {
+      "N": {
+        "state": 0.0,
+        "state_target": 0.0
+      }
+    }
+  },
+  {
+    "key": "Solar Array 3:0:0",
+    "id": "Solar Array 3",
+    "label": "太阳能电池板",
+    "category": "Other",
+    "categoryLabel": "其他",
+    "categories": [
+      "Other"
+    ],
+    "priority": -1,
+    "section": "电力",
+    "w": 1.05,
+    "h": 2.96,
+    "shape": "solar",
+    "bounds": {
+      "minX": -0.05,
+      "minY": -1.48,
+      "maxX": 1.0,
+      "maxY": 1.48
+    },
+    "defaults": {
+      "N": {
+        "state": 0.0,
+        "state_target": 0.0
+      }
+    }
+  },
+  {
+    "key": "Wheel Medium:0:0",
+    "id": "Wheel Medium",
+    "label": "漫游轮",
+    "category": "Other",
+    "categoryLabel": "其他",
+    "categories": [
+      "Other"
+    ],
+    "priority": -1,
+    "section": "轮子",
+    "w": 0.9,
+    "h": 1.0,
+    "shape": "wheel",
+    "bounds": {
+      "minX": -0.45,
+      "minY": -1.0,
+      "maxX": 0.45,
+      "maxY": 0.0
+    },
+    "defaults": {
+      "B": {
+        "wheel_on": false
+      }
+    }
+  },
+  {
+    "key": "Docking Port:0:0",
+    "id": "Docking Port",
+    "label": "对接口 0.95 米",
+    "category": "Other",
+    "categoryLabel": "其他",
+    "categories": [
+      "Other"
+    ],
+    "priority": 0,
+    "section": "对接",
+    "w": 0.85,
+    "h": 0.5,
+    "shape": "separator",
+    "bounds": {
+      "minX": -0.425,
+      "minY": -0.5,
+      "maxX": 0.425,
+      "maxY": 0.0
+    },
+    "defaults": {
+      "N": {
+        "width": 0.95,
+        "force_multiplier": 0.5,
+        "sep_force_multiplier": 0.5
+      }
+    }
+  },
+  {
+    "key": "Docking Port:0:1",
+    "id": "Docking Port",
+    "label": "对接口 2 米",
+    "category": "Other",
+    "categoryLabel": "其他",
+    "categories": [
+      "Other"
+    ],
+    "priority": 0,
+    "section": "对接",
+    "w": 1.9,
+    "h": 0.5,
+    "shape": "separator",
+    "bounds": {
+      "minX": -0.95,
+      "minY": -0.5,
+      "maxX": 0.95,
+      "maxY": 0.0
+    },
+    "defaults": {
+      "N": {
+        "width": 2.0,
+        "force_multiplier": 0.5,
+        "sep_force_multiplier": 0.5
+      }
+    }
+  },
+  {
+    "key": "Docking Port:0:2",
+    "id": "Docking Port",
+    "label": "对接口 3 米",
+    "category": "Other",
+    "categoryLabel": "其他",
+    "categories": [
+      "Other"
+    ],
+    "priority": 0,
+    "section": "对接",
+    "w": 2.9,
+    "h": 0.5,
+    "shape": "separator",
+    "bounds": {
+      "minX": -1.45,
+      "minY": -0.5,
+      "maxX": 1.45,
+      "maxY": 0.0
+    },
+    "defaults": {
+      "N": {
+        "width": 3.0,
+        "force_multiplier": 0.5,
+        "sep_force_multiplier": 0.5
+      }
+    }
+  },
+  {
+    "key": "Landing Leg Big:0:0",
+    "id": "Landing Leg Big",
+    "label": "着陆腿",
+    "category": "Other",
+    "categoryLabel": "其他",
+    "categories": [
+      "Other"
+    ],
+    "priority": 0,
+    "section": "着陆",
+    "w": 0.864,
+    "h": 3.378,
+    "shape": "generic",
+    "bounds": {
+      "minX": -0.112,
+      "minY": -0.084,
+      "maxX": 0.752,
+      "maxY": 3.294
+    },
+    "defaults": {
+      "N": {
+        "state": 0.0,
+        "state_target": 0.0
+      }
+    }
+  },
+  {
+    "key": "Probe:0:0",
+    "id": "Probe",
+    "label": "无人探测器",
+    "category": "Other",
+    "categoryLabel": "其他",
+    "categories": [
+      "Other"
+    ],
+    "priority": 0,
+    "section": "控制",
+    "w": 2.0,
+    "h": 1.0,
+    "shape": "capsule",
+    "bounds": {
+      "minX": -1.0,
+      "minY": 0.0,
+      "maxX": 1.0,
+      "maxY": 1.0
+    },
+    "defaults": {
+      "N": {
+        "width": 2.0
+      }
+    }
+  },
+  {
+    "key": "Fuel Pipe:0:0",
+    "id": "Fuel Pipe",
+    "label": "燃料管道 0.4×1 米",
+    "category": "Other",
+    "categoryLabel": "其他",
+    "categories": [
+      "Other"
+    ],
+    "priority": 2,
+    "section": "",
+    "w": 0.4,
+    "h": 1.0,
+    "shape": "generic",
+    "bounds": {
+      "minX": 0.05,
+      "minY": 0.0,
+      "maxX": 0.45,
+      "maxY": 1.0
+    },
+    "defaults": {
+      "N": {
+        "height": 1.0
+      }
+    }
+  },
+  {
+    "key": "Fuel Pipe:0:1",
+    "id": "Fuel Pipe",
+    "label": "燃料管道 0.4×0.5 米",
+    "category": "Other",
+    "categoryLabel": "其他",
+    "categories": [
+      "Other"
+    ],
+    "priority": 2,
+    "section": "",
+    "w": 0.4,
+    "h": 0.5,
+    "shape": "generic",
+    "bounds": {
+      "minX": 0.05,
+      "minY": 0.0,
+      "maxX": 0.45,
+      "maxY": 0.5
+    },
+    "defaults": {
+      "N": {
+        "height": 0.5
+      }
+    }
+  },
+  {
+    "key": "Fuel Pipe Corner:0:0",
+    "id": "Fuel Pipe Corner",
+    "label": "燃料管道",
+    "category": "Other",
+    "categoryLabel": "其他",
+    "categories": [
+      "Other"
+    ],
+    "priority": 2,
+    "section": "",
+    "w": 0.45,
+    "h": 0.45,
+    "shape": "generic",
+    "bounds": {
+      "minX": 0.0,
+      "minY": 0.0,
+      "maxX": 0.45,
+      "maxY": 0.45
+    },
+    "defaults": {}
+  },
+  {
+    "key": "Base Small:0:0",
+    "id": "Base Small",
+    "label": "燃料箱",
+    "category": "6 wide",
+    "categoryLabel": "宽 6",
+    "categories": [
+      "6 wide"
+    ],
+    "priority": -5,
+    "section": "底座",
+    "w": 4.5,
+    "h": 2.5,
+    "shape": "generic",
+    "bounds": {
+      "minX": -2.25,
+      "minY": 0.0,
+      "maxX": 2.25,
+      "maxY": 2.5
+    },
+    "defaults": {
+      "N": {
+        "width": 3.0,
+        "height": 2.5,
+        "fuel_percent": 1.0
+      },
+      "T": {
+        "color_tex": "_",
+        "shape_tex": "_"
+      }
+    }
+  },
+  {
+    "key": "Heat Shield:0:1",
+    "id": "Heat Shield",
+    "label": "隔热罩 3 米",
+    "category": "6 wide",
+    "categoryLabel": "宽 6",
+    "categories": [
+      "6 wide"
+    ],
+    "priority": -2,
+    "section": "隔热罩",
+    "w": 3.0,
+    "h": 0.36,
+    "shape": "separator",
+    "bounds": {
+      "minX": -1.5,
+      "minY": -0.36,
+      "maxX": 1.5,
+      "maxY": 0.0
+    },
+    "defaults": {
+      "N": {
+        "width_original": 3.0,
+        "width": 3.0
+      }
+    }
+  },
+  {
+    "key": "Fuel Tank:1:0",
+    "id": "Fuel Tank",
+    "label": "燃料箱 3×1 米",
+    "category": "6 wide",
+    "categoryLabel": "宽 6",
+    "categories": [
+      "6 wide"
+    ],
+    "priority": 0,
+    "section": "燃料箱",
+    "w": 3.0,
+    "h": 1.0,
+    "shape": "tank",
+    "bounds": {
+      "minX": -1.5,
+      "minY": 0.0,
+      "maxX": 1.5,
+      "maxY": 1.0
+    },
+    "defaults": {
+      "N": {
+        "width_original": 3.0,
+        "width_a": 3.0,
+        "width_b": 3.0,
+        "height": 1.0,
+        "fuel_percent": 1.0
+      },
+      "T": {
+        "color_tex": "_",
+        "shape_tex": "_"
+      }
+    }
+  },
+  {
+    "key": "Fuel Tank:1:1",
+    "id": "Fuel Tank",
+    "label": "燃料箱 3×2 米",
+    "category": "6 wide",
+    "categoryLabel": "宽 6",
+    "categories": [
+      "6 wide"
+    ],
+    "priority": 0,
+    "section": "燃料箱",
+    "w": 3.0,
+    "h": 2.0,
+    "shape": "tank",
+    "bounds": {
+      "minX": -1.5,
+      "minY": 0.0,
+      "maxX": 1.5,
+      "maxY": 2.0
+    },
+    "defaults": {
+      "N": {
+        "width_original": 3.0,
+        "width_a": 3.0,
+        "width_b": 3.0,
+        "height": 2.0,
+        "fuel_percent": 1.0
+      },
+      "T": {
+        "color_tex": "_",
+        "shape_tex": "_"
+      }
+    }
+  },
+  {
+    "key": "Fuel Tank:1:2",
+    "id": "Fuel Tank",
+    "label": "燃料箱 3×3 米",
+    "category": "6 wide",
+    "categoryLabel": "宽 6",
+    "categories": [
+      "6 wide"
+    ],
+    "priority": 0,
+    "section": "燃料箱",
+    "w": 3.0,
+    "h": 3.0,
+    "shape": "tank",
+    "bounds": {
+      "minX": -1.5,
+      "minY": 0.0,
+      "maxX": 1.5,
+      "maxY": 3.0
+    },
+    "defaults": {
+      "N": {
+        "width_original": 3.0,
+        "width_a": 3.0,
+        "width_b": 3.0,
+        "height": 3.0,
+        "fuel_percent": 1.0
+      },
+      "T": {
+        "color_tex": "_",
+        "shape_tex": "_"
+      }
+    }
+  },
+  {
+    "key": "Fuel Tank:1:3",
+    "id": "Fuel Tank",
+    "label": "燃料箱 3×4 米",
+    "category": "6 wide",
+    "categoryLabel": "宽 6",
+    "categories": [
+      "6 wide"
+    ],
+    "priority": 0,
+    "section": "燃料箱",
+    "w": 3.0,
+    "h": 4.0,
+    "shape": "tank",
+    "bounds": {
+      "minX": -1.5,
+      "minY": 0.0,
+      "maxX": 1.5,
+      "maxY": 4.0
+    },
+    "defaults": {
+      "N": {
+        "width_original": 3.0,
+        "width_a": 3.0,
+        "width_b": 3.0,
+        "height": 4.0,
+        "fuel_percent": 1.0
+      },
+      "T": {
+        "color_tex": "_",
+        "shape_tex": "_"
+      }
+    }
+  },
+  {
+    "key": "Fuel Tank:1:4",
+    "id": "Fuel Tank",
+    "label": "燃料箱 3×8 米",
+    "category": "6 wide",
+    "categoryLabel": "宽 6",
+    "categories": [
+      "6 wide"
+    ],
+    "priority": 0,
+    "section": "燃料箱",
+    "w": 3.0,
+    "h": 8.0,
+    "shape": "tank",
+    "bounds": {
+      "minX": -1.5,
+      "minY": 0.0,
+      "maxX": 1.5,
+      "maxY": 8.0
+    },
+    "defaults": {
+      "N": {
+        "width_original": 3.0,
+        "width_a": 3.0,
+        "width_b": 3.0,
+        "height": 8.0,
+        "fuel_percent": 1.0
+      },
+      "T": {
+        "color_tex": "_",
+        "shape_tex": "_"
+      }
+    }
+  },
+  {
+    "key": "Separator:0:1",
+    "id": "Separator",
+    "label": "多级分离器 3 米",
+    "category": "6 wide",
+    "categoryLabel": "宽 6",
+    "categories": [
+      "6 wide"
+    ],
+    "priority": 0,
+    "section": "分离",
+    "w": 3.0,
+    "h": 0.5,
+    "shape": "separator",
+    "bounds": {
+      "minX": -1.5,
+      "minY": 0.0,
+      "maxX": 1.5,
+      "maxY": 0.5
+    },
+    "defaults": {
+      "N": {
+        "width": 3.0,
+        "width_b": 3.0,
+        "height": 0.0,
+        "height_max": 5.5,
+        "force_percent": 0.5
+      },
+      "T": {
+        "color_tex": ""
+      }
+    }
+  },
+  {
+    "key": "Separator New:0:1",
+    "id": "Separator New",
+    "label": "多级分离器 3 米",
+    "category": "6 wide",
+    "categoryLabel": "宽 6",
+    "categories": [
+      "6 wide"
+    ],
+    "priority": 0,
+    "section": "",
+    "w": 3.0,
+    "h": 0.5,
+    "shape": "separator",
+    "bounds": {
+      "minX": -1.5,
+      "minY": 0.0,
+      "maxX": 1.5,
+      "maxY": 0.5
+    },
+    "defaults": {
+      "N": {
+        "width": 3.0,
+        "width_b": 3.0,
+        "height": 0.0,
+        "height_max": 4.5,
+        "force_percent": 0.5
+      },
+      "B": {
+        "truss_interstage": false
+      },
+      "T": {
+        "color_tex": ""
+      }
+    }
+  },
+  {
+    "key": "Base:0:0",
+    "id": "Base",
+    "label": "燃料箱 4×3 米",
+    "category": "8 wide",
+    "categoryLabel": "宽 8",
+    "categories": [
+      "8 wide"
+    ],
+    "priority": -5,
+    "section": "底座",
+    "w": 6.4,
+    "h": 3.0,
+    "shape": "generic",
+    "bounds": {
+      "minX": -3.2,
+      "minY": 0.0,
+      "maxX": 3.2,
+      "maxY": 3.0
+    },
+    "defaults": {
+      "N": {
+        "width": 4.0,
+        "height": 3.0,
+        "extra": 0.4,
+        "fuel_percent": 1.0
+      },
+      "T": {
+        "color_tex": "_",
+        "shape_tex": "_"
+      }
+    }
+  },
+  {
+    "key": "Heat Shield:0:2",
+    "id": "Heat Shield",
+    "label": "隔热罩 4 米",
+    "category": "8 wide",
+    "categoryLabel": "宽 8",
+    "categories": [
+      "8 wide"
+    ],
+    "priority": -2,
+    "section": "隔热罩",
+    "w": 4.0,
+    "h": 0.47,
+    "shape": "separator",
+    "bounds": {
+      "minX": -2.0,
+      "minY": -0.47,
+      "maxX": 2.0,
+      "maxY": 0.0
+    },
+    "defaults": {
+      "N": {
+        "width_original": 4.0,
+        "width": 4.0
+      }
+    }
+  },
+  {
+    "key": "Heat Shield Hollow:0:0",
+    "id": "Heat Shield Hollow",
+    "label": "隔热罩 4 米",
+    "category": "8 wide",
+    "categoryLabel": "宽 8",
+    "categories": [
+      "8 wide"
+    ],
+    "priority": -1,
+    "section": "隔热罩",
+    "w": 4.0,
+    "h": 0.47,
+    "shape": "separator",
+    "bounds": {
+      "minX": -2.0,
+      "minY": -0.47,
+      "maxX": 2.0,
+      "maxY": 0.0
+    },
+    "defaults": {
+      "N": {
+        "width_original": 4.0,
+        "width": 4.0
+      }
+    }
+  },
+  {
+    "key": "Fuel Tank:2:0",
+    "id": "Fuel Tank",
+    "label": "燃料箱 4×1 米",
+    "category": "8 wide",
+    "categoryLabel": "宽 8",
+    "categories": [
+      "8 wide"
+    ],
+    "priority": 0,
+    "section": "燃料箱",
+    "w": 4.0,
+    "h": 1.0,
+    "shape": "tank",
+    "bounds": {
+      "minX": -2.0,
+      "minY": 0.0,
+      "maxX": 2.0,
+      "maxY": 1.0
+    },
+    "defaults": {
+      "N": {
+        "width_original": 4.0,
+        "width_a": 4.0,
+        "width_b": 4.0,
+        "height": 1.0,
+        "fuel_percent": 1.0
+      },
+      "T": {
+        "color_tex": "_",
+        "shape_tex": "_"
+      }
+    }
+  },
+  {
+    "key": "Fuel Tank:2:1",
+    "id": "Fuel Tank",
+    "label": "燃料箱 4×2 米",
+    "category": "8 wide",
+    "categoryLabel": "宽 8",
+    "categories": [
+      "8 wide"
+    ],
+    "priority": 0,
+    "section": "燃料箱",
+    "w": 4.0,
+    "h": 2.0,
+    "shape": "tank",
+    "bounds": {
+      "minX": -2.0,
+      "minY": 0.0,
+      "maxX": 2.0,
+      "maxY": 2.0
+    },
+    "defaults": {
+      "N": {
+        "width_original": 4.0,
+        "width_a": 4.0,
+        "width_b": 4.0,
+        "height": 2.0,
+        "fuel_percent": 1.0
+      },
+      "T": {
+        "color_tex": "_",
+        "shape_tex": "_"
+      }
+    }
+  },
+  {
+    "key": "Fuel Tank:2:2",
+    "id": "Fuel Tank",
+    "label": "燃料箱 4×3 米",
+    "category": "8 wide",
+    "categoryLabel": "宽 8",
+    "categories": [
+      "8 wide"
+    ],
+    "priority": 0,
+    "section": "燃料箱",
+    "w": 4.0,
+    "h": 3.0,
+    "shape": "tank",
+    "bounds": {
+      "minX": -2.0,
+      "minY": 0.0,
+      "maxX": 2.0,
+      "maxY": 3.0
+    },
+    "defaults": {
+      "N": {
+        "width_original": 4.0,
+        "width_a": 4.0,
+        "width_b": 4.0,
+        "height": 3.0,
+        "fuel_percent": 1.0
+      },
+      "T": {
+        "color_tex": "_",
+        "shape_tex": "_"
+      }
+    }
+  },
+  {
+    "key": "Fuel Tank:2:3",
+    "id": "Fuel Tank",
+    "label": "燃料箱 4×4 米",
+    "category": "8 wide",
+    "categoryLabel": "宽 8",
+    "categories": [
+      "8 wide"
+    ],
+    "priority": 0,
+    "section": "燃料箱",
+    "w": 4.0,
+    "h": 4.0,
+    "shape": "tank",
+    "bounds": {
+      "minX": -2.0,
+      "minY": 0.0,
+      "maxX": 2.0,
+      "maxY": 4.0
+    },
+    "defaults": {
+      "N": {
+        "width_original": 4.0,
+        "width_a": 4.0,
+        "width_b": 4.0,
+        "height": 4.0,
+        "fuel_percent": 1.0
+      },
+      "T": {
+        "color_tex": "_",
+        "shape_tex": "_"
+      }
+    }
+  },
+  {
+    "key": "Fuel Tank:2:4",
+    "id": "Fuel Tank",
+    "label": "燃料箱 4×8 米",
+    "category": "8 wide",
+    "categoryLabel": "宽 8",
+    "categories": [
+      "8 wide"
+    ],
+    "priority": 0,
+    "section": "燃料箱",
+    "w": 4.0,
+    "h": 8.0,
+    "shape": "tank",
+    "bounds": {
+      "minX": -2.0,
+      "minY": 0.0,
+      "maxX": 2.0,
+      "maxY": 8.0
+    },
+    "defaults": {
+      "N": {
+        "width_original": 4.0,
+        "width_a": 4.0,
+        "width_b": 4.0,
+        "height": 8.0,
+        "fuel_percent": 1.0
+      },
+      "T": {
+        "color_tex": "_",
+        "shape_tex": "_"
+      }
+    }
+  },
+  {
+    "key": "Separator:0:2",
+    "id": "Separator",
+    "label": "多级分离器 4 米",
+    "category": "8 wide",
+    "categoryLabel": "宽 8",
+    "categories": [
+      "8 wide"
+    ],
+    "priority": 0,
+    "section": "分离",
+    "w": 4.0,
+    "h": 0.5,
+    "shape": "separator",
+    "bounds": {
+      "minX": -2.0,
+      "minY": 0.0,
+      "maxX": 2.0,
+      "maxY": 0.5
+    },
+    "defaults": {
+      "N": {
+        "width": 4.0,
+        "width_b": 4.0,
+        "height": 0.0,
+        "height_max": 5.5,
+        "force_percent": 0.5
+      },
+      "T": {
+        "color_tex": ""
+      }
+    }
+  },
+  {
+    "key": "Separator New:0:2",
+    "id": "Separator New",
+    "label": "多级分离器 4 米",
+    "category": "8 wide",
+    "categoryLabel": "宽 8",
+    "categories": [
+      "8 wide"
+    ],
+    "priority": 0,
+    "section": "",
+    "w": 4.0,
+    "h": 0.5,
+    "shape": "separator",
+    "bounds": {
+      "minX": -2.0,
+      "minY": 0.0,
+      "maxX": 2.0,
+      "maxY": 0.5
+    },
+    "defaults": {
+      "N": {
+        "width": 4.0,
+        "width_b": 4.0,
+        "height": 0.0,
+        "height_max": 5.0,
+        "force_percent": 0.5
+      },
+      "B": {
+        "truss_interstage": false
+      },
+      "T": {
+        "color_tex": ""
+      }
+    }
+  },
+  {
+    "key": "Base:0:1",
+    "id": "Base",
+    "label": "燃料箱 5×3.5 米",
+    "category": "10 wide",
+    "categoryLabel": "宽 10",
+    "categories": [
+      "10 wide"
+    ],
+    "priority": -5,
+    "section": "底座",
+    "w": 7.5,
+    "h": 3.5,
+    "shape": "generic",
+    "bounds": {
+      "minX": -3.75,
+      "minY": 0.0,
+      "maxX": 3.75,
+      "maxY": 3.5
+    },
+    "defaults": {
+      "N": {
+        "width": 5.0,
+        "height": 3.5,
+        "extra": 0.0,
+        "fuel_percent": 1.0
+      },
+      "T": {
+        "color_tex": "_",
+        "shape_tex": "_"
+      }
+    }
+  },
+  {
+    "key": "Heat Shield:0:3",
+    "id": "Heat Shield",
+    "label": "隔热罩 5 米",
+    "category": "10 wide",
+    "categoryLabel": "宽 10",
+    "categories": [
+      "10 wide"
+    ],
+    "priority": -2,
+    "section": "隔热罩",
+    "w": 5.0,
+    "h": 0.58,
+    "shape": "separator",
+    "bounds": {
+      "minX": -2.5,
+      "minY": -0.58,
+      "maxX": 2.5,
+      "maxY": 0.0
+    },
+    "defaults": {
+      "N": {
+        "width_original": 5.0,
+        "width": 5.0
+      }
+    }
+  },
+  {
+    "key": "Heat Shield Hollow:0:1",
+    "id": "Heat Shield Hollow",
+    "label": "隔热罩 5 米",
+    "category": "10 wide",
+    "categoryLabel": "宽 10",
+    "categories": [
+      "10 wide"
+    ],
+    "priority": -1,
+    "section": "隔热罩",
+    "w": 5.0,
+    "h": 0.58,
+    "shape": "separator",
+    "bounds": {
+      "minX": -2.5,
+      "minY": -0.58,
+      "maxX": 2.5,
+      "maxY": 0.0
+    },
+    "defaults": {
+      "N": {
+        "width_original": 5.0,
+        "width": 5.0
+      }
+    }
+  },
+  {
+    "key": "Fuel Tank:3:0",
+    "id": "Fuel Tank",
+    "label": "燃料箱 5×1 米",
+    "category": "10 wide",
+    "categoryLabel": "宽 10",
+    "categories": [
+      "10 wide"
+    ],
+    "priority": 0,
+    "section": "燃料箱",
+    "w": 5.0,
+    "h": 1.0,
+    "shape": "tank",
+    "bounds": {
+      "minX": -2.5,
+      "minY": 0.0,
+      "maxX": 2.5,
+      "maxY": 1.0
+    },
+    "defaults": {
+      "N": {
+        "width_original": 5.0,
+        "width_a": 5.0,
+        "width_b": 5.0,
+        "height": 1.0,
+        "fuel_percent": 1.0
+      },
+      "T": {
+        "color_tex": "_",
+        "shape_tex": "_"
+      }
+    }
+  },
+  {
+    "key": "Fuel Tank:3:1",
+    "id": "Fuel Tank",
+    "label": "燃料箱 5×2 米",
+    "category": "10 wide",
+    "categoryLabel": "宽 10",
+    "categories": [
+      "10 wide"
+    ],
+    "priority": 0,
+    "section": "燃料箱",
+    "w": 5.0,
+    "h": 2.0,
+    "shape": "tank",
+    "bounds": {
+      "minX": -2.5,
+      "minY": 0.0,
+      "maxX": 2.5,
+      "maxY": 2.0
+    },
+    "defaults": {
+      "N": {
+        "width_original": 5.0,
+        "width_a": 5.0,
+        "width_b": 5.0,
+        "height": 2.0,
+        "fuel_percent": 1.0
+      },
+      "T": {
+        "color_tex": "_",
+        "shape_tex": "_"
+      }
+    }
+  },
+  {
+    "key": "Fuel Tank:3:2",
+    "id": "Fuel Tank",
+    "label": "燃料箱 5×3 米",
+    "category": "10 wide",
+    "categoryLabel": "宽 10",
+    "categories": [
+      "10 wide"
+    ],
+    "priority": 0,
+    "section": "燃料箱",
+    "w": 5.0,
+    "h": 3.0,
+    "shape": "tank",
+    "bounds": {
+      "minX": -2.5,
+      "minY": 0.0,
+      "maxX": 2.5,
+      "maxY": 3.0
+    },
+    "defaults": {
+      "N": {
+        "width_original": 5.0,
+        "width_a": 5.0,
+        "width_b": 5.0,
+        "height": 3.0,
+        "fuel_percent": 1.0
+      },
+      "T": {
+        "color_tex": "_",
+        "shape_tex": "_"
+      }
+    }
+  },
+  {
+    "key": "Fuel Tank:3:3",
+    "id": "Fuel Tank",
+    "label": "燃料箱 5×4 米",
+    "category": "10 wide",
+    "categoryLabel": "宽 10",
+    "categories": [
+      "10 wide"
+    ],
+    "priority": 0,
+    "section": "燃料箱",
+    "w": 5.0,
+    "h": 4.0,
+    "shape": "tank",
+    "bounds": {
+      "minX": -2.5,
+      "minY": 0.0,
+      "maxX": 2.5,
+      "maxY": 4.0
+    },
+    "defaults": {
+      "N": {
+        "width_original": 5.0,
+        "width_a": 5.0,
+        "width_b": 5.0,
+        "height": 4.0,
+        "fuel_percent": 1.0
+      },
+      "T": {
+        "color_tex": "_",
+        "shape_tex": "_"
+      }
+    }
+  },
+  {
+    "key": "Fuel Tank:3:4",
+    "id": "Fuel Tank",
+    "label": "燃料箱 5×8 米",
+    "category": "10 wide",
+    "categoryLabel": "宽 10",
+    "categories": [
+      "10 wide"
+    ],
+    "priority": 0,
+    "section": "燃料箱",
+    "w": 5.0,
+    "h": 8.0,
+    "shape": "tank",
+    "bounds": {
+      "minX": -2.5,
+      "minY": 0.0,
+      "maxX": 2.5,
+      "maxY": 8.0
+    },
+    "defaults": {
+      "N": {
+        "width_original": 5.0,
+        "width_a": 5.0,
+        "width_b": 5.0,
+        "height": 8.0,
+        "fuel_percent": 1.0
+      },
+      "T": {
+        "color_tex": "_",
+        "shape_tex": "_"
+      }
+    }
+  },
+  {
+    "key": "Separator:0:3",
+    "id": "Separator",
+    "label": "多级分离器 5 米",
+    "category": "10 wide",
+    "categoryLabel": "宽 10",
+    "categories": [
+      "10 wide"
+    ],
+    "priority": 0,
+    "section": "分离",
+    "w": 5.0,
+    "h": 0.5,
+    "shape": "separator",
+    "bounds": {
+      "minX": -2.5,
+      "minY": 0.0,
+      "maxX": 2.5,
+      "maxY": 0.5
+    },
+    "defaults": {
+      "N": {
+        "width": 5.0,
+        "width_b": 5.0,
+        "height": 0.0,
+        "height_max": 6.0,
+        "force_percent": 0.5
+      },
+      "T": {
+        "color_tex": ""
+      }
+    }
+  },
+  {
+    "key": "Separator New:0:3",
+    "id": "Separator New",
+    "label": "多级分离器 5 米",
+    "category": "10 wide",
+    "categoryLabel": "宽 10",
+    "categories": [
+      "10 wide"
+    ],
+    "priority": 0,
+    "section": "",
+    "w": 5.0,
+    "h": 0.5,
+    "shape": "separator",
+    "bounds": {
+      "minX": -2.5,
+      "minY": 0.0,
+      "maxX": 2.5,
+      "maxY": 0.5
+    },
+    "defaults": {
+      "N": {
+        "width": 5.0,
+        "width_b": 5.0,
+        "height": 0.0,
+        "height_max": 5.5,
+        "force_percent": 0.5
+      },
+      "B": {
+        "truss_interstage": false
+      },
+      "T": {
+        "color_tex": ""
+      }
+    }
+  },
+  {
+    "key": "Base:0:2",
+    "id": "Base",
+    "label": "燃料箱 6×4.5 米",
+    "category": "12 wide",
+    "categoryLabel": "宽 12",
+    "categories": [
+      "12 wide"
+    ],
+    "priority": -5,
+    "section": "底座",
+    "w": 9.4,
+    "h": 4.5,
+    "shape": "generic",
+    "bounds": {
+      "minX": -4.7,
+      "minY": 0.0,
+      "maxX": 4.7,
+      "maxY": 4.5
+    },
+    "defaults": {
+      "N": {
+        "width": 6.0,
+        "height": 4.5,
+        "extra": 0.4,
+        "fuel_percent": 1.0
+      },
+      "T": {
+        "color_tex": "_",
+        "shape_tex": "_"
+      }
+    }
+  },
+  {
+    "key": "Heat Shield:0:4",
+    "id": "Heat Shield",
+    "label": "隔热罩 6 米",
+    "category": "12 wide",
+    "categoryLabel": "宽 12",
+    "categories": [
+      "12 wide"
+    ],
+    "priority": -2,
+    "section": "隔热罩",
+    "w": 6.0,
+    "h": 0.69,
+    "shape": "separator",
+    "bounds": {
+      "minX": -3.0,
+      "minY": -0.69,
+      "maxX": 3.0,
+      "maxY": 0.0
+    },
+    "defaults": {
+      "N": {
+        "width_original": 6.0,
+        "width": 6.0
+      }
+    }
+  },
+  {
+    "key": "Heat Shield Hollow:0:2",
+    "id": "Heat Shield Hollow",
+    "label": "隔热罩 6 米",
+    "category": "12 wide",
+    "categoryLabel": "宽 12",
+    "categories": [
+      "12 wide"
+    ],
+    "priority": -1,
+    "section": "隔热罩",
+    "w": 6.0,
+    "h": 0.69,
+    "shape": "separator",
+    "bounds": {
+      "minX": -3.0,
+      "minY": -0.69,
+      "maxX": 3.0,
+      "maxY": 0.0
+    },
+    "defaults": {
+      "N": {
+        "width_original": 6.0,
+        "width": 6.0
+      }
+    }
+  },
+  {
+    "key": "Fuel Tank:4:0",
+    "id": "Fuel Tank",
+    "label": "燃料箱 6×1 米",
+    "category": "12 wide",
+    "categoryLabel": "宽 12",
+    "categories": [
+      "12 wide"
+    ],
+    "priority": 0,
+    "section": "燃料箱",
+    "w": 6.0,
+    "h": 1.0,
+    "shape": "tank",
+    "bounds": {
+      "minX": -3.0,
+      "minY": 0.0,
+      "maxX": 3.0,
+      "maxY": 1.0
+    },
+    "defaults": {
+      "N": {
+        "width_original": 6.0,
+        "width_a": 6.0,
+        "width_b": 6.0,
+        "height": 1.0,
+        "fuel_percent": 1.0
+      },
+      "T": {
+        "color_tex": "_",
+        "shape_tex": "_"
+      }
+    }
+  },
+  {
+    "key": "Fuel Tank:4:1",
+    "id": "Fuel Tank",
+    "label": "燃料箱 6×2 米",
+    "category": "12 wide",
+    "categoryLabel": "宽 12",
+    "categories": [
+      "12 wide"
+    ],
+    "priority": 0,
+    "section": "燃料箱",
+    "w": 6.0,
+    "h": 2.0,
+    "shape": "tank",
+    "bounds": {
+      "minX": -3.0,
+      "minY": 0.0,
+      "maxX": 3.0,
+      "maxY": 2.0
+    },
+    "defaults": {
+      "N": {
+        "width_original": 6.0,
+        "width_a": 6.0,
+        "width_b": 6.0,
+        "height": 2.0,
+        "fuel_percent": 1.0
+      },
+      "T": {
+        "color_tex": "_",
+        "shape_tex": "_"
+      }
+    }
+  },
+  {
+    "key": "Fuel Tank:4:2",
+    "id": "Fuel Tank",
+    "label": "燃料箱 6×3 米",
+    "category": "12 wide",
+    "categoryLabel": "宽 12",
+    "categories": [
+      "12 wide"
+    ],
+    "priority": 0,
+    "section": "燃料箱",
+    "w": 6.0,
+    "h": 3.0,
+    "shape": "tank",
+    "bounds": {
+      "minX": -3.0,
+      "minY": 0.0,
+      "maxX": 3.0,
+      "maxY": 3.0
+    },
+    "defaults": {
+      "N": {
+        "width_original": 6.0,
+        "width_a": 6.0,
+        "width_b": 6.0,
+        "height": 3.0,
+        "fuel_percent": 1.0
+      },
+      "T": {
+        "color_tex": "_",
+        "shape_tex": "_"
+      }
+    }
+  },
+  {
+    "key": "Fuel Tank:4:3",
+    "id": "Fuel Tank",
+    "label": "燃料箱 6×4 米",
+    "category": "12 wide",
+    "categoryLabel": "宽 12",
+    "categories": [
+      "12 wide"
+    ],
+    "priority": 0,
+    "section": "燃料箱",
+    "w": 6.0,
+    "h": 4.0,
+    "shape": "tank",
+    "bounds": {
+      "minX": -3.0,
+      "minY": 0.0,
+      "maxX": 3.0,
+      "maxY": 4.0
+    },
+    "defaults": {
+      "N": {
+        "width_original": 6.0,
+        "width_a": 6.0,
+        "width_b": 6.0,
+        "height": 4.0,
+        "fuel_percent": 1.0
+      },
+      "T": {
+        "color_tex": "_",
+        "shape_tex": "_"
+      }
+    }
+  },
+  {
+    "key": "Fuel Tank:4:4",
+    "id": "Fuel Tank",
+    "label": "燃料箱 6×8 米",
+    "category": "12 wide",
+    "categoryLabel": "宽 12",
+    "categories": [
+      "12 wide"
+    ],
+    "priority": 0,
+    "section": "燃料箱",
+    "w": 6.0,
+    "h": 8.0,
+    "shape": "tank",
+    "bounds": {
+      "minX": -3.0,
+      "minY": 0.0,
+      "maxX": 3.0,
+      "maxY": 8.0
+    },
+    "defaults": {
+      "N": {
+        "width_original": 6.0,
+        "width_a": 6.0,
+        "width_b": 6.0,
+        "height": 8.0,
+        "fuel_percent": 1.0
+      },
+      "T": {
+        "color_tex": "_",
+        "shape_tex": "_"
+      }
+    }
+  },
+  {
+    "key": "Separator:0:4",
+    "id": "Separator",
+    "label": "多级分离器 6 米",
+    "category": "12 wide",
+    "categoryLabel": "宽 12",
+    "categories": [
+      "12 wide"
+    ],
+    "priority": 0,
+    "section": "分离",
+    "w": 6.0,
+    "h": 0.5,
+    "shape": "separator",
+    "bounds": {
+      "minX": -3.0,
+      "minY": 0.0,
+      "maxX": 3.0,
+      "maxY": 0.5
+    },
+    "defaults": {
+      "N": {
+        "width": 6.0,
+        "width_b": 6.0,
+        "height": 0.0,
+        "height_max": 6.0,
+        "force_percent": 0.5
+      },
+      "T": {
+        "color_tex": ""
+      }
+    }
+  },
+  {
+    "key": "Separator New:0:4",
+    "id": "Separator New",
+    "label": "多级分离器 6 米",
+    "category": "12 wide",
+    "categoryLabel": "宽 12",
+    "categories": [
+      "12 wide"
+    ],
+    "priority": 0,
+    "section": "",
+    "w": 6.0,
+    "h": 0.5,
+    "shape": "separator",
+    "bounds": {
+      "minX": -3.0,
+      "minY": 0.0,
+      "maxX": 3.0,
+      "maxY": 0.5
+    },
+    "defaults": {
+      "N": {
+        "width": 6.0,
+        "width_b": 6.0,
+        "height": 0.0,
+        "height_max": 6.0,
+        "force_percent": 0.5
+      },
+      "B": {
+        "truss_interstage": false
+      },
+      "T": {
+        "color_tex": ""
+      }
+    }
+  },
+  {
+    "key": "A Eng Side:0:0",
+    "id": "A Eng Side",
+    "label": "LR-89-5 发动机",
+    "category": "RA",
+    "categoryLabel": "红石 - 宇宙神",
+    "categories": [
+      "RA"
+    ],
+    "priority": -17,
+    "section": "第一级发动机",
+    "w": 1.58,
+    "h": 2.9,
+    "shape": "generic",
+    "bounds": {
+      "minX": -0.86,
+      "minY": -2.9,
+      "maxX": 0.72,
+      "maxY": 0.0
+    },
+    "defaults": {
+      "B": {
+        "engine_on": false,
+        "heat_on__for_creative_use_v2": true,
+        "gimbal_on": true
+      }
+    }
+  },
+  {
+    "key": "A Eng Center:0:0",
+    "id": "A Eng Center",
+    "label": "LR-105-5 发动机",
+    "category": "RA",
+    "categoryLabel": "红石 - 宇宙神",
+    "categories": [
+      "RA"
+    ],
+    "priority": -16,
+    "section": "第一级发动机",
+    "w": 1.508,
+    "h": 2.95,
+    "shape": "generic",
+    "bounds": {
+      "minX": -0.754,
+      "minY": -2.95,
+      "maxX": 0.754,
+      "maxY": 0.0
+    },
+    "defaults": {
+      "B": {
+        "engine_on": false,
+        "heat_on__for_creative_use_v2": true,
+        "gimbal_on": true
+      }
+    }
+  },
+  {
+    "key": "A Base:0:0",
+    "id": "A Base",
+    "label": "发动机基座",
+    "category": "RA",
+    "categoryLabel": "红石 - 宇宙神",
+    "categories": [
+      "RA"
+    ],
+    "priority": -15,
+    "section": "气动",
+    "w": 5.6,
+    "h": 4.2,
+    "shape": "generic",
+    "bounds": {
+      "minX": -2.8,
+      "minY": -4.2,
+      "maxX": 2.8,
+      "maxY": 0.0
+    },
+    "defaults": {}
+  },
+  {
+    "key": "A Bulkhead:0:0",
+    "id": "A Bulkhead",
+    "label": "适配器",
+    "category": "RA",
+    "categoryLabel": "红石 - 宇宙神",
+    "categories": [
+      "RA"
+    ],
+    "priority": -13,
+    "section": "底座",
+    "w": 3.494,
+    "h": 2.0,
+    "shape": "generic",
+    "bounds": {
+      "minX": -1.747,
+      "minY": -2.0,
+      "maxX": 1.747,
+      "maxY": 0.0
+    },
+    "defaults": {
+      "N": {
+        "fuel_percent": 1.0
+      }
+    }
+  },
+  {
+    "key": "A Left Cover:0:0",
+    "id": "A Left Cover",
+    "label": "盖板",
+    "category": "RA",
+    "categoryLabel": "红石 - 宇宙神",
+    "categories": [
+      "RA"
+    ],
+    "priority": -13,
+    "section": "气动",
+    "w": 0.488,
+    "h": 4.8,
+    "shape": "generic",
+    "bounds": {
+      "minX": -0.39,
+      "minY": 0.0,
+      "maxX": 0.098,
+      "maxY": 4.8
+    },
+    "defaults": {}
+  },
+  {
+    "key": "A Right Cover:0:0",
+    "id": "A Right Cover",
+    "label": "侧边盖板",
+    "category": "RA",
+    "categoryLabel": "红石 - 宇宙神",
+    "categories": [
+      "RA"
+    ],
+    "priority": -13,
+    "section": "气动",
+    "w": 0.488,
+    "h": 8.4,
+    "shape": "generic",
+    "bounds": {
+      "minX": -0.098,
+      "minY": 0.0,
+      "maxX": 0.39,
+      "maxY": 8.4
+    },
+    "defaults": {}
+  },
+  {
+    "key": "A Tank:0:0",
+    "id": "A Tank",
+    "label": "燃料箱",
+    "category": "RA",
+    "categoryLabel": "红石 - 宇宙神",
+    "categories": [
+      "RA"
+    ],
+    "priority": -12,
+    "section": "燃料箱",
+    "w": 3.5,
+    "h": 14.5,
+    "shape": "tank",
+    "bounds": {
+      "minX": -1.75,
+      "minY": 0.0,
+      "maxX": 1.75,
+      "maxY": 14.5
+    },
+    "defaults": {
+      "N": {
+        "fuel_percent": 1.0
+      }
+    }
+  },
+  {
+    "key": "A Adapter:0:0",
+    "id": "A Adapter",
+    "label": "适配器",
+    "category": "RA",
+    "categoryLabel": "红石 - 宇宙神",
+    "categories": [
+      "RA"
+    ],
+    "priority": -11,
+    "section": "燃料箱",
+    "w": 3.5,
+    "h": 4.0,
+    "shape": "generic",
+    "bounds": {
+      "minX": -1.75,
+      "minY": 0.0,
+      "maxX": 1.75,
+      "maxY": 4.0
+    },
+    "defaults": {
+      "N": {
+        "fuel_percent": 1.0
+      }
+    }
+  },
+  {
+    "key": "A Separator:0:0",
+    "id": "A Separator",
+    "label": "多级分离器",
+    "category": "RA",
+    "categoryLabel": "红石 - 宇宙神",
+    "categories": [
+      "RA"
+    ],
+    "priority": -10,
+    "section": "分离",
+    "w": 2.2,
+    "h": 1.5,
+    "shape": "separator",
+    "bounds": {
+      "minX": -1.1,
+      "minY": 0.0,
+      "maxX": 1.1,
+      "maxY": 1.5
+    },
+    "defaults": {
+      "N": {
+        "force_multiplier": 0.5
+      }
+    }
+  },
+  {
+    "key": "RA Retro:0:0",
+    "id": "RA Retro",
+    "label": "反推器",
+    "category": "RA",
+    "categoryLabel": "红石 - 宇宙神",
+    "categories": [
+      "RA"
+    ],
+    "priority": -9,
+    "section": "分离",
+    "w": 2.16,
+    "h": 0.737,
+    "shape": "generic",
+    "bounds": {
+      "minX": -1.08,
+      "minY": -0.737,
+      "maxX": 1.08,
+      "maxY": 0.0
+    },
+    "defaults": {
+      "N": {
+        "throttle": 0.0,
+        "fuel_percent": 1.0,
+        "sequence": 0.0
+      },
+      "B": {
+        "auto_detach": true
+      }
+    }
+  },
+  {
+    "key": "R Engine:0:0",
+    "id": "R Engine",
+    "label": "A-7 发动机",
+    "category": "RA",
+    "categoryLabel": "红石 - 宇宙神",
+    "categories": [
+      "RA"
+    ],
+    "priority": -6,
+    "section": "第一级发动机",
+    "w": 4.4,
+    "h": 3.4,
+    "shape": "engine",
+    "bounds": {
+      "minX": -2.2,
+      "minY": -3.4,
+      "maxX": 2.2,
+      "maxY": 0.0
+    },
+    "defaults": {
+      "B": {
+        "engine_on": false,
+        "heat_on__for_creative_use": true
+      }
+    }
+  },
+  {
+    "key": "R Tank:0:0",
+    "id": "R Tank",
+    "label": "燃料箱",
+    "category": "RA",
+    "categoryLabel": "红石 - 宇宙神",
+    "categories": [
+      "RA"
+    ],
+    "priority": -5,
+    "section": "燃料箱",
+    "w": 2.0,
+    "h": 13.0,
+    "shape": "tank",
+    "bounds": {
+      "minX": -1.0,
+      "minY": 0.0,
+      "maxX": 1.0,
+      "maxY": 13.0
+    },
+    "defaults": {
+      "N": {
+        "fuel_percent": 1.0
+      }
+    }
+  },
+  {
+    "key": "R Fuselage:0:0",
+    "id": "R Fuselage",
+    "label": "机身",
+    "category": "RA",
+    "categoryLabel": "红石 - 宇宙神",
+    "categories": [
+      "RA"
+    ],
+    "priority": -4,
+    "section": "底座",
+    "w": 2.0,
+    "h": 4.0,
+    "shape": "tank",
+    "bounds": {
+      "minX": -1.0,
+      "minY": 0.0,
+      "maxX": 1.0,
+      "maxY": 4.0
+    },
+    "defaults": {}
+  },
+  {
+    "key": "R Separator:0:0",
+    "id": "R Separator",
+    "label": "多级分离器",
+    "category": "RA",
+    "categoryLabel": "红石 - 宇宙神",
+    "categories": [
+      "RA"
+    ],
+    "priority": -3,
+    "section": "分离",
+    "w": 2.2,
+    "h": 0.5,
+    "shape": "separator",
+    "bounds": {
+      "minX": -1.1,
+      "minY": 0.0,
+      "maxX": 1.1,
+      "maxY": 0.5
+    },
+    "defaults": {
+      "N": {
+        "width": 2.0,
+        "width_b": 2.2,
+        "height": 0.0,
+        "force_multiplier": 0.5
+      }
+    }
+  },
+  {
+    "key": "RA Capsule:0:0",
+    "id": "RA Capsule",
+    "label": "太空舱",
+    "category": "RA",
+    "categoryLabel": "红石 - 宇宙神",
+    "categories": [
+      "RA"
+    ],
+    "priority": -1,
+    "section": "控制",
+    "w": 2.2,
+    "h": 2.7,
+    "shape": "capsule",
+    "bounds": {
+      "minX": -1.1,
+      "minY": -0.2,
+      "maxX": 1.1,
+      "maxY": 2.5
+    },
+    "defaults": {
+      "N": {
+        "deploy_state": 0.0,
+        "animation_state": 0.0
+      }
+    }
+  },
+  {
+    "key": "RA LES:0:0",
+    "id": "RA LES",
+    "label": "逃逸塔",
+    "category": "RA",
+    "categoryLabel": "红石 - 宇宙神",
+    "categories": [
+      "RA"
+    ],
+    "priority": 0,
+    "section": "实用",
+    "w": 0.984,
+    "h": 6.0,
+    "shape": "fairing",
+    "bounds": {
+      "minX": -0.492,
+      "minY": 0.0,
+      "maxX": 0.492,
+      "maxY": 6.0
+    },
+    "defaults": {
+      "N": {
+        "throttle": 0.0,
+        "fuel_percent": 1.0,
+        "sequence": 0.0
+      },
+      "B": {
+        "auto_detach": true
+      }
+    }
+  }
+]

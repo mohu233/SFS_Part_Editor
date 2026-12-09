@@ -1,4 +1,5 @@
-import { barePipeTip, bendPoint, panelBounds, partHull, partInstances, pipeBend, pipeEndCap, unbendInto } from "./project.js";
+import { barePipeTip, bendPoint, isFairingArtwork, markedFairingIds, panelBounds, partHull, partInstances,
+  pipeBend, pipeEndCap, unbendInto } from "./project.js";
 
 const DEFAULT_MATERIAL = {
   color: "Color_White",
@@ -8,11 +9,21 @@ const DEFAULT_MATERIAL = {
   intensity: 1.54,
 };
 
+const FAIRING_INSIDE = {
+  depthMultiplier: -1,
+  material: { color: "Color_White", shape: "Fairing", shadow: "Smooth 4", tint: "#3b3b3b", intensity: 1.4935 },
+};
+const FAIRING_EDGE = {
+  material: { color: "Color_Gray", shape: "Flat", shadow: "Flat_Shadow", tint: "#ffffff", intensity: 1.4935 },
+};
+const FAIRING_EDGE_SWATCH = [{ y: 0, width: 1 }, { y: 1, width: 1 }];
+const FAIRING_EDGE_WIDTH = .1;
+
 const PREVIEW_DENSITY = 160;
 const MAX_PIXELS = 2_000_000;
 const MAX_DIMENSION = 4096;
 const RASTER_CACHE_PIXELS = 7_500_000;
-const RASTER_CACHE_SIZE = 128;
+const RASTER_CACHE_SIZE = 256;
 const IMAGE_CACHE_SPARES = 8;
 const MAX_FEATHER_SAMPLES = 18_000_000;
 const SOCKET_INSET = .86;
@@ -79,8 +90,8 @@ function outlineBounds(points) {
   return bounds;
 }
 
-function partList(projectOrTank) {
-  return Array.isArray(projectOrTank?.parts) ? partInstances(projectOrTank) : [projectOrTank];
+function partList(projectOrTank, options) {
+  return Array.isArray(projectOrTank?.parts) ? partInstances(projectOrTank, options) : [projectOrTank];
 }
 
 function pose(tank) {
@@ -146,8 +157,7 @@ function boundsOverlap(first, second) {
     first.minY < second.maxY && second.minY < first.maxY;
 }
 
-function overlappingBounds(a, b) {
-  const first = sceneBounds(a), second = sceneBounds(b);
+function overlappingBounds(first, second) {
   if (!boundsOverlap(first, second)) return null;
   return {
     minX: Math.min(first.minX, second.minX), maxX: Math.max(first.maxX, second.maxX),
@@ -160,6 +170,10 @@ function sameMirroredProfile(part, reflection) {
       Math.abs(Math.sin((part.rotation - reflection.rotation) * Math.PI / 360)) > EPSILON || pipeBend(part)) return false;
   if (part.kind !== "panel") return true;
 
+  const masks = part.panelMasks;
+  if (masks?.some(({ x, y, width, height }) => !masks.some(other =>
+    Math.abs(x + width + other.x) <= EPSILON && Math.abs(y - other.y) <= EPSILON &&
+    Math.abs(width - other.width) <= EPSILON && Math.abs(height - other.height) <= EPSILON))) return false;
   const vertices = part.vertices;
   const count = vertices.length;
   const first = vertices[0];
@@ -184,13 +198,11 @@ function isLinkedReflection(part, reflection) {
     reflection.id === part.id && reflection.decals === part.decals;
 }
 
-function hasDecalsCoveredByOtherParts(parts) {
-  const bounds = [];
-  const at = index => bounds[index] ??= sceneBounds(parts[index]);
+function hasDecalsCoveredByOtherParts(parts, boundsFor) {
   return parts.some((part, index) => {
     if (!part?.decals?.length) return false;
     for (let next = index + 1; next < parts.length; next++) {
-      if (parts[next].id !== part.id && boundsOverlap(at(index), at(next))) return true;
+      if (parts[next].id !== part.id && boundsOverlap(boundsFor(part), boundsFor(parts[next]))) return true;
     }
     return false;
   });
@@ -200,10 +212,10 @@ function hasFeather(tank) {
   return tank?.kind === "panel" && tank.vertices.some(vertex => vertex.feather > 0);
 }
 
-function isolatedFeatheredIds(parts) {
+function isolatedFeatheredIds(parts, boundsFor) {
   const ids = new Set(parts.filter(part => part.decals?.length && hasFeather(part)).map(part => part.id));
   if (!ids.size) return ids;
-  const layers = parts.map(part => ({ id: part.id, bounds: sceneBounds(part) }));
+  const layers = parts.map(part => ({ id: part.id, bounds: boundsFor(part) }));
   for (const layer of layers) {
     if (ids.has(layer.id) && layers.some(other => other.id !== layer.id && boundsOverlap(layer.bounds, other.bounds))) {
       ids.delete(layer.id);
@@ -572,28 +584,28 @@ function rasterArea(bounds, size, crop) {
   } };
 }
 
-function rasterize(documentData, stations, bounds, density, entries, textures, defaults, fullResolution) {
+function rasterWork(documentData, stations, bounds, size, entries, textures, defaults) {
   const canvas = document.createElement("canvas");
-  [canvas.width, canvas.height] = rasterSize(bounds, density, fullResolution);
+  [canvas.width, canvas.height] = size;
   const context = canvas.getContext("2d");
   const frame = context.createImageData(canvas.width, canvas.height);
   const { data, width, height } = frame;
   const scaleX = width / (bounds.maxX - bounds.minX);
   const scaleY = height / (bounds.maxY - bounds.minY);
   const quads = compileQuads(documentData, stations, entries, textures, defaults);
-  if (!quads.length) return canvas;
   const color = [0, 0, 0, 0];
   const shape = [0];
   const shadow = [0];
   let index = quads.length - 1;
+  let row = 0;
 
-  for (let row = 0; row < height; row++) {
+  function drawRow(row) {
     const y = bounds.maxY - (row + 0.5) / scaleY;
     while (index > 0 && y < quads[index].bottom) index--;
     const quad = quads[index];
     const t = clamp((y - quad.bottom) / (quad.top - quad.bottom), 0, 1);
     const rowWidth = lerp(quad.lowerWidth, quad.upperWidth, t);
-    if (rowWidth <= EPSILON) continue;
+    if (rowWidth <= EPSILON) return;
     // The PipeMesh homogeneous q weights for a symmetric trapezoid are
     // proportional to its endpoint widths. A zero-width end is a triangle.
     const p = quad.lowerWidth > EPSILON && quad.upperWidth > EPSILON ? t * quad.upperWidth / rowWidth : t;
@@ -622,8 +634,16 @@ function rasterize(documentData, stations, bounds, density, entries, textures, d
       data[pixel + 3] = color[3] * tint[3] * Math.max(0, Math.min(column + 1, right) - Math.max(column, left));
     }
   }
-  context.putImageData(frame, 0, 0);
-  return canvas;
+
+  return deadline => {
+    if (!quads.length) return canvas;
+    for (; row < height; row++) {
+      if (deadline !== Infinity && performance.now() >= deadline) return undefined;
+      drawRow(row);
+    }
+    context.putImageData(frame, 0, 0);
+    return canvas;
+  };
 }
 
 function clipProfile(context, stations) {
@@ -637,13 +657,21 @@ function clipProfile(context, stations) {
   context.clip();
 }
 
-function clipPanel(context, vertices, scale) {
+function clipPanel(context, panel, scale) {
+  const { vertices, panelMasks } = panel;
   context.beginPath();
   context.moveTo(vertices[0].x * scale, -vertices[0].y * scale);
   for (let index = 1; index < vertices.length; index++) {
     context.lineTo(vertices[index].x * scale, -vertices[index].y * scale);
   }
   context.closePath();
+  context.clip();
+  if (!panelMasks?.length) return;
+  // The masks hide finished artwork without changing the material's sampling bounds.
+  context.beginPath();
+  for (const { x, y, width, height } of panelMasks) {
+    context.rect(x * scale, -(y + height) * scale, width * scale, height * scale);
+  }
   context.clip();
 }
 
@@ -670,7 +698,7 @@ function featherSize(bounds, size, edges) {
   return [Math.max(1, Math.floor(width * quality)), Math.max(1, Math.floor(height * quality))];
 }
 
-function featherMask(bounds, [width, height], edges) {
+function featherMaskWork(bounds, [width, height], edges) {
   const canvas = document.createElement("canvas");
   [canvas.width, canvas.height] = [width, height];
   const context = canvas.getContext("2d");
@@ -679,33 +707,42 @@ function featherMask(bounds, [width, height], edges) {
   data.fill(255);
   const xStep = (bounds.maxX - bounds.minX) / width;
   const yStep = (bounds.maxY - bounds.minY) / height;
-  for (const { x, y, dx, dy, length, feather } of edges) {
+  const spans = edges.map(({ x, y, dx, dy, length, feather }) => {
     const from = Math.max(0, Math.floor((bounds.maxY - Math.max(y, y + dy) - feather) / yStep));
     const to = Math.min(height, Math.ceil((bounds.maxY - Math.min(y, y + dy) + feather) / yStep));
-    const featherSquared = feather ** 2;
-    const opacityScale = 255 / feather;
-    const inverseLengthSquared = 1 / (length ** 2);
-    for (let row = from; row < to; row++) {
-      const offsetY = bounds.maxY - (row + .5) * yStep - y;
-      // Only points near this finite segment can affect the row, even for a diagonal edge.
-      const a = x + (dy ? dx * clamp((offsetY - feather) / dy, 0, 1) : Math.min(0, dx));
-      const b = x + (dy ? dx * clamp((offsetY + feather) / dy, 0, 1) : Math.max(0, dx));
-      const first = Math.max(0, Math.floor((Math.min(a, b) - feather - bounds.minX) / xStep));
-      const last = Math.min(width, Math.ceil((Math.max(a, b) + feather - bounds.minX) / xStep));
-      for (let column = first; column < last; column++) {
-        const pixel = (row * width + column) * 4 + 3;
-        if (!data[pixel]) continue;
-        const offsetX = bounds.minX + (column + .5) * xStep - x;
-        const t = clamp((offsetX * dx + offsetY * dy) * inverseLengthSquared, 0, 1);
-        const distanceSquared = (offsetX - t * dx) ** 2 + (offsetY - t * dy) ** 2;
-        if (distanceSquared < featherSquared) {
-          data[pixel] = Math.min(data[pixel], Math.sqrt(distanceSquared) * opacityScale);
+    return { x, y, dx, dy, feather, from, to, featherSquared: feather ** 2,
+      opacityScale: 255 / feather, inverseLengthSquared: 1 / (length ** 2) };
+  });
+  let edgeIndex = 0, row;
+
+  return deadline => {
+    for (; edgeIndex < spans.length; edgeIndex++) {
+      const { x, y, dx, dy, feather, from, to, featherSquared, opacityScale, inverseLengthSquared } = spans[edgeIndex];
+      row ??= from;
+      for (; row < to; row++) {
+        if (deadline !== Infinity && performance.now() >= deadline) return undefined;
+        const offsetY = bounds.maxY - (row + .5) * yStep - y;
+        // Only points near this finite segment can affect the row, even for a diagonal edge.
+        const a = x + (dy ? dx * clamp((offsetY - feather) / dy, 0, 1) : Math.min(0, dx));
+        const b = x + (dy ? dx * clamp((offsetY + feather) / dy, 0, 1) : Math.max(0, dx));
+        const first = Math.max(0, Math.floor((Math.min(a, b) - feather - bounds.minX) / xStep));
+        const last = Math.min(width, Math.ceil((Math.max(a, b) + feather - bounds.minX) / xStep));
+        for (let column = first; column < last; column++) {
+          const pixel = (row * width + column) * 4 + 3;
+          if (!data[pixel]) continue;
+          const offsetX = bounds.minX + (column + .5) * xStep - x;
+          const t = clamp((offsetX * dx + offsetY * dy) * inverseLengthSquared, 0, 1);
+          const distanceSquared = (offsetX - t * dx) ** 2 + (offsetY - t * dy) ** 2;
+          if (distanceSquared < featherSquared) {
+            data[pixel] = Math.min(data[pixel], Math.sqrt(distanceSquared) * opacityScale);
+          }
         }
       }
+      row = undefined;
     }
-  }
-  context.putImageData(frame, 0, 0);
-  return canvas;
+    context.putImageData(frame, 0, 0);
+    return canvas;
+  };
 }
 
 export function strokePath(points, width, height) {
@@ -881,7 +918,7 @@ function sampleTransparent(source, x, y, destination, pixel) {
   destination[pixel + 3] = alpha;
 }
 
-function warpRaster(source, input, output, curvature, root) {
+function warpRasterWork(source, input, output, curvature, root) {
   const canvas = document.createElement("canvas");
   [canvas.width, canvas.height] = output.size;
   const straight = input.bounds, curved = output.bounds;
@@ -892,17 +929,21 @@ function warpRaster(source, input, output, curvature, root) {
   const sourceX = source.width / (straight.maxX - straight.minX);
   const sourceY = source.height / (straight.maxY - straight.minY);
   const raw = { x: 0, y: 0 };
-  for (let row = 0; row < frame.height; row++) {
-    const y = curved.maxY - (row + .5) * yStep;
-    for (let column = 0; column < frame.width; column++) {
-      const x = curved.minX + (column + .5) * xStep;
-      unbendInto(curvature, root, x, y, raw);
-      sampleTransparent(source, (raw.x - straight.minX) * sourceX - .5,
-        (straight.maxY - raw.y) * sourceY - .5, frame.data, (row * frame.width + column) * 4);
+  let row = 0;
+  return deadline => {
+    for (; row < frame.height; row++) {
+      if (deadline !== Infinity && performance.now() >= deadline) return undefined;
+      const y = curved.maxY - (row + .5) * yStep;
+      for (let column = 0; column < frame.width; column++) {
+        const x = curved.minX + (column + .5) * xStep;
+        unbendInto(curvature, root, x, y, raw);
+        sampleTransparent(source, (raw.x - straight.minX) * sourceX - .5,
+          (straight.maxY - raw.y) * sourceY - .5, frame.data, (row * frame.width + column) * 4);
+      }
     }
-  }
-  context.putImageData(frame, 0, 0);
-  return canvas;
+    context.putImageData(frame, 0, 0);
+    return canvas;
+  };
 }
 
 function sourceDensity(bounds, density, fullResolution) {
@@ -916,6 +957,18 @@ function sourceDensity(bounds, density, fullResolution) {
 function drawRaster(context, canvas, bounds, scale) {
   context.drawImage(canvas, bounds.minX * scale, -bounds.maxY * scale,
     (bounds.maxX - bounds.minX) * scale, (bounds.maxY - bounds.minY) * scale);
+}
+
+function addFairingEdgePath(context, stations, side, scale) {
+  const x = (width, inset = 0) => side * Math.max(0, width / 2 - inset) * scale;
+  const first = stations[0];
+  context.moveTo(x(first.width), -first.y * scale);
+  for (const station of stations.slice(1)) context.lineTo(x(station.width), -station.y * scale);
+  for (let index = stations.length - 1; index >= 0; index--) {
+    const station = stations[index];
+    context.lineTo(x(station.width, FAIRING_EDGE_WIDTH), -station.y * scale);
+  }
+  context.closePath();
 }
 
 function drawEndCap(context, { x, y, radius }, scale) {
@@ -1009,9 +1062,9 @@ function pixelRegion(context, bounds, { originX, originY, scale }) {
   return { left, top, width: right - left, height: bottom - top, matrix };
 }
 
-function embeddedSources(projectOrTank) {
+function embeddedSources(parts) {
   const sources = new Set();
-  for (const tank of partList(projectOrTank)) {
+  for (const tank of parts) {
     for (const decal of tank?.decals ?? []) {
       if (decal.type === "image") sources.add(decal.src);
     }
@@ -1036,15 +1089,20 @@ export function createRenderer(catalog, { onInvalidate } = {}) {
   }
   const rasters = new Map();
   let rasterPixels = 0;
+  let rasterRevision = 0;
   const images = new Map();
   const sourcePixels = new WeakMap();
   let nextImageId = 0;
   let pairContext;
   let sceneContext;
+  let densityStage;
+  const stageYield = Symbol("defer raster rows");
+  const stageFull = Symbol("preview raster budget reached");
 
   function clearRasters() {
     rasters.clear();
     rasterPixels = 0;
+    rasterRevision++;
   }
 
   const ready = (async () => {
@@ -1092,8 +1150,8 @@ export function createRenderer(catalog, { onInvalidate } = {}) {
     return record;
   }
 
-  function prepareImages(projectOrTank) {
-    const active = embeddedSources(projectOrTank);
+  function prepareImages(parts) {
+    const active = embeddedSources(parts);
     const records = Array.from(active, imageRecord);
     for (const source of images.keys()) {
       if (images.size <= active.size + IMAGE_CACHE_SPARES) break;
@@ -1102,14 +1160,29 @@ export function createRenderer(catalog, { onInvalidate } = {}) {
     return records;
   }
 
-  function rememberRaster(key, create) {
+  function rememberRaster(key, create, size) {
+    if (densityStage) {
+      densityStage.job?.uses.add(key);
+      const cached = densityStage.rasters.get(key);
+      if (cached) return cached;
+      if (size) densityStage.admit(...size);
+      return densityStage.keep(key, rasters.get(key) ?? create());
+    }
     const cached = rasters.get(key);
     if (cached) {
       rasters.delete(key);
       rasters.set(key, cached);
       return cached;
     }
-    const canvas = create();
+    return storeRaster(key, create());
+  }
+
+  function storeRaster(key, canvas) {
+    const previous = rasters.get(key);
+    if (previous) {
+      rasterPixels -= previous.width * previous.height;
+      rasters.delete(key);
+    }
     const pixels = canvas.width * canvas.height;
     if (pixels > RASTER_CACHE_PIXELS) return canvas;
     while (rasters.size >= RASTER_CACHE_SIZE || rasterPixels + pixels > RASTER_CACHE_PIXELS) {
@@ -1127,7 +1200,164 @@ export function createRenderer(catalog, { onInvalidate } = {}) {
   }
 
   function partRaster(tank, stations, bounds, density, fullResolution, key = baseKey(tank, stations, density, fullResolution)) {
-    return rememberRaster(key, () => rasterize(tank, stations, bounds, density, textureEntries, textures, defaults, fullResolution));
+    const size = rasterSize(bounds, density, fullResolution);
+    return rememberRasterWork(key, size, () => rasterWork(tank, stations, bounds, size, textureEntries, textures, defaults));
+  }
+
+  function rememberRasterWork(key, size, prepare) {
+    return rememberRaster(key, () => {
+      const work = prepare();
+      if (densityStage?.job) {
+        densityStage.job.work = { key, advance: work };
+        throw stageYield;
+      }
+      return work(Infinity);
+    }, size);
+  }
+
+  function withDensityStage(stage, draw) {
+    const previous = densityStage;
+    densityStage = stage;
+    try {
+      return draw();
+    } finally {
+      densityStage = previous;
+    }
+  }
+
+  function createDensityPreview(fallbackDensity, targetDensity) {
+    const jobs = new Map();
+    const completed = new Map();
+    const staged = new Map();
+    let revision = rasterRevision;
+    let pixels = 0;
+    let scratch;
+    const stage = {
+      rasters: staged,
+      job: null,
+      admit(width, height) {
+        if (pixels + width * height > RASTER_CACHE_PIXELS || staged.size >= RASTER_CACHE_SIZE) throw stageFull;
+      },
+      keep(key, canvas) {
+        stage.admit(canvas.width, canvas.height);
+        staged.set(key, canvas);
+        pixels += canvas.width * canvas.height;
+        return canvas;
+      },
+    };
+
+    function refreshRevision() {
+      if (revision === rasterRevision) return;
+      revision = rasterRevision;
+      jobs.clear();
+      completed.clear();
+      staged.clear();
+      pixels = 0;
+    }
+
+    return {
+      targetDensity,
+      beginFrame() {
+        refreshRevision();
+        for (const job of jobs.values()) job.visible = false;
+        for (const job of completed.values()) job.visible = false;
+      },
+      endFrame() {
+        let retired = false;
+        for (const active of [jobs, completed]) {
+          for (const [key, job] of active) {
+            if (!job.visible) {
+              active.delete(key);
+              retired = true;
+            }
+          }
+        }
+        if (retired) {
+          const previousSize = staged.size;
+          const keep = new Set();
+          for (const job of jobs.values()) for (const key of job.uses) keep.add(key);
+          for (const job of completed.values()) {
+            if (job.ready) for (const key of job.uses) keep.add(key);
+          }
+          for (const [key, canvas] of staged) {
+            if (!keep.has(key)) {
+              pixels -= canvas.width * canvas.height;
+              staged.delete(key);
+            }
+          }
+          if (staged.size < previousSize) {
+            for (const [key, job] of completed) {
+              if (!job.ready) {
+                completed.delete(key);
+                job.uses.clear();
+                jobs.set(key, job);
+              }
+            }
+          }
+        }
+        return Boolean(jobs.size);
+      },
+      paint(context, part, options, artwork) {
+        const { includeBody, decals } = artwork;
+        // Raster identity excludes world pose so mirrored and translated parts can share work.
+        const key = JSON.stringify([part.kind, part.profile ?? part.stations, part.vertices, part.material,
+          part.nominalWidth, part.depthMultiplier, part.bend, part.endCap, options.fairingsBehind,
+          isFairingArtwork(part, options.fairingIds), includeBody, decalKey(decals)]);
+        const exact = { ...options, densityPreview: undefined, density: targetDensity };
+        const finished = completed.get(key);
+        if (finished) finished.visible = true;
+        if (finished?.ready) {
+          withDensityStage(stage, () => drawPart(context, part, exact, artwork));
+          return;
+        }
+        let job = finished ?? jobs.get(key);
+        if (!job) jobs.set(key, job = { uses: new Set() });
+        job.visible = true;
+        job.paint = ctx => drawPart(ctx, part, exact, artwork);
+        drawPart(context, part, { ...exact, density: fallbackDensity }, artwork);
+      },
+      advance(deadline) {
+        refreshRevision();
+        let changed = false;
+        scratch ??= document.createElement("canvas");
+        while (jobs.size && performance.now() < deadline) {
+          const [key, job] = jobs.entries().next().value;
+          try {
+            if (job.work) {
+              const canvas = job.work.advance(deadline);
+              if (!canvas) break;
+              if (!staged.has(job.work.key)) stage.keep(job.work.key, canvas);
+              job.work = undefined;
+              if (performance.now() >= deadline) break;
+            }
+            // A scratch draw may pause on a raster miss while Canvas state is saved.
+            scratch.width = 1;
+            scratch.height = 1;
+            stage.job = job;
+            withDensityStage(stage, () => job.paint(scratch.getContext("2d")));
+            jobs.delete(key);
+            job.ready = true;
+            completed.set(key, job);
+            changed = true;
+          } catch (error) {
+            if (error === stageYield) continue;
+            if (error !== stageFull) throw error;
+            job.work = undefined;
+            job.ready = false;
+            completed.set(key, job);
+            jobs.delete(key);
+          } finally {
+            stage.job = null;
+          }
+        }
+        return { pending: Boolean(jobs.size), changed };
+      },
+      promote() {
+        if ([...completed.values()].some(job => !job.ready)) return false;
+        for (const [key, canvas] of staged) storeRaster(key, canvas);
+        return true;
+      },
+    };
   }
 
   function pixelsFor(canvas) {
@@ -1161,11 +1391,11 @@ export function createRenderer(catalog, { onInvalidate } = {}) {
     const decalsKey = decalKey(decals);
     const sourceKey = decalsKey ? JSON.stringify([includeBody ? "composite" : "decals", bodyKey, decalsKey]) : bodyKey;
     const key = JSON.stringify(["bend", sourceKey, angle, density, fullResolution]);
-    const canvas = rememberRaster(key, () => {
+    const canvas = rememberRasterWork(key, output.size, () => {
       const body = includeBody ? partRaster(tank, stations, straight, inputDensity, fullResolution, bodyKey) : null;
       const buildSource = () => decalSurface(stations, input.bounds, input.size, decals, images, body);
-      const source = !decals.length ? body : includeBody ? rememberRaster(sourceKey, buildSource) : buildSource();
-      return warpRaster(pixelsFor(source), input, output, curvature, straight.minY);
+      const source = !decals.length ? body : includeBody ? rememberRaster(sourceKey, buildSource, input.size) : buildSource();
+      return warpRasterWork(pixelsFor(source), input, output, curvature, straight.minY);
     });
     return { canvas, bounds: output.bounds };
   }
@@ -1188,19 +1418,20 @@ export function createRenderer(catalog, { onInvalidate } = {}) {
     const body = () => partRaster(panel, stations, centered, inputDensity, fullResolution, bodyKey);
     const composite = () => {
       const maskSize = edges.length ? featherSize(bounds, size, edges) : null;
-      const mask = maskSize ? rememberRaster(JSON.stringify(["panel-mask", geometryKey, maskSize]),
-        () => featherMask(bounds, maskSize, edges)) : null;
+      const mask = maskSize ? rememberRasterWork(JSON.stringify(["panel-mask", geometryKey, maskSize]), maskSize,
+        () => featherMaskWork(bounds, maskSize, edges)) : null;
       return panelSurface(region, decals, images, includeBody ? body() : null, mask, size);
     };
     context.save();
     transformToPart(context, panel, options);
-    clipPanel(context, vertices, scale);
+    if (options.fairingsBehind && isFairingArtwork(panel, options.fairingIds)) context.filter = "grayscale(1) brightness(.32)";
+    clipPanel(context, panel, scale);
     if (!includeBody && !edges.length) {
       context.scale(scale, -scale);
       for (const decal of decals) paintDecal(context, decal, images.get(decal.src)?.image);
     } else {
       const raster = decals.length || edges.length ? rememberRaster(
-        JSON.stringify(["panel", bodyKey, geometryKey, includeBody, decalKey(decals)]), composite) : body();
+        JSON.stringify(["panel", bodyKey, geometryKey, includeBody, decalKey(decals)]), composite, region.size) : body();
       drawRaster(context, raster, region.bounds, scale);
     }
     context.restore();
@@ -1230,6 +1461,21 @@ export function createRenderer(catalog, { onInvalidate } = {}) {
     context.restore();
   }
 
+  function drawFairingInside(context, stations, bounds, { scale, density, fullResolution }) {
+    const interior = stations.map(({ y, width }) => ({ y, width }));
+    const back = partRaster(FAIRING_INSIDE, interior, bounds, density, fullResolution);
+    drawRaster(context, back, bounds, scale);
+
+    const swatch = partRaster(FAIRING_EDGE, FAIRING_EDGE_SWATCH, profileBounds(FAIRING_EDGE_SWATCH), 1, false);
+    context.save();
+    context.beginPath();
+    addFairingEdgePath(context, stations, -1, scale);
+    addFairingEdgePath(context, stations, 1, scale);
+    context.clip();
+    drawRaster(context, swatch, bounds, scale);
+    context.restore();
+  }
+
   function renderOptions(options) {
     return { ...options, density: Math.max(1, finite(options.rasterDensity, PREVIEW_DENSITY)),
       fullResolution: options.export === true };
@@ -1237,6 +1483,11 @@ export function createRenderer(catalog, { onInvalidate } = {}) {
 
   function drawPart(context, tank, options, { includeBody = true, decals = tank?.decals ?? [] } = {}) {
     if (!includeBody && !decals.length) return;
+    if (options.visiblePart && !options.visiblePart(tank)) return;
+    if (options.densityPreview && !options.fullResolution) {
+      options.densityPreview.paint(context, tank, options, { includeBody, decals });
+      return;
+    }
     if (tank?.kind === "panel") {
       drawPanel(context, tank, options, decals, includeBody);
       return;
@@ -1246,8 +1497,10 @@ export function createRenderer(catalog, { onInvalidate } = {}) {
     const straight = profileBounds(stations);
     if (stations.length < 2 || straight.maxX <= straight.minX) return;
     const angle = pipeBend(tank);
+    const insideFairing = options.fairingsBehind && isFairingArtwork(tank, options.fairingIds);
     context.save();
     transformToPart(context, tank, options);
+    if (insideFairing && (angle || tank.kind === "pipe")) context.filter = "grayscale(1) brightness(.32)";
     if (includeBody) {
       const cap = pipeEndCap(tank);
       if (cap) drawEndCap(context, cap, scale);
@@ -1258,7 +1511,14 @@ export function createRenderer(catalog, { onInvalidate } = {}) {
       const raster = curvedRaster(tank, stations, straight, bounds, angle, density, fullResolution, decals, includeBody);
       if (raster) drawRaster(context, raster.canvas, raster.bounds, scale);
     } else {
-      if (includeBody) drawRaster(context, partRaster(tank, stations, straight, density, fullResolution), straight, scale);
+      if (includeBody) {
+        if (insideFairing && tank.kind !== "pipe") {
+          drawFairingInside(context, stations, straight, options);
+        } else {
+          const body = partRaster(tank, stations, straight, density, fullResolution);
+          drawRaster(context, body, straight, scale);
+        }
+      }
       drawDecals(context, decals, stations, scale, images);
     }
     context.restore();
@@ -1327,7 +1587,7 @@ export function createRenderer(catalog, { onInvalidate } = {}) {
       sceneContext.restore();
       for (const panel of [part, reflection]) {
         transformToPart(pairContext, panel, options);
-        clipPanel(pairContext, panel.vertices, options.scale);
+        clipPanel(pairContext, panel, options.scale);
         pairContext.setTransform(matrix);
       }
       pairContext.resetTransform();
@@ -1348,7 +1608,7 @@ export function createRenderer(catalog, { onInvalidate } = {}) {
   function drawFeatheredDecals(context, part, decals, options) {
     const artworkBounds = decalsBounds(decals);
     if (!artworkBounds) return;
-    const panel = sceneBounds(part);
+    const panel = options.boundsFor(part);
     const marks = expandedBounds(decalProjection(part, artworkBounds, 0), 2 / options.density + 2 / options.scale);
     if (!boundsOverlap(panel, marks)) return;
     const region = pixelRegion(context, {
@@ -1380,7 +1640,7 @@ export function createRenderer(catalog, { onInvalidate } = {}) {
   }
 
   function drawWithDecalsOnTop(context, parts, options) {
-    const isolated = isolatedFeatheredIds(parts);
+    const isolated = isolatedFeatheredIds(parts, options.boundsFor);
     if (isolated.size) {
       drawPartStack(context, parts.filter(part => isolated.has(part.id)), options);
       parts = parts.filter(part => !isolated.has(part.id));
@@ -1403,8 +1663,11 @@ export function createRenderer(catalog, { onInvalidate } = {}) {
     for (let index = 0; index < parts.length; index++) {
       const part = parts[index];
       const reflection = parts[index + 1];
-      if (isLinkedReflection(part, reflection) && overlappingBounds(part, reflection)) {
-        paintMirroredDecals(part, reflection, options, sameMirroredProfile(part, reflection), paint);
+      if (isLinkedReflection(part, reflection) &&
+          boundsOverlap(options.boundsFor(part), options.boundsFor(reflection))) {
+        if (!options.visiblePart || options.visiblePart(part) || options.visiblePart(reflection)) {
+          paintMirroredDecals(part, reflection, options, sameMirroredProfile(part, reflection), paint);
+        }
         index++;
       } else if (part.decals?.length) paint(part, part.decals);
     }
@@ -1419,12 +1682,15 @@ export function createRenderer(catalog, { onInvalidate } = {}) {
   function drawPartStack(context, parts, options) {
     for (let index = 0; index < parts.length; index++) {
       const part = parts[index], reflection = parts[index + 1];
-      const overlap = isLinkedReflection(part, reflection) && overlappingBounds(part, reflection);
+      const overlap = isLinkedReflection(part, reflection) &&
+        overlappingBounds(options.boundsFor(part), options.boundsFor(reflection));
       if (!overlap) {
         drawPart(context, part, options);
         continue;
       }
-      drawMirrorPair(context, part, reflection, overlap, options);
+      if (!options.visiblePart || options.visiblePart(part) || options.visiblePart(reflection)) {
+        drawMirrorPair(context, part, reflection, overlap, options);
+      }
       index++;
     }
   }
@@ -1432,7 +1698,7 @@ export function createRenderer(catalog, { onInvalidate } = {}) {
   return {
     ready,
     async readyFor(projectOrTank) {
-      await Promise.all([ready, ...prepareImages(projectOrTank).map(record => record.promise)]);
+      await Promise.all([ready, ...prepareImages(partList(projectOrTank)).map(record => record.promise)]);
     },
     clear() {
       clearRasters();
@@ -1440,6 +1706,7 @@ export function createRenderer(catalog, { onInvalidate } = {}) {
     },
     partBounds,
     bounds: sceneBounds,
+    createDensityPreview,
     drawPartDecal(context, tank, decal, options) {
       if (!(options.scale > 0)) return;
       if (decal.type === "image") imageRecord(decal.src);
@@ -1447,14 +1714,35 @@ export function createRenderer(catalog, { onInvalidate } = {}) {
     },
     draw(context, projectOrTank, options) {
       if (!(options.scale > 0)) return;
-      prepareImages(projectOrTank);
       const settings = renderOptions(options);
-      const parts = partList(projectOrTank);
-      if (projectOrTank?.decalsOnTop !== false && hasDecalsCoveredByOtherParts(parts)) {
-        drawWithDecalsOnTop(context, parts, settings);
+      if (Array.isArray(projectOrTank?.parts)) settings.fairingIds = markedFairingIds(projectOrTank);
+      const parts = partList(projectOrTank, settings);
+      prepareImages(parts);
+      // Gestures mutate part geometry in place, so these bounds only live for one draw.
+      const bounds = new Map();
+      settings.boundsFor = part => {
+        if (!bounds.has(part)) bounds.set(part, sceneBounds(part));
+        return bounds.get(part);
+      };
+      if (options.viewportBounds) {
+        const clip = expandedBounds(options.viewportBounds, 4 / settings.scale);
+        settings.visiblePart = part => boundsOverlap(settings.boundsFor(part), clip);
+      }
+      if (projectOrTank?.decalsOnTop === false) {
+        drawPartStack(context, parts, settings);
         return;
       }
-      drawPartStack(context, parts, settings);
+      // A fairing covers artwork below it, including decals on the enclosed payload.
+      let start = 0;
+      while (start < parts.length) {
+      const cover = isFairingArtwork(parts[start], settings.fairingIds);
+        let end = start + 1;
+      while (end < parts.length && isFairingArtwork(parts[end], settings.fairingIds) === cover) end++;
+        const layer = start === 0 && end === parts.length ? parts : parts.slice(start, end);
+        if (!cover && hasDecalsCoveredByOtherParts(layer, settings.boundsFor)) drawWithDecalsOnTop(context, layer, settings);
+        else drawPartStack(context, layer, settings);
+        start = end;
+      }
     },
   };
 }

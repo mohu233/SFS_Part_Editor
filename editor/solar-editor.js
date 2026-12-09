@@ -1,6 +1,8 @@
 import { effectiveAnimation, removeComponentMotion } from "./project.js";
+import { extrusionEdges } from "./solar-extrusion.js";
 import { DEFAULT_ANIMATION_DURATION, MAX_ANIMATION_KEYS, MAX_ANIMATION_TRACKS,
-  mirrorHingeFrame, mirrorHingeTrack, newTrack, resolveSequence, sampleAnimation, sampleTrack, sequenceSteps } from "./solar-model.js";
+  mirrorHingeFrame, mirrorHingeTrack, newTrack, poseOffset, resolveSequence, sampleAnimation, sampleTrack,
+  sequenceSteps, sequenceTiming, trackAngleRange } from "./solar-model.js";
 
 const degreesToRadians = Math.PI / 180;
 const round = (number) => Math.round(number * 10000) / 10000;
@@ -9,10 +11,15 @@ const clamp = (number, min, max) => Math.max(min, Math.min(number, max));
 const percent = (time) => round(time * 100) + "%";
 const rectangle = ({ minX, minY, maxX, maxY }) => [[minX, minY], [minX, maxY], [maxX, minY], [maxX, maxY]];
 
-function foldHalfVector(track, frame) {
-  const radians = (frame.rotation + 90) * degreesToRadians;
-  const halfLength = track.axisLength / 2;
-  return { x: Math.cos(radians) * halfLength, y: Math.sin(radians) * halfLength };
+function hingeHalfVector(track, frame) {
+  if (track.hingeType === "fold" && track.axisLength !== undefined) {
+    return poseOffset({ ...frame, spriteRotation: 0 }, 0, track.axisLength / 2);
+  }
+  if (track.hingeType === "parallelogram") {
+    const radians = (track.axisAngle ?? 0) * degreesToRadians;
+    const halfLength = track.rectWidth / 2;
+    return poseOffset(frame, Math.cos(radians) * halfLength, Math.sin(radians) * halfLength);
+  }
 }
 
 function previewGeometry(art, animation) {
@@ -32,7 +39,9 @@ function previewGeometry(art, animation) {
         mirrored.set(key, hinge);
       }
     }
-    plates.push({ ...plate, hinge });
+    const sideAngle = hinge.track.hingeType === "fold" ? 0 : hinge.track.axisAngle;
+    const edges = hinge.track.extrusion ? extrusionEdges(plate, hinge.track.extrusionSide, sideAngle) : [];
+    plates.push({ ...plate, hinge, edges });
   }
   return { hinges: [...base.values(), ...mirrored.values()], plates };
 }
@@ -58,8 +67,8 @@ function animationBounds(art, animation, geometry, isolation, from = 0, to = 1) 
     bounds.maxX = Math.max(bounds.maxX, x);
     bounds.maxY = Math.max(bounds.maxY, y);
   }
-  if (art?.body) {
-    for (const [x, y] of rectangle(art.body.bounds)) include(x, y);
+  for (const layer of [art?.body, art?.fairingArtwork?.exterior, art?.foregroundArt]) {
+    if (layer) for (const [x, y] of rectangle(layer.bounds)) include(x, y);
   }
   const times = new Set(Array.from({ length: 25 }, (_, index) => from + (to - from) * index / 24));
   const authored = [...new Set(animation.tracks.flatMap((track) => track.keys.map(({ t }) => t)))]
@@ -71,8 +80,8 @@ function animationBounds(art, animation, geometry, isolation, from = 0, to = 1) 
     for (const [hinge, frame] of frames) {
       const { track } = hinge;
       include(frame.x, frame.y);
-      if (track.hingeType === "fold" && track.axisLength !== undefined) {
-        const axis = foldHalfVector(track, frame);
+      const axis = hingeHalfVector(track, frame);
+      if (axis) {
         include(frame.x - axis.x, frame.y - axis.y);
         include(frame.x + axis.x, frame.y + axis.y);
       }
@@ -81,29 +90,94 @@ function animationBounds(art, animation, geometry, isolation, from = 0, to = 1) 
       const { track } = plate.hinge;
       const frame = frames.get(plate.hinge);
       if (!frame.visible) continue;
-      const radians = frame.rotation * degreesToRadians;
-      const c = Math.cos(radians), s = Math.sin(radians);
+      // The rendered plate already incorporates the hinge's artwork basis.
+      const pose = frame.spriteRotation ? { ...frame, spriteRotation: 0 } : frame;
       for (const [x, y] of rectangle(plate.bounds)) {
-        const dx = (x - track.x) * frame.scaleX, dy = y - track.y;
-        include(frame.x + dx * c - dy * s, frame.y + dx * s + dy * c);
+        const offset = poseOffset(pose, x - track.x, y - track.y);
+        include(frame.x + offset.x, frame.y + offset.y);
+        if (frame.lift && plate.edges.length) {
+          include(frame.x + offset.x + frame.lift.x, frame.y + offset.y + frame.lift.y);
+        }
       }
     }
   }
   return Number.isFinite(bounds.minX) ? bounds : { minX: -2, minY: -2, maxX: 2, maxY: 2 };
 }
 
-function paintPlate(context, plate, x, y, pivotX, pivotY, rotation, widthScale) {
+function paintPlate(context, plate, x, y, pivotX, pivotY, rotation, widthScale, matrix) {
   const { minX, minY, maxX, maxY } = plate.bounds;
   context.save();
   context.translate(x, y);
-  context.rotate(rotation * degreesToRadians);
+  if (matrix) context.transform(matrix.a, matrix.b, matrix.c, matrix.d, 0, 0);
+  else context.rotate(rotation * degreesToRadians);
   // Artwork rows go down, while every authored pose uses an upward Y axis.
-  context.scale(widthScale, -1);
+  context.scale(matrix ? 1 : widthScale, -1);
   context.drawImage(plate.canvas, minX - pivotX, pivotY - maxY, maxX - minX, maxY - minY);
   context.restore();
 }
 
-export function createSolarEditor({ getProject, getActiveComponent, commitAnimation, renderAssets, exportPack, editOrder, message }) {
+function paintExtrusion(context, edges, track, frame) {
+  if (!edges.length || !frame.lift || (!frame.lift.x && !frame.lift.y)) return;
+  const { x: liftX, y: liftY } = frame.lift;
+  const pose = frame.spriteRotation ? { ...frame, spriteRotation: 0 } : frame;
+  context.save();
+  context.translate(frame.x, frame.y);
+  for (const { x0, y0, x1, y1, color } of edges) {
+    const start = poseOffset(pose, x0 - track.x, y0 - track.y);
+    const end = poseOffset(pose, x1 - track.x, y1 - track.y);
+    context.fillStyle = color;
+    context.beginPath();
+    context.moveTo(start.x, start.y);
+    context.lineTo(end.x, end.y);
+    context.lineTo(end.x + liftX, end.y + liftY);
+    context.lineTo(start.x + liftX, start.y + liftY);
+    context.closePath();
+    context.fill();
+  }
+  context.restore();
+}
+
+function paintSolarArtwork(context, art, geometry, frames, movingOnTop = false) {
+  const fairing = art.fairingArtwork?.exterior;
+  const paintStatic = layer => {
+    if (layer) paintPlate(context, layer, 0, 0, 0, 0, 0, 1);
+  };
+  if (fairing || movingOnTop) {
+    // Fairing assemblies use the Pack's order, with exposed moving artwork above the shell and fixed trim.
+    paintStatic(art.body);
+    paintStatic(fairing);
+    paintStatic(art.foregroundArt);
+  }
+  for (const plate of geometry.plates) {
+    const { track } = plate.hinge;
+    const frame = frames.get(plate.hinge);
+    if (!frame.visible) continue;
+    paintExtrusion(context, plate.edges, track, frame);
+    if (frame.matrix || Math.abs(frame.scaleX) > 1e-8) {
+      paintPlate(context, plate, frame.x, frame.y, track.x, track.y, frame.rotation, frame.scaleX, frame.matrix);
+    }
+  }
+  if (!fairing && !movingOnTop) paintStatic(art.body);
+}
+
+export function solarPosePainter(art, animation, time) {
+  const geometry = previewGeometry(art, animation);
+  const { frames } = posedHinges(geometry, animation, time);
+  return context => paintSolarArtwork(context, art, geometry, frames);
+}
+
+export function solarEndpointArtwork(art, animation) {
+  const geometry = previewGeometry(art, animation);
+  return {
+    bounds: animationBounds(art, animation, geometry),
+    painters: [0, 1].map(time => {
+      const { frames } = posedHinges(geometry, animation, time);
+      return context => paintSolarArtwork(context, art, geometry, frames, true);
+    }),
+  };
+}
+
+export function createSolarEditor({ getProject, getActiveComponent, scopeProject, commitAnimation, renderAssets, exportPack, editOrder, message }) {
   const $ = (name) => document.getElementById("solar-" + name);
   const dialog = $("animation-dialog");
   const canvas = $("preview");
@@ -112,22 +186,29 @@ export function createSolarEditor({ getProject, getActiveComponent, commitAnimat
   let art, bounds, geometry, requestedArt, requestNumber = 0;
   let playing, playFrame, playTarget, exporting = false;
   let sequencePreview = false, playbackAnimation, draftPreview, isolation, sequenceTimeline = [], authoredTrackSteps = [];
+  let scopeId, scopedProject;
   const timelineEnds = dialog.querySelector(".solar-timeline-ends").children;
   const trackList = $("track-list");
   const trackHeading = trackList.closest(".solar-section").querySelector("h3");
 
-  const project = () => draftPreview?.project ?? getProject();
-  const current = () => project().animation ?? { duration: DEFAULT_ANIMATION_DURATION, tracks: [] };
+  const emptyAnimation = { duration: DEFAULT_ANIMATION_DURATION, tracks: [] };
+  const emptyProject = { parts: [], components: [] };
+  const project = () => scopedProject ?? emptyProject;
+  const current = () => project().animation ?? emptyAnimation;
   const pickedTrack = () => current().tracks.find((track) => track.componentId === trackId);
   const pickedKey = () => pickedTrack()?.keys.find((key) => key.t === keyTime);
   const componentName = (id) => project().components?.find((component) => component.id === id)?.name ?? "装配零件";
   const runtimeTime = () => draftPreview ? draftPreview.from + (draftPreview.to - draftPreview.from) * time : time;
   const runtimeDuration = () => (playbackAnimation ?? current()).duration *
     (draftPreview ? draftPreview.to - draftPreview.from : 1);
-  const activeStep = () => draftPreview ? sequenceTimeline[draftPreview.stepIndex] :
-    sequenceTimeline.findLast((step) => time >= step.start);
+  const activeStep = () => {
+    if (draftPreview) return sequenceTimeline[draftPreview.stepIndex];
+    const latest = sequenceTimeline.findLast((step) => time >= step.start);
+    return sequenceTimeline.find((step) => step.start === latest?.start && step.componentId === trackId) ?? latest;
+  };
   const authoredSteps = (animation, id) => (animation.sequence?.steps ?? [])
-    .filter((step) => step.componentId === id && step.mode !== "track");
+    .filter((step) => step.componentId === id && step.mode !== "track")
+    .map((step) => ({ ...step, withPrevious: false }));
   const orderedPlayback = () => sequencePreview || Boolean(authoredTrackSteps.length);
 
   function angleAt(track, time) {
@@ -143,12 +224,12 @@ export function createSolarEditor({ getProject, getActiveComponent, commitAnimat
     const readout = $("current-angle");
     readout.hidden = !animated;
     if (animated) {
-      const prefix = animated.hingeType === "fold" ? "翻折" : "旋转";
+      const prefix = animated.hingeType === "fold" ? "翻折" : animated.hingeType === "parallelogram" ? "斜移" : "旋转";
       const angle = `${prefix} ${angleText(angleAt(animated, runtimeTime()))}`;
       if (readout.textContent !== angle) readout.textContent = angle;
     }
     const label = step ? `第 ${step.index + 1}/${sequenceTimeline.length} 步 · ${componentName(step.componentId)}` :
-      !sequencePreview && trackId ? `当前翼板 · ${componentName(trackId)}` : "";
+      !sequencePreview && trackId ? `当前铰链 · ${componentName(trackId)}` : "";
     output.hidden = !label;
     if (output.textContent === label) return;
     output.textContent = output.title = label;
@@ -215,14 +296,7 @@ export function createSolarEditor({ getProject, getActiveComponent, commitAnimat
     const { original, frames } = posedHinges(geometry, playbackAnimation, runtimeTime(), isolation);
     if (art) {
       context.setTransform(scale * dpr, 0, 0, -scale * dpr, originX * dpr, originY * dpr);
-      for (const plate of geometry.plates) {
-        const { track } = plate.hinge;
-        const frame = frames.get(plate.hinge);
-        if (frame.visible && Math.abs(frame.scaleX) > 1e-8) {
-          paintPlate(context, plate, frame.x, frame.y, track.x, track.y, frame.rotation, frame.scaleX);
-        }
-      }
-      if (art.body) paintPlate(context, art.body, 0, 0, 0, 0, 0, 1);
+      paintSolarArtwork(context, art, geometry, frames);
     }
 
     context.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -240,8 +314,8 @@ export function createSolarEditor({ getProject, getActiveComponent, commitAnimat
         context.stroke();
         context.setLineDash([]);
       }
-      if (track.hingeType === "fold" && track.axisLength !== undefined) {
-        const axis = foldHalfVector(track, frame);
+      const axis = hingeHalfVector(track, frame);
+      if (axis) {
         context.beginPath();
         context.strokeStyle = selected ? "#ffdca2" : "#a6daf2";
         context.setLineDash([6, 4]);
@@ -339,25 +413,27 @@ export function createSolarEditor({ getProject, getActiveComponent, commitAnimat
 
   function updateFields(animation) {
     const components = (project().components ?? []).filter((component) => component.memberIds.length);
-    const existing = new Set(animation.tracks.map((track) => track.componentId));
+    const allTracks = getProject().animation?.tracks ?? [];
+    const existing = new Set(allTracks.map((track) => track.componentId));
     const available = components.filter((component) => !existing.has(component.id));
     const selector = $("component");
-    const candidate = selector.value || getActiveComponent()?.id;
+    const candidate = selector.value || getActiveComponent()?.id || scopeId;
     selector.replaceChildren(...available.map((part) => new Option(part.name, part.id)));
     if (!available.length) selector.add(new Option("没有可添加的装配零件", ""));
     if (available.some((part) => part.id === candidate)) selector.value = candidate;
     selector.disabled = sequencePreview || !available.length;
     selector.closest(".solar-track-add").hidden = sequencePreview;
-    $("track-add").disabled = sequencePreview || !available.length || animation.tracks.length >= MAX_ANIMATION_TRACKS;
+    $("track-add").disabled = sequencePreview || !available.length || allTracks.length >= MAX_ANIMATION_TRACKS;
 
     const track = pickedTrack();
     const key = pickedKey();
     const fold = track?.hingeType === "fold";
+    const parallelogram = track?.hingeType === "parallelogram";
     const keysLocked = orderedPlayback();
-    timelineEnds[0].textContent = keysLocked ? "开始" : "收起";
-    timelineEnds[1].textContent = keysLocked ? "结束" : "展开";
-    $("play-deploy").textContent = keysLocked ? "从头播放" : "播放展开";
-    $("play-retract").textContent = keysLocked ? "从尾倒放" : "播放收起";
+    timelineEnds[0].textContent = keysLocked || parallelogram ? "开始" : "收起";
+    timelineEnds[1].textContent = keysLocked || parallelogram ? "结束" : "展开";
+    $("play-deploy").textContent = keysLocked || parallelogram ? "从头播放" : "播放展开";
+    $("play-retract").textContent = keysLocked || parallelogram ? "从尾倒放" : "播放收起";
     if (sequencePreview) {
       const visible = draftPreview ? sequenceTimeline.slice(draftPreview.stepIndex, draftPreview.stepIndex + 1) : sequenceTimeline;
       rows(trackList, visible.map((step) => {
@@ -365,10 +441,11 @@ export function createSolarEditor({ getProject, getActiveComponent, commitAnimat
         const range = animated && step.mode !== "track" ?
           `${angleText(angleAt(animated, step.start))} → ${angleText(step.toAngle)} · ` : "";
         return { id: step.id, label: `${step.index + 1}. ${componentName(step.componentId)}`,
-          meta: `${range}${step.duration} s` };
+          meta: `${range}${step.duration} s${step.withPrevious ? " · 同步" : ""}` };
       }), activeStep()?.id, (id) => {
         stopPlayback();
         const step = sequenceTimeline.find((item) => item.id === id);
+        trackId = step.componentId;
         seek(draftPreview ? 0 : step.start);
         paint();
       });
@@ -376,7 +453,7 @@ export function createSolarEditor({ getProject, getActiveComponent, commitAnimat
       rows(trackList, animation.tracks.map((item) => {
         const steps = authoredSteps(animation, item.componentId);
         return { id: item.componentId, label: componentName(item.componentId),
-          meta: [item.hingeType === "fold" ? "翻折" : item.hingeType === "rotate" ? "旋转" : "",
+          meta: [({ fold: "翻折", rotate: "旋转", parallelogram: "平行四边形" })[item.hingeType],
             steps.length ? `${steps.length} 步` : `${item.keys.length} 帧`].filter(Boolean).join(" · ") };
       }), trackId, (id) => {
         stopPlayback();
@@ -389,7 +466,16 @@ export function createSolarEditor({ getProject, getActiveComponent, commitAnimat
 
     $("track-fields").hidden = !track || sequencePreview;
     $("hinge-mode").hidden = !track?.hingeType;
-    $("hinge-mode").textContent = fold ? `翻折轴方向 ${track.axisAngle ?? 90}°` : "铰点旋转";
+    $("hinge-mode").textContent = fold ? `翻折轴方向 ${track.axisAngle ?? 90}°` : parallelogram
+      ? `参考矩形 ${track.rectWidth} × ${track.rectHeight} m` : "铰点旋转";
+    $("parallelogram-fields").hidden = !fold && !parallelogram;
+    $("parallelogram-direction").closest("label").hidden = !parallelogram;
+    $("parallelogram-stretch").min = fold ? 0 : 5;
+    $("parallelogram-stretch-label").textContent = fold ? "最小投影高度" : "最小高度";
+    $("key-rotation-label").textContent = parallelogram ? "斜移角度" : "逆时针角度";
+    const { min, max } = trackAngleRange(parallelogram ? track : null);
+    $("key-rotation").min = min;
+    $("key-rotation").max = max;
     $("key-sequence-note").hidden = sequencePreview || !authoredTrackSteps.length;
     $("key-fields").closest(".solar-section").hidden = keysLocked;
     $("key-fields").hidden = !key || keysLocked;
@@ -399,7 +485,7 @@ export function createSolarEditor({ getProject, getActiveComponent, commitAnimat
     $("key-add").disabled = keysLocked || !track || track.keys.length >= MAX_ANIMATION_KEYS ||
       track.keys.some((item) => item.t === round(time));
     $("key-delete").disabled = keysLocked || !key || track.keys.length <= 1;
-    $("duration").disabled = keysLocked;
+    $("duration").readOnly = true;
     $("duration").value = round(runtimeDuration());
     rows($("key-list"), (keysLocked ? [] : (track?.keys ?? [])).map((item) => ({
       id: item.t, label: percent(item.t), meta: item.visible ? "" : "隐藏",
@@ -422,6 +508,12 @@ export function createSolarEditor({ getProject, getActiveComponent, commitAnimat
       else selector.value = track.parentId ?? "";
       $("pivot-x").value = track.x;
       $("pivot-y").value = track.y;
+      if (fold || parallelogram) {
+        $("parallelogram-direction").value = track.direction ?? 1;
+        $("parallelogram-stretch").value = round((track.stretch ?? (parallelogram ? .2 : 0)) * 100);
+        $("parallelogram-extrusion-side").value = track.extrusionSide ?? -1;
+        $("parallelogram-extrusion").value = track.extrusion ?? 0;
+      }
     }
     if (key) {
       $("key-time").value = round(key.t * 100);
@@ -437,7 +529,7 @@ export function createSolarEditor({ getProject, getActiveComponent, commitAnimat
 
   function updateArt(project, animation) {
     const hinges = animation.tracks.map((track) => [track.componentId, track.x, track.y, track.hingeType, track.axisAngle]);
-    const identity = JSON.stringify([project.parts, project.groups, project.components, project.symmetry,
+    const identity = JSON.stringify([scopeId, project.parts, project.groups, project.components, project.symmetry,
       project.customLayerOrder, project.decalsOnTop, hinges]);
     if (identity === requestedArt) return;
     requestedArt = identity;
@@ -449,8 +541,7 @@ export function createSolarEditor({ getProject, getActiveComponent, commitAnimat
       if (!dialog.open || request !== requestNumber) return;
       art = result;
       updateGeometry();
-      previewMessage(sequencePreview && !sequenceTimeline.length ? "通过「设置执行顺序」添加动作步骤。" :
-        art.body || art.tracks.length ? "" : "请选择装配零件并添加翼板。");
+      updatePreviewMessage();
       controls();
       paint();
     }).catch((error) => {
@@ -464,10 +555,53 @@ export function createSolarEditor({ getProject, getActiveComponent, commitAnimat
     bounds = animationBounds(art, playbackAnimation, geometry, isolation, draftPreview?.from, draftPreview?.to);
   }
 
+  function updatePreviewMessage() {
+    if (!art) return;
+    const note = !art.body && !art.tracks.length && !project().parts.length ? "当前装配没有可预览的零件。" :
+      sequencePreview && !sequenceTimeline.length ? "当前装配没有动作步骤。" :
+      !sequencePreview && !current().tracks.length ? "当前装配没有铰链轨道。" : "";
+    previewMessage(note);
+  }
+
+  function scopeFor(source, ownerId) {
+    return ownerId ? scopeProject(source, ownerId) ?? emptyProject : emptyProject;
+  }
+
+  function setScope(ownerId, scoped) {
+    if (scopeId !== ownerId) {
+      scopeId = ownerId;
+      trackId = undefined;
+      keyTime = null;
+      advancedTime = 1;
+      playbackAnimation = undefined;
+      clearArt();
+      status("");
+    }
+    scopedProject = scoped;
+  }
+
+  function clearArt() {
+    requestNumber++;
+    requestedArt = undefined;
+    art = undefined;
+    bounds = undefined;
+    geometry = undefined;
+  }
+
+  function updateTitle() {
+    const mode = draftPreview ? `第 ${draftPreview.stepIndex + 1} 步 · 草稿预览` :
+      sequencePreview ? "铰链步骤预览" : "铰链关键帧";
+    const owner = project().components?.find((component) => component.id === scopeId);
+    $("title").lastChild.textContent = owner?.name ? `${owner.name} · ${mode}` : mode;
+  }
+
   function refresh() {
     if (!dialog.open) return;
+    scopedProject = scopeFor(draftPreview?.project ?? getProject(), scopeId);
     const animation = current();
     const authoredMotion = effectiveAnimation(project(), animation);
+    const steps = sequenceSteps(animation);
+    const timing = sequenceTiming(steps);
     if (sequencePreview) {
       playbackAnimation = resolveSequence(authoredMotion);
       authoredTrackSteps = [];
@@ -482,31 +616,33 @@ export function createSolarEditor({ getProject, getActiveComponent, commitAnimat
         resolveSequence({ ...authoredMotion, sequence: { steps: authoredTrackSteps } }) : authoredMotion;
       const rest = authoredTrackSteps.length ? resolveSequence(authoredMotion) : authoredMotion;
       const restTracks = new Map(rest.tracks.map((track) => [track.componentId, track]));
+      const rawStep = steps.find((step) => step.componentId === trackId && step.mode === "track");
+      const groupDuration = timing.length ? timing.at(-1).elapsed / 10000 : DEFAULT_ANIMATION_DURATION;
+      const duration = authoredTrackSteps.length ? scoped.duration : rawStep?.duration ?? groupDuration;
       isolation = { activeId: trackId, frames: sampleAnimation(rest, 1) };
       // Freeze the selected wing's parents at their final poses too.
-      playbackAnimation = { ...scoped, tracks: scoped.tracks.map((track) => {
+      playbackAnimation = { ...scoped, duration, tracks: scoped.tracks.map((track) => {
         if (track.componentId === trackId) return track;
         const end = sampleTrack(restTracks.get(track.componentId), 1);
         return { ...track, keys: [{ ...end, t: 0 }, end] };
       }) };
     }
     const total = Math.round(playbackAnimation.duration * 10000);
-    let elapsed = 0;
-    sequenceTimeline = sequencePreview ? sequenceSteps(animation).map((step, index) => {
-      const start = elapsed / total;
-      elapsed += Math.round(step.duration * 10000);
-      return { ...step, index, start };
-    }) : [];
+    sequenceTimeline = sequencePreview
+      ? steps.map((step, index) => ({ ...step, index, start: timing[index].start / total })) : [];
+    updateTitle();
     updateSequenceCursor();
     updateFields(animation);
     updateArt(project(), animation);
     updateGeometry();
+    updatePreviewMessage();
     paint();
   }
 
   function change(edit) {
+    if (draftPreview) return;
     stopPlayback();
-    const next = structuredClone(current());
+    const next = structuredClone(getProject().animation ?? emptyAnimation);
     const before = { trackId, keyTime, time };
     try {
       edit(next);
@@ -539,28 +675,25 @@ export function createSolarEditor({ getProject, getActiveComponent, commitAnimat
     stopPlayback();
     sequencePreview = useSequence;
     sequenceTimeline = [];
-    const title = draftPreview ? `第 ${draftPreview.stepIndex + 1} 步 · 草稿预览` :
-      sequencePreview ? "铰链步骤预览" : "翼板关键帧";
-    $("title").lastChild.textContent = title;
-    trackHeading.textContent = sequencePreview ? "动作步骤" : "翼板轨道";
-    trackList.setAttribute("aria-label", sequencePreview ? "动作步骤列表" : "翼板轨道列表");
+    trackHeading.textContent = sequencePreview ? "动作步骤" : "铰链轨道";
+    trackList.setAttribute("aria-label", sequencePreview ? "动作步骤列表" : "铰链轨道列表");
     $("sequence-order").hidden = $("edit-keyframes").hidden = Boolean(draftPreview);
-    $("sequence-order").disabled = !editOrder;
+    $("sequence-order").disabled = !editOrder || !scopeId;
     $("edit-keyframes").textContent = sequencePreview ? "编辑关键帧" : "预览执行顺序";
     $("export-include-body").closest("label").hidden = Boolean(draftPreview);
-    if (componentId) trackId = componentId;
+    if (componentId && current().tracks.some((track) => track.componentId === componentId)) trackId = componentId;
     seek(startTime);
     selectKeyAtCursor();
     if (!dialog.open) {
       status("");
       dialog.showModal();
-      $("animation-open").setAttribute("aria-expanded", "true");
     }
     refresh();
   }
 
-  function open(componentId, startTime = 1, useSequence = false) {
+  function open(componentId, startTime = 1, useSequence = false, ownerId = getActiveComponent()?.id ?? componentId) {
     draftPreview = undefined;
+    setScope(ownerId, scopeFor(getProject(), ownerId));
     const animation = current(), selected = componentId ?? trackId;
     const scope = animation.tracks.find((track) => track.componentId === selected) ?? animation.tracks[0];
     const orderedTrack = !useSequence && authoredSteps(animation, scope?.componentId).length;
@@ -568,36 +701,38 @@ export function createSolarEditor({ getProject, getActiveComponent, commitAnimat
     showPreview(componentId, start, useSequence);
   }
 
-  function openDraft(candidate, componentId, { from, to, stepIndex }) {
-    if (candidate.animation?.sequence?.steps[stepIndex]?.componentId !== componentId ||
+  function openDraft(candidate, componentId, { from, to, stepIndex, ownerId = componentId }) {
+    const source = structuredClone(candidate);
+    const scoped = scopeFor(source, ownerId);
+    if (sequenceSteps(scoped.animation)[stepIndex]?.componentId !== componentId ||
       !Number.isFinite(from) || !Number.isFinite(to) || from < 0 || to > 1 || to <= from) {
       throw new Error("无法预览当前草稿步骤");
     }
-    draftPreview = { project: structuredClone(candidate), from, to, stepIndex };
+    draftPreview = { project: source, from, to, stepIndex };
+    setScope(ownerId, scoped);
     showPreview(componentId, 0, true);
   }
 
-  $("animation-open").addEventListener("click", () => open(undefined, 0, true));
   $("sequence-order").addEventListener("click", () => {
-    if (draftPreview || !editOrder) return;
-    dialog.addEventListener("close", () => editOrder(), { once: true });
+    if (draftPreview || !editOrder || !scopeId) return;
+    const ownerId = scopeId;
+    dialog.addEventListener("close", () => editOrder(ownerId), { once: true });
     dialog.close();
   });
   $("edit-keyframes").addEventListener("click", () => {
     if (draftPreview) return;
-    if (sequencePreview) open(trackId, advancedTime, false);
-    else open(undefined, 0, true);
+    if (sequencePreview) open(trackId, advancedTime, false, scopeId);
+    else open(undefined, 0, true, scopeId);
   });
-  $("animation-close").addEventListener("click", () => dialog.close());
+  function close() {
+    if (dialog.open) dialog.close();
+  }
+  $("animation-close").addEventListener("click", close);
   dialog.addEventListener("keydown", (event) => event.stopPropagation());
   dialog.addEventListener("close", () => {
     if (dialog.open) return;
     stopPlayback();
-    $("animation-open").setAttribute("aria-expanded", "false");
-    requestNumber++;
-    requestedArt = undefined;
-    art = undefined;
-    geometry = undefined;
+    clearArt();
     draftPreview = undefined;
   });
   new ResizeObserver(paint).observe(canvas.parentElement);
@@ -621,7 +756,7 @@ export function createSolarEditor({ getProject, getActiveComponent, commitAnimat
 
   $("track-add").addEventListener("click", () => {
     const id = $("component").value;
-    const component = getProject().components?.find((item) => item.id === id && item.memberIds.length);
+    const component = project().components?.find((item) => item.id === id && item.memberIds.length);
     if (!component) return;
     change((animation) => {
       animation.tracks.push(newTrack(component, component.x, component.y));
@@ -631,7 +766,7 @@ export function createSolarEditor({ getProject, getActiveComponent, commitAnimat
     });
   });
   $("track-remove").addEventListener("click", () => change((animation) => {
-    const candidate = { ...project(), animation };
+    const candidate = { ...getProject(), animation };
     removeComponentMotion(candidate, trackId);
     Object.assign(animation, candidate.animation);
     trackId = undefined;
@@ -649,7 +784,16 @@ export function createSolarEditor({ getProject, getActiveComponent, commitAnimat
   });
   setNumber("pivot-x", (animation, value) => { findTrack(animation).x = value; });
   setNumber("pivot-y", (animation, value) => { findTrack(animation).y = value; });
-  setNumber("duration", (animation, value) => { animation.duration = value; });
+  $("parallelogram-direction").addEventListener("change", (event) => {
+    const direction = Number(event.target.value);
+    change((animation) => { findTrack(animation).direction = direction; });
+  });
+  setNumber("parallelogram-stretch", (animation, value) => { findTrack(animation).stretch = value / 100; });
+  $("parallelogram-extrusion-side").addEventListener("change", (event) => {
+    const side = Number(event.target.value);
+    change((animation) => { findTrack(animation).extrusionSide = side; });
+  });
+  setNumber("parallelogram-extrusion", (animation, value) => { findTrack(animation).extrusion = value; });
 
   function changeKey(edit) {
     if (!orderedPlayback()) change(edit);
@@ -698,22 +842,24 @@ export function createSolarEditor({ getProject, getActiveComponent, commitAnimat
 
   $("pack-export").addEventListener("click", async () => {
     if (draftPreview || exporting || !sequenceSteps(current()).length) return;
+    const ownerId = scopeId;
     stopPlayback();
     exporting = true;
     controls();
     status("正在导出 Android 零件包…");
     try {
-      const result = await exportPack(getProject(), { includeBody: $("export-include-body").checked,
+      const result = await exportPack(scopeFor(getProject(), ownerId), { includeBody: $("export-include-body").checked,
         useSequence: true });
-      status(result ?? "");
-      if (!dialog.open && result) message?.(result);
+      if (dialog.open && scopeId === ownerId) status(result ?? "");
+      else if (result) message?.(result);
     } catch (error) {
-      status("导出失败：" + error.message, true);
-      if (!dialog.open) message?.("导出失败：" + error.message);
+      const errorMessage = "导出失败：" + error.message;
+      if (dialog.open && scopeId === ownerId) status(errorMessage, true);
+      else message?.(errorMessage);
     } finally {
       exporting = false;
       controls();
     }
   });
-  return { open, openDraft, refresh };
+  return { open, openDraft, refresh, close };
 }

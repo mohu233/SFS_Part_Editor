@@ -3,7 +3,7 @@
 import argparse
 import base64
 import binascii
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from hashlib import sha256
 import io
 import json
@@ -13,7 +13,7 @@ import struct
 import sys
 import tempfile
 
-from PIL import Image
+from PIL import Image, ImageColor
 import UnityPy
 
 from sfs_bundle import SpritePack, calls, event, label, links, point, pointer, reference, saved_double, value, xy, xyz
@@ -67,6 +67,25 @@ class Frame:
     rotation: float
     scale_x: float
     visible: bool
+    matrix: tuple[float, float, float, float] | None = None
+    scale_y: float = 1.0
+    artwork_rotation: float = 0.0
+    lift: tuple[float, float] = (0., 0.)
+
+    def offset(self, x, y):
+        if self.matrix is not None:
+            a, b, c, d = self.matrix
+            return a * x + c * y, b * x + d * y
+        angle = math.radians(self.rotation % 360)
+        cosine, sine = math.cos(angle), math.sin(angle)
+        return cosine * x * self.scale_x - sine * y, sine * x * self.scale_x + cosine * y
+
+
+@dataclass(frozen=True)
+class SideFace:
+    start: tuple[float, float]
+    end: tuple[float, float]
+    color: tuple[int, int, int]
 
 
 @dataclass(frozen=True)
@@ -75,6 +94,7 @@ class Track:
     art: Artwork
     hinge: tuple[float, float]
     frames: tuple[Frame, ...]
+    side_faces: tuple[SideFace, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -157,10 +177,72 @@ def read_frames(data, path):
         if type(visible) is not bool:
             raise InvalidProject(f"{prefix}.visible must be true or false.")
         fields = [number(item.get(key), f"{prefix}.{key}") for key in ("x", "y", "rotation", "scaleX")]
-        frames.append(Frame(t, *fields, visible))
+        matrix = None
+        if "matrix" in item:
+            transform = record(item["matrix"], f"{prefix}.matrix")
+            matrix = tuple(number(transform.get(key), f"{prefix}.matrix.{key}") for key in ("a", "b", "c", "d"))
+        lift = record(item.get("lift", {}), f"{prefix}.lift")
+        lift = tuple(number(lift.get(axis, 0.), f"{prefix}.lift.{axis}") for axis in ("x", "y"))
+        frames.append(Frame(t, *fields, visible, matrix, lift=lift))
     if frames[0].t != 0.0 or frames[-1].t != 1.0:
         raise InvalidProject(f"{path} must start at 0 and end at 1.")
     return tuple(frames)
+
+
+def read_side_faces(data, path):
+    if not isinstance(data, list) or len(data) > 32:
+        raise InvalidProject(f"{path} must contain at most 32 side faces.")
+    faces = []
+    for index, item in enumerate(data):
+        prefix = f"{path}[{index}]"
+        item = record(item, prefix)
+        try:
+            color = ImageColor.getcolor(name(item.get("color"), f"{prefix}.color"), "RGB")
+        except ValueError as error:
+            raise InvalidProject(f"{prefix}.color must be a valid color.") from error
+        x0, y0, x1, y1 = [number(item.get(axis), f"{prefix}.{axis}") for axis in ("x0", "y0", "x1", "y1")]
+        faces.append(SideFace((x0, y0), (x1, y1), color))
+    return tuple(faces)
+
+
+def side_face_track(track, face, index):
+    frames = []
+    for frame in track.frames:
+        start = frame.offset(*face.start)
+        end = frame.offset(*face.end)
+        matrix = (end[0] - start[0], end[1] - start[1], *frame.lift)
+        frames.append(Frame(frame.t, frame.x + start[0], frame.y + start[1], 0., 1., frame.visible, matrix))
+    art = Artwork(Image.new("RGBA", (1, 1), (*face.color, 255)), Bounds(0., 0., 1., 1.))
+    return Track(f"{track.name} side {index}", art, (0., 0.), tuple(frames))
+
+
+def decompose_motion(frames):
+    # Unity transform hierarchy supplies rotation–scale–rotation for an affine sprite.
+    channels = []
+    for frame in frames:
+        a, b = frame.offset(1, 0)
+        c, d = frame.offset(0, 1)
+        channels.append(((a + d, b - c), (a - d, b + c)))
+
+    def phases(index):
+        vectors = [pair[index] for pair in channels]
+        angles = [math.degrees(math.atan2(y, x)) if math.hypot(x, y) > 1e-7 else None for x, y in vectors]
+        previous = next((angle for angle in angles if angle is not None), 0.0)
+        result = []
+        for angle in angles:
+            if angle is not None:
+                previous += (angle - previous + 180) % 360 - 180
+            result.append(previous)
+        return result
+
+    outer, inner = phases(0), phases(1)
+    result = []
+    for frame, pair, p, q in zip(frames, channels, outer, inner):
+        major = math.hypot(*pair[0])
+        minor = math.hypot(*pair[1])
+        result.append(replace(frame, rotation=(p + q) / 2, scale_x=(major + minor) / 2,
+                              scale_y=(major - minor) / 2, artwork_rotation=(p - q) / 2))
+    return tuple(result)
 
 
 def read_project(data):
@@ -189,7 +271,8 @@ def read_project(data):
             raise InvalidProject(f"{prefix}.hinge must lie inside its PNG bounds.")
         x = min(bounds.max_x, max(bounds.min_x, x))
         y = min(bounds.max_y, max(bounds.min_y, y))
-        tracks.append(Track(track_name, art, (x, y), read_frames(item.get("frames"), f"{prefix}.frames")))
+        tracks.append(Track(track_name, art, (x, y), read_frames(item.get("frames"), f"{prefix}.frames"),
+                            read_side_faces(item.get("sideFaces", []), f"{prefix}.sideFaces")))
     return Project(title, duration, ppu, body, tuple(tracks))
 
 
@@ -227,28 +310,53 @@ class SolarPack(SpritePack):
     def element(self, element_type, transform, frames, x_field, y_field=None, *, stepped=False):
         x_keys = [(frame.t, getattr(frame, x_field)) for frame in frames]
         y_keys = [(frame.t, getattr(frame, y_field)) for frame in frames] if y_field else []
-        if element_type == 1:
+        if element_type == 1 and y_field is None:
             y_keys = [(0., 1.), (1., 1.)]
         return {**self.element_defaults, "type": element_type, "offset": 0.,
                 "transform": pointer(transform), "X": animation_curve(x_keys, stepped=stepped),
                 "Y": animation_curve(y_keys), "boolVariable": reference(0),
                 "floatVariable": reference(0.)}
 
-    def add_track(self, track, parent, ppu, material, index, count):
-        initial = track.frames[0]
+    def add_track_motion(self, track, parent, ppu, material, sprite_name, sort_order, on_sprite=None):
+        affine = any(frame.matrix is not None for frame in track.frames)
+        frames = decompose_motion(track.frames) if affine else track.frames
+        initial = frames[0]
         owner, transform = self.game_object(track.name, parent=parent, position=xyz(initial.x, initial.y),
                                             rotation=math.radians(initial.rotation % 360))
         self.update(owner, m_IsActive=initial.visible)
-        self.update(transform, m_LocalScale=xyz(initial.scale_x, 1, 0))
-        self.draw_sprite(owner, track.art.image, f"solar_track_{index + 1:04}", ppu,
-                         material, track.art.bounds.pivot(*track.hinge), sort=index - count)
+        self.update(transform, m_LocalScale=xyz(initial.scale_x, initial.scale_y, 0))
         # SFS MoveData.Type numeric values are serialized in Unity assets.
-        return [
-            self.element(2, transform, track.frames, "x", "y"),
-            self.element(0, transform, track.frames, "rotation"),
-            self.element(1, transform, track.frames, "scale_x"),
-            self.element(7, transform, track.frames, "visible", stepped=True),
+        motion = [
+            self.element(2, transform, frames, "x", "y"),
+            self.element(0, transform, frames, "rotation"),
+            self.element(1, transform, frames, "scale_x", "scale_y" if affine else None),
+            self.element(7, transform, frames, "visible", stepped=True),
         ]
+        if affine:
+            owner, artwork = self.game_object(sprite_name + "_basis", parent=transform,
+                                              rotation=math.radians(initial.artwork_rotation % 360))
+            motion.append(self.element(0, artwork, frames, "artwork_rotation"))
+        self.draw_sprite(owner, track.art.image, sprite_name, ppu,
+                         material, track.art.bounds.pivot(*track.hinge), sort=sort_order)
+        if on_sprite is not None:
+            motion.extend(on_sprite(owner, track, frames))
+        return motion
+
+    def add_tracks_motion(self, tracks, parent, ppu, material, sprite_names, sort_offset=0, on_sprite=None):
+        count = sum(1 + len(track.side_faces) for track in tracks)
+        if count > MAX_SPRITES:
+            raise InvalidProject("There are too many artwork layers with extruded side faces.")
+        order = sort_offset - count
+        motion = []
+        for track, sprite_name in zip(tracks, sprite_names):
+            for face_index, face in enumerate(track.side_faces, start=1):
+                side = side_face_track(track, face, face_index)
+                motion.extend(self.add_track_motion(side, parent, 1., material,
+                                                    f"{sprite_name}_side_{face_index:02}", order, on_sprite))
+                order += 1
+            motion.extend(self.add_track_motion(track, parent, ppu, material, sprite_name, order, on_sprite))
+            order += 1
+        return motion
 
     def add_collision(self, owner, variables, project):
         if project.body:
@@ -295,9 +403,8 @@ class SolarPack(SpritePack):
         if project.body:
             sprite_owner, _ = self.game_object("Static body", parent=transform, position=xyz(*project.body.bounds.center))
             self.draw_sprite(sprite_owner, project.body.image, "solar_body", project.ppu, material)
-        motion = []
-        for index, track in enumerate(project.tracks):
-            motion.extend(self.add_track(track, transform, project.ppu, material, index, len(project.tracks)))
+        sprite_names = (f"solar_track_{index:04}" for index in range(1, len(project.tracks) + 1))
+        motion = self.add_tracks_motion(project.tracks, transform, project.ppu, material, sprite_names)
         animator = self.mono("MoveModule", owner, time=reference(0., variables, "solar_position"),
                              targetTime=reference(0., variables, "solar_target"), animationTime=project.duration,
                              unscaledTime=0, animationElements=motion)
@@ -311,11 +418,11 @@ class SolarPack(SpritePack):
         self.attach(owner, part, variables, orientation, animator, toggle)
         self.assets.append((f"{part_name.lower()}.prefab", owner))
         payload = self.android_payload(f"solar_animation_{export_id}")
-        verify_bundle(payload, len(project.tracks), project.body is not None)
+        verify_bundle(payload, project.tracks, project.body is not None)
         return payload
 
 
-def verify_bundle(payload, track_count, has_body):
+def verify_bundle(payload, tracks, has_body):
     bundle = UnityPy.load(payload)
     objects = {item.path_id: item for item in bundle.objects}
     if len(bundle.container) != 3:
@@ -330,11 +437,17 @@ def verify_bundle(payload, track_count, has_body):
         if len(modules.get(required, ())) != 1:
             raise ValueError(f"Android bundle does not contain exactly one {required}.")
     elements = modules["MoveModule"][0]["animationElements"]
-    if [element["type"] for element in elements] != [2, 0, 1, 7] * track_count:
+    expected_types = []
+    for track in tracks:
+        expected_types.extend([2, 0, 1, 7, 0] * len(track.side_faces))
+        expected_types.extend((2, 0, 1, 7))
+        if any(frame.matrix is not None for frame in track.frames):
+            expected_types.append(0)
+    if [element["type"] for element in elements] != expected_types:
         raise ValueError("Native motion tracks are incomplete.")
     if any(objects[element["transform"]["m_PathID"]].type.name != "Transform" for element in elements):
         raise ValueError("Native motion has an invalid transform reference.")
-    if sum(item.type.name == "Sprite" for item in objects.values()) != track_count + has_body:
+    if sum(item.type.name == "Sprite" for item in objects.values()) != sum(1 + len(track.side_faces) for track in tracks) + has_body:
         raise ValueError("Android bundle is missing artwork.")
 
 

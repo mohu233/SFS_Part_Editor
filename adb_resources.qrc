@@ -1,0 +1,9 @@
+<RCC>
+  <qresource prefix="/sfs-adb">
+    <file alias="adb.exe">third_party/android-platform-tools/adb.exe</file>
+    <file alias="AdbWinApi.dll">third_party/android-platform-tools/AdbWinApi.dll</file>
+    <file alias="AdbWinUsbApi.dll">third_party/android-platform-tools/AdbWinUsbApi.dll</file>
+    <file alias="libwinpthread-1.dll">third_party/android-platform-tools/libwinpthread-1.dll</file>
+    <file alias="NOTICE.txt">third_party/android-platform-tools/NOTICE.txt</file>
+  </qresource>
+</RCC>

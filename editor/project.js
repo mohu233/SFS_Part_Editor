@@ -1,4 +1,4 @@
-import { normalizeAnimation } from "./solar-model.js";
+import { filterSequenceSteps, normalizeAnimation } from "./solar-model.js";
 import { GIMBAL_ARTWORK_FIELDS, MIN_ATTACHMENT_EDGE_WIDTH, normalizeAttachments, normalizeGameModules,
   toComponentWorld } from "./game-modules.js";
 
@@ -6,12 +6,20 @@ export const LIMIT = 200;
 export const MIN_INTERVAL = .01;
 export const MAX_IMAGE_BYTES = 768 * 1024;
 export const MAX_REFERENCE_BYTES = 1024 * 1024;
-export const MAX_AUTOSAVE_BYTES = 4 * 1024 * 1024;
+export const MAX_AUTOSAVE_BYTES = 8 * 1024 * 1024;
 export const MAX_PROJECT_PARTS = 500;
 export const MAX_STROKE_POINTS = 1024;
 export const MAX_PIPE_BEND = 150;
 export const MAX_PANEL_VERTICES = 300;
 export const MAX_PANEL_FEATHER = LIMIT;
+export const MAX_PANEL_MASKS = 64;
+export const RECOVERY_TUNING = Object.freeze({
+  stiffness: [120, 0.1, 2000],
+  damping: [28, 0, 180],
+  payoutSpeed: [2, 0.1, 12],
+  maxExtension: [4, 0.1, 300],
+  maxSpeed: [10, 0.1, 100],
+});
 export const tidy = (value) => Math.round(value * 10000) / 10000;
 export const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 export const createId = () => crypto.randomUUID();
@@ -31,17 +39,19 @@ function defaultMaterial(catalog) {
 export function createTank(catalog, options = {}) {
   const pipe = options.kind === "pipe";
   const panel = options.kind === "panel";
+  const fairing = options.kind === "fairing";
   const width = number(options.width ?? (pipe ? .32 : catalog.default.width ?? 2), .02, LIMIT);
-  const height = number(options.height ?? (pipe ? 2 : catalog.default.height ?? 4), MIN_INTERVAL, LIMIT);
+  const height = number(options.height ?? (fairing ? 1 : pipe ? 2 : catalog.default.height ?? 4), MIN_INTERVAL, LIMIT);
   return setPipeShape({
-    id: createId(), name: label(options.name, panel ? "面片" : "油箱零件"),
+    id: createId(), name: label(options.name, fairing ? "整流罩" : panel ? "面片" : "油箱零件"),
     x: number(options.x ?? 0, -LIMIT, LIMIT), y: number(options.y ?? 0, -LIMIT, LIMIT),
     rotation: number(options.rotation ?? 0, -360, 360),
     profile: [{ id: createId(), y: 0, width }, { id: createId(), y: height, width }],
     material: defaultMaterial(catalog), decals: [],
+    ...(fairing ? { kind: "fairing" } : {}),
     ...(panel ? { kind: "panel", vertices: rectangularPanel(width, height) } : {}),
     ...(options.mirror === true ? { mirror: true } : {}),
-    ...(options.front === true ? { front: true } : {}),
+    ...((options.front === true || (fairing && options.front !== false)) ? { front: true } : {}),
   }, options);
 }
 
@@ -69,39 +79,116 @@ export function baseLayerOrder(parts, customLayerOrder = false) {
   return customLayerOrder ? parts : splitLayers(parts, part => part.kind === "pipe").flat();
 }
 
-export function layeredParts(parts, customLayerOrder = false) {
-  return splitLayers(baseLayerOrder(parts, customLayerOrder), part => part.front === true).flat();
+export function isFairingArtwork(part, markedIds) {
+  return part?.kind === "fairing" || markedIds?.has(part?.id) === true;
 }
 
-function reorderLayerTier(parts, selected, action) {
+export function markedFairingIds(project) {
+  if (project.fairingRoleIds) return project.fairingRoleIds;
+  const components = project.components?.filter(component => component.gameModules?.fairing) ?? [];
+  const ids = new Set();
+  if (!components.length) return ids;
+  const authored = new Set(project.parts.filter(part => part.kind === "fairing").map(part => part.id));
+  for (const { memberIds } of components) {
+    // A mixed assembly can already distinguish the shell from its accessories.
+    if (memberIds.some(id => authored.has(id))) continue;
+    for (const id of memberIds) ids.add(id);
+  }
+  return ids;
+}
+
+function fairingUnderlay(parts, markedIds) {
+  return splitLayers(parts, part => !isFairingArtwork(part, markedIds)).flat();
+}
+
+export function layeredParts(parts, customLayerOrder = false, { fairingsBehind = false, markedIds } = {}) {
+  const ordered = splitLayers(baseLayerOrder(parts, customLayerOrder), part => part.front === true).flat();
+  return fairingsBehind ? fairingUnderlay(ordered, markedIds) : ordered;
+}
+
+function reorderLayerTier(parts, selected, action, layerGroup = () => "all") {
   if (action === "front" || action === "back") {
     const [unselected, moving] = splitLayers(parts, part => selected.has(part.id));
     return action === "front" ? unselected.concat(moving) : moving.concat(unselected);
   }
 
-  // Walk from the destination edge so a selected run takes one shared step.
-  const direction = action === "up" ? 1 : -1;
-  const start = direction === 1 ? parts.length - 2 : 1;
-  for (let index = start; index >= 0 && index < parts.length; index -= direction) {
-    const next = index + direction;
-    if (selected.has(parts[index].id) && !selected.has(parts[next].id)) {
-      [parts[index], parts[next]] = [parts[next], parts[index]];
+  const upward = action === "up";
+  const neighbors = new Map(), moving = new Set(), swaps = new Map();
+  // Move the selected run across the next row in its visible group.
+  for (const part of upward ? [...parts].reverse() : parts) {
+    const group = layerGroup(part);
+    if (group === undefined) continue;
+    if (!selected.has(part.id)) {
+      neighbors.set(group, part);
+      continue;
     }
+    const neighbor = neighbors.get(group);
+    if (!neighbor) continue;
+    if (!swaps.has(neighbor)) swaps.set(neighbor, []);
+    swaps.get(neighbor).push(part);
+    moving.add(part);
   }
-  return parts;
+  if (!moving.size) return parts;
+  const ordered = [];
+  for (const part of parts) {
+    if (moving.has(part)) continue;
+    const adjacent = swaps.get(part);
+    if (!adjacent) ordered.push(part);
+    else if (upward) ordered.push(part, ...adjacent.reverse());
+    else ordered.push(...adjacent, part);
+  }
+  return ordered;
 }
 
-export function reorderPartLayers(project, ids, action) {
+function refillLayerSlots(base, lower, upper, isPinned) {
+  let normalIndex = 0;
+  let pinnedIndex = 0;
+  return base.map(part => isPinned(part) ? upper[pinnedIndex++] : lower[normalIndex++]);
+}
+
+function lowerPartLayers(base, normal, pinned, selected, action, layerGroup) {
+  const current = normal.concat(pinned);
+  const reordered = reorderLayerTier(current, selected, action, layerGroup);
+  if (reordered.every((part, index) => part === current[index])) return null;
+
+  // A foreground part moving below an ordinary part must leave the foreground tier.
+  const split = reordered.findLastIndex(part => part.front !== true) + 1;
+  const demoted = new Set();
+  const lower = reordered.slice(0, split).map(part => {
+    if (part.front !== true) return part;
+    demoted.add(part.id);
+    const ordinary = { ...part };
+    delete ordinary.front;
+    return ordinary;
+  });
+  return refillLayerSlots(base, lower, reordered.slice(split),
+    part => part.front === true && !demoted.has(part.id));
+}
+
+export function reorderPartLayers(project, ids, action, { scopedIds, fairingsBehind, markedIds } = {}) {
   if (!["up", "down", "front", "back"].includes(action)) return null;
   const selected = new Set(ids);
   if (!selected.size) return null;
   const base = baseLayerOrder(project.parts, project.customLayerOrder === true);
-  const [normal, pinned] = splitLayers(base, part => part.front === true)
-    .map(tier => reorderLayerTier(tier, selected, action));
-  let normalIndex = 0;
-  let pinnedIndex = 0;
-  // Refill each tier's slots without moving the other tier in the base order.
-  const ordered = base.map(part => part.front === true ? pinned[pinnedIndex++] : normal[normalIndex++]);
+  const [normal, pinned] = splitLayers(base, part => part.front === true);
+  if ((fairingsBehind || action === "front") && !markedIds) markedIds = markedFairingIds(project);
+  const layerGroup = part => {
+    if (scopedIds && !scopedIds.has(part.id)) return;
+    return fairingsBehind && isFairingArtwork(part, markedIds) ? "shell" : "body";
+  };
+  if (action === "back" || action === "down") return lowerPartLayers(base, normal, pinned, selected, action, layerGroup);
+
+  // Fairings are pinned by default. An explicit foreground move can put an accessory outside the cover.
+  const aboveCover = action === "front" && pinned.some(part => isFairingArtwork(part, markedIds) && !selected.has(part.id));
+  const [ordinary, promoted] = aboveCover
+    ? splitLayers(normal, part => !isFairingArtwork(part, markedIds) && selected.has(part.id)) : [normal, []];
+  const promotedIds = new Set(promoted.map(part => part.id));
+  // Promoted parts were behind every pinned part, so preserve that order within a mixed selection.
+  const foreground = promoted.map(part => ({ ...part, front: true })).concat(pinned);
+  const lower = reorderLayerTier(ordinary, selected, action, layerGroup);
+  const upper = reorderLayerTier(foreground, selected, action, layerGroup);
+  // Refill the base slots for each tier, including any slots that moved to the foreground.
+  const ordered = refillLayerSlots(base, lower, upper, part => part.front === true || promotedIds.has(part.id));
   return ordered.some((part, index) => part !== base[index]) ? ordered : null;
 }
 
@@ -261,11 +348,12 @@ function mirroredGroupMembers(project) {
   return new Set((project.groups ?? []).filter(group => group.mirror === true).flatMap(group => group.memberIds));
 }
 
-export function partInstances(project) {
-  if (project.resolvedInstances === true) return project.parts;
+export function partInstances(project, { fairingsBehind = false } = {}) {
+  const markedIds = fairingsBehind ? markedFairingIds(project) : undefined;
+  if (project.resolvedInstances === true) return fairingsBehind ? fairingUnderlay(project.parts, markedIds) : project.parts;
   const owners = componentsByPart(project);
   const mirroredMembers = mirroredGroupMembers(project);
-  return layeredParts(project.parts, project.customLayerOrder === true).flatMap(source => {
+  return layeredParts(project.parts, project.customLayerOrder === true, { fairingsBehind, markedIds }).flatMap(source => {
     if (source.mirror !== true && !mirroredMembers.has(source.id)) return [source];
     const frame = mirrorFrame(project, owners.get(source.id), source.mirrorAxis);
     const offset = 2 * (source.x * frame.cos + source.y * frame.sin - frame.distance);
@@ -300,6 +388,11 @@ function pruneGimbalArtwork(project) {
 }
 
 function pruneModuleGeometry(project) {
+  const recovery = project.recoveryCable;
+  if (recovery && !(project.components ?? []).some(component =>
+    component.id === recovery.shipComponentId || component.id === recovery.cableComponentId)) {
+    delete project.recoveryCable;
+  }
   pruneGimbalArtwork(project);
   let instances;
   for (const component of project.components ?? []) {
@@ -310,6 +403,7 @@ function pruneModuleGeometry(project) {
     if (docking?.face && !resolveContourEdge(project, component, docking.face, instances)) delete docking.face;
     if (attachments?.edges.length) {
       attachments.edges = attachments.edges.filter(ref => {
+        if (ref.start) return true;
         const edge = resolveContourEdge(project, component, ref, instances);
         return edge && edge.width >= MIN_ATTACHMENT_EDGE_WIDTH - 1e-8;
       });
@@ -344,7 +438,7 @@ export function removeComponentMotion(project, id) {
     tracks: animation.tracks.filter(track => track.componentId !== id).map(track =>
       detached.has(track.componentId) ? { ...track, parentId: null } : track),
     ...(animation.sequence ? {
-      sequence: { ...animation.sequence, steps: animation.sequence.steps.filter(step => step.componentId !== id) },
+      sequence: { ...animation.sequence, steps: filterSequenceSteps(animation.sequence.steps, step => step.componentId !== id) },
     } : {}),
   };
   if (!detached.size) return;
@@ -498,7 +592,7 @@ export function captureGroup(project, group) {
     components: subjects.components.map(capturePose),
     hinges: subjects.tracks.map(track => ({
       id: track.componentId, x: track.x, y: track.y,
-      rotation: track.hingeType === "fold" ? track.axisAngle ?? 90 : 0,
+      rotation: track.axisAngle ?? (track.hingeType === "fold" ? 90 : 0),
     })),
   };
 }
@@ -530,7 +624,7 @@ function applyPoses(items, poses, tracks, hingePoses) {
   tracks.forEach((track, i) => {
     const { x, y, rotation } = hingePoses[i];
     Object.assign(track, { x: tidy(x), y: tidy(y) });
-    if (track.hingeType === "fold") track.axisAngle = rotation;
+    if (track.hingeType === "fold" || track.hingeType === "parallelogram") track.axisAngle = rotation;
   });
   return true;
 }
@@ -625,7 +719,7 @@ export function rotatePartSelection(project, ids, pivot, deltaDegrees, component
   const items = parts.concat(groups, components);
   const poseForItem = rotationPose(pivot, deltaDegrees % 360);
   const hinges = tracks.map(track => ({
-    x: track.x, y: track.y, rotation: track.hingeType === "fold" ? track.axisAngle ?? 90 : 0,
+    x: track.x, y: track.y, rotation: track.axisAngle ?? (track.hingeType === "fold" ? 90 : 0),
   }));
   return applyPoses(items, items.map(poseForItem), tracks, hinges.map(poseForItem));
 }
@@ -703,6 +797,35 @@ export function panelBounds(part) {
   if (part?.kind !== "panel" || !part.vertices?.length) return null;
   const xs = part.vertices.map(vertex => vertex.x), ys = part.vertices.map(vertex => vertex.y);
   return { minX: Math.min(...xs), minY: Math.min(...ys), maxX: Math.max(...xs), maxY: Math.max(...ys) };
+}
+
+export function normalizePanelMask(rect) {
+  if (![rect?.x, rect?.y, rect?.width, rect?.height].every(Number.isFinite) ||
+      Math.abs(rect.x) > LIMIT || Math.abs(rect.y) > LIMIT ||
+      rect.width < MIN_INTERVAL || rect.height < MIN_INTERVAL) {
+    throw new Error("蒙版坐标超出面片的局部范围，或宽高小于 0.01 m");
+  }
+  const x = tidy(rect.x), y = tidy(rect.y);
+  const right = tidy(rect.x + rect.width), top = tidy(rect.y + rect.height);
+  const width = tidy(right - x), height = tidy(top - y);
+  if (right > LIMIT || top > LIMIT || width < MIN_INTERVAL || height < MIN_INTERVAL) {
+    throw new Error("蒙版坐标超出面片的局部范围，或宽高小于 0.01 m");
+  }
+  return { x, y, width, height };
+}
+
+function normalizePanelMasks(raw) {
+  if (raw === undefined) return [];
+  if (!Array.isArray(raw) || raw.length > MAX_PANEL_MASKS) {
+    throw new Error(`每个面片最多可设置 ${MAX_PANEL_MASKS} 个矩形蒙版`);
+  }
+  return raw.map(normalizePanelMask);
+}
+
+export function panelMaskContains(part, x, y) {
+  if (part?.kind !== "panel" || !part.panelMasks?.length) return true;
+  return part.panelMasks.some(rect => x >= rect.x && x <= rect.x + rect.width &&
+    y >= rect.y && y <= rect.y + rect.height);
 }
 
 function panelVertexIndex(part, id) {
@@ -924,14 +1047,26 @@ export function resolveContourEdge(project, component, face, instances) {
 }
 
 export function resolveDockingFace(project, component) {
-  return resolveContourEdge(project, component, component?.gameModules?.docking?.face);
+  const docking = component?.gameModules?.docking;
+  return docking?.edge ? resolveAttachmentSegment(component, docking.edge)
+    : resolveContourEdge(project, component, docking?.face);
+}
+
+function resolveAttachmentSegment(component, segment) {
+  const start = toComponentWorld(component, segment.start), end = toComponentWorld(component, segment.end);
+  const dx = end.x - start.x, dy = end.y - start.y, width = Math.hypot(dx, dy);
+  const outward = segment.normal && toComponentWorld(component, segment.normal);
+  const normal = outward ? { x: outward.x - component.x, y: outward.y - component.y }
+    : { x: -dy / width, y: dx / width };
+  return { start, end, normal, width, partName: "装配连接边", nativeWithoutNormal: !outward };
 }
 
 export function resolveAttachmentEdges(project, component) {
   const references = component?.attachments?.edges;
   if (!references?.length) return [];
-  const instances = partInstances(project);
-  return references.map(ref => resolveContourEdge(project, component, ref, instances));
+  let instances;
+  return references.map(ref => ref.start ? resolveAttachmentSegment(component, ref)
+    : resolveContourEdge(project, component, ref, instances ??= partInstances(project)));
 }
 
 function circleEdgeArea(start, end, radiusSquared) {
@@ -1082,6 +1217,45 @@ function normalizeGroups(raw, parts, source, getId) {
   });
 }
 
+function normalizePackGeometry(raw) {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new Error("Pack 装配几何数据无效");
+  const point = item => ({ x: number(item?.x, -3 * LIMIT, 3 * LIMIT), y: number(item?.y, -3 * LIMIT, 3 * LIMIT) });
+  const polygon = items => {
+    if (!Array.isArray(items) || items.length < 3 || items.length > 300) throw new Error("Pack 碰撞轮廓无效");
+    return items.map(point);
+  };
+  const result = {};
+  if (raw.origin !== undefined) result.origin = point(raw.origin);
+  if (raw.collision !== undefined) result.collision = polygon(raw.collision);
+  if (raw.collisionPieces !== undefined) {
+    if (!Array.isArray(raw.collisionPieces) || raw.collisionPieces.length > 64) throw new Error("Pack 碰撞体列表无效");
+    result.collisionPieces = raw.collisionPieces.map(polygon);
+  }
+  if (raw.mass !== undefined) result.mass = number(raw.mass, .001, 100000);
+  if (raw.recoveryContact !== undefined) {
+    const { role, trackId, boxes, mountOnly } = raw.recoveryContact ?? {};
+    if (!["hook", "pad"].includes(role) || (role === "hook" && typeof trackId !== "string") ||
+        (mountOnly !== undefined && (role !== "pad" || typeof mountOnly !== "boolean")) ||
+        !Array.isArray(boxes) || boxes.length !== 2) throw new Error("回收碰撞设置无效");
+    result.recoveryContact = {
+      role, ...(role === "hook" ? { trackId } : {}),
+      ...(mountOnly ? { mountOnly } : {}),
+      boxes: boxes.map(box => ({ ...point(box), width: number(box?.width, .05, LIMIT),
+        height: number(box?.height, .05, LIMIT) })),
+    };
+  }
+  for (const [field, min, max] of [["bodySort", -16, 16], ["fairingExteriorSort", 0, 128]]) {
+    if (raw[field] === undefined) continue;
+    if (!Number.isInteger(raw[field])) throw new Error("Pack 显示图层无效");
+    result[field] = number(raw[field], min, max);
+  }
+  if (raw.skipBuildCollider !== undefined) {
+    if (typeof raw.skipBuildCollider !== "boolean") throw new Error("Pack 建造碰撞设置无效");
+    result.skipBuildCollider = raw.skipBuildCollider;
+  }
+  return result;
+}
+
 function normalizeComponents(raw, project, source, getId) {
   if (!Array.isArray(raw)) throw new Error("组件列表无效");
   const available = referenceablePartIds(project.parts, source);
@@ -1099,6 +1273,7 @@ function normalizeComponents(raw, project, source, getId) {
       const attachments = normalizeAttachments(component.attachments);
       if (attachments.snaps.length || attachments.edges.length) entry.attachments = attachments;
     }
+    if (component.packGeometry !== undefined) entry.packGeometry = normalizePackGeometry(component.packGeometry);
     if (component.symmetry !== undefined) entry.symmetry = normalizeComponentSymmetry(component.symmetry);
     if (component.hidden !== undefined && typeof component.hidden !== "boolean") {
       throw new Error("装配零件的隐藏状态无效");
@@ -1177,6 +1352,28 @@ export function importDecal(raw) {
   return normalizeDecal(raw, createId);
 }
 
+function normalizeRecoveryCable(raw) {
+  const validId = id => typeof id === "string" && id.trim().length > 0 && id.length <= 128;
+  if (raw?.version !== 1) return;
+  const { shipComponentId, cableComponentId, hookComponentId, stageComponentIds,
+    deckPartId, ropePartId, anchorPartIds } = raw;
+  if (![shipComponentId, cableComponentId, hookComponentId, deckPartId, ropePartId].every(validId) ||
+      !Array.isArray(stageComponentIds) || !stageComponentIds.length || stageComponentIds.length > MAX_PROJECT_PARTS ||
+      !stageComponentIds.every(validId) || !Array.isArray(anchorPartIds) || anchorPartIds.length !== 2 ||
+      !anchorPartIds.every(validId) || new Set(anchorPartIds).size !== 2) return;
+  if (new Set([shipComponentId, cableComponentId, hookComponentId]).size !== 3 ||
+      new Set([deckPartId, ropePartId, ...anchorPartIds]).size !== 4 ||
+      stageComponentIds.includes(shipComponentId) || stageComponentIds.includes(cableComponentId)) return;
+  const tuning = {};
+  for (const [key, [fallback, min, max]] of Object.entries(RECOVERY_TUNING)) {
+    const value = raw.tuning?.[key];
+    tuning[key] = Number.isFinite(value) ? tidy(clamp(value, min, max)) : fallback;
+  }
+  return { version: 1, ...(raw.artworkVersion === 2 ? { artworkVersion: 2 } : {}),
+    shipComponentId, cableComponentId, hookComponentId,
+    stageComponentIds: [...new Set(stageComponentIds)], deckPartId, ropePartId, anchorPartIds: [...anchorPartIds], tuning };
+}
+
 function normalizePart(raw, catalog, getId) {
   if (!Array.isArray(raw?.profile) || raw.profile.length < 2 || raw.profile.length > 300) {
     throw new Error("每个零件需要 2 到 300 个截面");
@@ -1197,11 +1394,14 @@ function normalizePart(raw, catalog, getId) {
       Math.abs(axis.rotation) > 360 || !Number.isFinite(2 * axis.axisX))) {
     throw new Error("油箱镜像轴无效");
   }
+  const panelMasks = raw.kind === "panel" ? normalizePanelMasks(raw.panelMasks) : [];
   return setPipeShape({
-    id, name: label(raw.name, "未命名零件"),
+    id, name: label(raw.name, raw.kind === "fairing" ? "整流罩" : "未命名零件"),
     x: number(raw.x ?? 0, -LIMIT, LIMIT), y: number(raw.y ?? 0, -LIMIT, LIMIT),
     rotation: number(raw.rotation ?? 0, -360, 360), profile, material, decals,
+    ...(raw.kind === "fairing" ? { kind: "fairing" } : {}),
     ...(raw.kind === "panel" ? { kind: "panel", vertices: normalizePanelVertices(raw.vertices, getId) } : {}),
+    ...(panelMasks.length ? { panelMasks } : {}),
     ...(raw.mirror === true ? { mirror: true } : {}),
     ...(axis ? { mirrorAxis: { axisX: axis.axisX, rotation: axis.rotation } } : {}),
     ...(raw.front === true ? { front: true } : {}),
@@ -1245,6 +1445,10 @@ export function importProject(raw, catalog) {
     project.animation = normalizeAnimation(raw.animation, project.components ?? []);
     effectiveAnimation(project);
   }
+  if (raw.version === 2) {
+    const recoveryCable = normalizeRecoveryCable(raw.recoveryCable);
+    if (recoveryCable) project.recoveryCable = recoveryCable;
+  }
   pruneModuleGeometry(project);
   return project;
 }
@@ -1259,7 +1463,7 @@ export function makeHistory(catalog, notify) {
   };
   const save = (serialized = JSON.stringify(project)) => {
     if (storageBytes(serialized) > MAX_AUTOSAVE_BYTES) {
-      reportSaveProblem("项目超过 4 MiB 自动保存上限，请导出 JSON 项目");
+      reportSaveProblem(`项目超过 ${MAX_AUTOSAVE_BYTES / (1024 * 1024)} MiB 自动保存上限，请导出 JSON 项目`);
       return;
     }
     try {

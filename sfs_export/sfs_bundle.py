@@ -282,10 +282,13 @@ class SpritePack(AndroidPack):
     def draw_sprite(self, owner, image, name, pixels_per_unit, material, pivot=(.5, .5), sort=0):
         sprite = self.sprite(image, name, pixels_per_unit, pivot)
         width, height = image.size
+        self.draw_sprite_reference(owner, sprite, xy(width / pixels_per_unit, height / pixels_per_unit), material, sort)
+
+    def draw_sprite_reference(self, owner, sprite, size, material, sort=0):
         renderer = self.templates["SpriteRenderer"].read_typetree()
         for link in links(renderer):
             link.update(pointer())
         renderer.update(m_GameObject=pointer(owner), m_Sprite=pointer(sprite), m_Materials=[pointer(material)],
                         m_Color={"r": 1., "g": 1., "b": 1., "a": 1.}, m_SortingOrder=sort,
-                        m_Size=xy(width/pixels_per_unit,height/pixels_per_unit))
+                        m_Size=size)
         self.attach(owner, self.add("SpriteRenderer", renderer))
