@@ -45,6 +45,7 @@
     <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="m4 4 16 16m-5.1-2.4a10.4 10.4 0 0 1-2.9.4c-3.9 0-7.1-2-9.5-6 1.1-1.8 2.3-3.2 3.7-4.2m3-1.4A11 11 0 0 1 12 6c3.9 0 7.1 2 9.5 6a14.1 14.1 0 0 1-2.6 3.1m-5.1-5.1a2.6 2.6 0 0 0-3.6 3.6"/></symbol>
     <symbol id="i-pencil" viewBox="0 0 24 24"><path d="m5 16-1 4 4-1L20 7l-3-3zm9-9 3 3"/></symbol>
     <symbol id="i-open" viewBox="0 0 24 24"><path d="M4 19V6a1 1 0 0 1 1-1h5l2 2h6a1 1 0 0 1 1 1v2M4 19l2.5-9H21l-2.5 9z"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
     <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 4h12l2 2v14H5zM8 4v6h8V4M8 20v-7h8v7"/></symbol>
     <symbol id="i-export" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4"/></symbol>
     <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 5 4 10l5 5m-5-5h10a5 5 0 0 1 0 10h-2"/></symbol>
@@ -178,9 +179,10 @@
               <input id="component-import-file" type="file" accept="application/json,.json" multiple hidden>
               <button id="component-game-modules" class="command component-game-modules" type="button" aria-controls="game-module-panel" disabled><svg aria-hidden="true"><use href="#i-plus"></use></svg><span>添加属性</span></button>
               <button id="component-attachments" class="command component-attachments" type="button" aria-controls="attachment-panel" disabled><svg aria-hidden="true"><use href="#i-line"></use></svg><span>连接点与边</span></button>
+              <button id="assembly-folder-add" class="command toggle-button" type="button" aria-controls="component-list" title="新建文件夹，再将顶层装配拖入文件夹"><svg aria-hidden="true"><use href="#i-folder"></use></svg><span>新建文件夹</span></button>
             </div>
             <div id="component-list" class="tree-list" role="group" aria-label="装配零件列表"></div>
-            <button id="component-root-drop" class="command component-root-drop" type="button" aria-disabled="true" aria-controls="component-list" title="拖动装配到此处，或将当前所选装配设为顶层"><svg aria-hidden="true"><use href="#i-up"></use></svg><span>拖到此处设为顶层</span></button>
+            <button id="component-root-drop" class="command component-root-drop" type="button" aria-disabled="true" aria-controls="component-list" title="将装配拖到此处，可移出文件夹或设为顶层"><svg aria-hidden="true"><use href="#i-up"></use></svg><span>拖到此处设为顶层</span></button>
             <div id="component-list-resizer" class="component-list-resizer" role="separator" tabindex="0" aria-orientation="horizontal" aria-controls="component-list" aria-label="装配零件列表高度" aria-valuemin="96" aria-valuemax="480" aria-valuenow="142" aria-valuetext="142 像素" title="上下拖动调整装配列表高度，双击恢复默认"></div>
           </div>
         </section>

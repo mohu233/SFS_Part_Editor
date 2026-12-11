@@ -46,6 +46,7 @@
     <file alias="blueprint-connections.json">editor/blueprint-connections.json</file>
     <file alias="assets/engine-flames/frontier.png">editor/assets/engine-flames/frontier.png</file>
     <file alias="assets/engine-flames/valiant.png">editor/assets/engine-flames/valiant.png</file>
+    <file alias="assets/engine-flames/vacuum.png">editor/assets/engine-flames/vacuum.png</file>
     <file alias="catalog.json">editor/catalog.json</file>
     <file alias="game/Pattern Textures/Array 2.png">editor/game/Pattern Textures/Array 2.png</file>
     <file alias="game/Pattern Textures/Array 3.png">editor/game/Pattern Textures/Array 3.png</file>

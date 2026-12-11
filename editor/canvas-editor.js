@@ -871,10 +871,12 @@ export function createViewport(canvas, renderer, editor) {
       flameImages.set(preview.style, texture);
     }
     if (!texture.naturalWidth) return;
+    // The expanded preview includes the space outside the nozzle at low ambient pressure.
+    const envelopeScale = preview.style === "vacuum" ? 3.5 : 1;
     for (const { pivot, exit, width: nozzleWidth } of preview.flames) {
       const plumeWidth = (nozzleWidth ?? preview.nozzleWidth) * view.scale;
-      const width = plumeWidth * preview.widthScale;
-      const height = plumeWidth * (texture.naturalHeight / texture.naturalWidth) * preview.lengthScale;
+      const width = plumeWidth * envelopeScale * preview.widthScale;
+      const height = plumeWidth * envelopeScale * (texture.naturalHeight / texture.naturalWidth) * preview.lengthScale;
       const base = pivot ?? exit;
       const screen = toScreen(base.x, base.y);
       ctx.save();

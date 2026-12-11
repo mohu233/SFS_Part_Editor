@@ -629,6 +629,8 @@ select:hover,
   border-color: var(--accent);
   background: #25475d;
 }
+#assembly-folder-add { grid-column: 1 / -1; }
+
 .group-command-row .command svg { width: 14px; height: 14px; }
 .group-selection-count {
   min-width: 0;
@@ -728,6 +730,13 @@ select:hover,
 #component-list .assembly-row > [data-component-delete]:hover svg { color: #ffbdac; }
 .assembly-row[data-visible="false"] > .list-item > span { color: var(--quiet); }
 .assembly-row[data-inherited-hidden="true"] > [data-component-visibility] svg { opacity: .66; }
+.assembly-folder-row { grid-template-columns: minmax(0, 1fr) repeat(3, 25px); }
+#component-list .assembly-folder-toggle { min-width: 0; padding-inline: 5px; gap: 4px; color: var(--ink); }
+#component-list .assembly-folder-toggle span { flex: 1 1 auto; }
+#component-list .assembly-folder-toggle svg { flex: none; }
+#component-list .assembly-folder-toggle .assembly-folder-chevron { width: 12px; height: 12px; }
+#component-list .assembly-folder-toggle[aria-expanded="false"] .assembly-folder-chevron { transform: rotate(-90deg); }
+#component-list .assembly-folder-row > .assembly-folder-delete:hover svg { color: #ffbdac; }
 .assembly-row > button[data-component-id] { cursor: grab; }
 .assembly-row.is-parent-dragging > .list-item { cursor: grabbing; opacity: .51; }
 #component-list .assembly-row.is-parent-drop-target {

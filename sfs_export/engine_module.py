@@ -3,7 +3,7 @@
 from hashlib import sha256
 from math import isfinite
 
-from engine_assets import add_frontier_effects
+from engine_assets import PLUME_STYLES, add_frontier_effects
 from sfs_bundle import event, point, pointer, reference, saved_double, value, xyz
 
 THRUST = 105.
@@ -34,8 +34,8 @@ def flame_options(raw):
     if not isinstance(raw, dict):
         raise ValueError("Engine flame settings must be an object")
     style = raw.get("style", "frontier")
-    if style not in ("frontier", "valiant"):
-        raise ValueError("Engine flame style must be Frontier or Valiant")
+    if not isinstance(style, str) or style not in PLUME_STYLES:
+        raise ValueError("Engine flame style must be Frontier, Valiant or vacuum")
     width = positive(raw.get("widthScale", 1.), "engine flame width scale")
     length = positive(raw.get("lengthScale", 1.), "engine flame length scale")
     if not .1 <= width <= 5 or not .1 <= length <= 5:

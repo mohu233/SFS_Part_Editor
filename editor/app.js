@@ -21,14 +21,14 @@ import { activationToLocal, activationToWorld, contourEdgeKey, DEFAULT_FLAME_STY
 import { bakeAnimation, DEFAULT_ANIMATION_DURATION, DEFAULT_HINGE_EXTRUSION, MAX_ANIMATION_TRACKS, mirrorHingeFrame, mirrorHingeTrack,
   filterSequenceSteps, newTrack, normalizeAnimation, poseOffset, resolveSequence, sampleAnimation, sequencePhases, sequenceSteps, sequenceTiming,
   trackSpriteRotation } from "./solar-model.js";
-import { animatedComponentOwners, baseLayerOrder, captureGroup, clamp, clonePartClipboard, componentSubtree, createComponent,
+import { animatedComponentOwners, baseLayerOrder, captureGroup, clamp, clonePartClipboard, componentSubtree, createAssemblyFolder, createComponent,
   createId, createTank, dockingEdges, download, effectiveAnimation, hiddenComponentIds, importDecal, importProject, isFairingArtwork,
   layeredParts, LIMIT, makeHistory, markedFairingIds,
   makePartClipboard,
-  MAX_AUTOSAVE_BYTES, MAX_IMAGE_BYTES, MAX_PANEL_MASKS, MAX_PROJECT_PARTS, MAX_REFERENCE_BYTES, MIN_INTERVAL, mirrorFrame, moveGroup, newProject, normalizePanelMask, RECOVERY_TUNING,
-  movePanelVertex, panelBounds, partArea, partContour, partInstances, pipeBend, pipeBendLimit, pipeEndCap, profileWidth, projectBytes,
-  removePanelVertex, reorderPartLayers, resolveAttachmentEdges, resolveDockingFace, rotateGroup, rotatePartSelection,
-  selectedComponentRoots, setPanelFeather, splitPanelEdge,
+  MAX_IMAGE_BYTES, MAX_PANEL_MASKS, MAX_PROJECT_PARTS, MAX_REFERENCE_BYTES, MIN_INTERVAL, mirrorFrame, moveGroup, newProject, normalizePanelMask, RECOVERY_TUNING,
+  movePanelVertex, panelBounds, partArea, partContour, partInstances, pipeBend, pipeBendLimit, pipeEndCap, profileWidth,
+  removeAssemblyFolder, removePanelVertex, renameAssemblyFolder, reorderPartLayers, resolveAttachmentEdges, resolveDockingFace, rotateGroup, rotatePartSelection,
+  selectedComponentRoots, setAssemblyFolder, setAssemblyFolderCollapsed, setAssemblyFolderHidden, setPanelFeather, splitPanelEdge,
   tidy, removeComponentMotion, setComponentParent, setComponentParents,
   transferPartsToComponent as transferPartMembership, updateStation, validateImageSource } from "./project.js";
 
@@ -378,7 +378,7 @@ async function boot() {
   const catalog = await result.json();
   let viewport, solarEditor, sequenceEditor, assemblyList, actionGroupPanel, recoveryPanel;
   const renderer = createRenderer(catalog, { onInvalidate: () => viewport?.redraw() });
-  const history = makeHistory(catalog, message);
+  const history = await makeHistory(catalog, message);
   const listRows = new WeakMap();
   const doc = () => history.project;
   const options = { tool: "select", grid: true, snap: true, collisions: false, interiorPreview: false, partsOpacity: 1, step: Number($("grid-step").value),
@@ -684,9 +684,10 @@ async function boot() {
     const groups = (project.groups ?? []).filter(group => members.has(group.memberIds[0]));
     const ids = new Set(components.map(item => item.id));
     const included = components.map(item => {
-      if (!item.parentId || ids.has(item.parentId)) return item;
-      const { parentId, ...root } = item;
-      return root;
+      if (!item.folderId && (!item.parentId || ids.has(item.parentId))) return item;
+      const { folderId, ...scoped } = item;
+      if (!ids.has(scoped.parentId)) delete scoped.parentId;
+      return scoped;
     });
     return {
       version: project.version, name: component?.name ?? project.name,
@@ -1131,12 +1132,15 @@ async function boot() {
   }
 
   async function packArtwork(project, animation, pixelsPerMeter, includeBody, gimbalPoints, separateFairing = false,
-    foregroundPartIds) {
+    foregroundPartIds, motionControls = []) {
     const art = await renderSolarAssets(project, pixelsPerMeter, includeBody, true, gimbalPoints, separateFairing,
       foregroundPartIds, { fitDensity: true });
     const record = ({ canvas, bounds }) => ({ image: canvas.toDataURL("image/png"), bounds });
     const poses = animation && bakeAnimation(animation);
     const authoredTracks = new Map(animation?.tracks.map(track => [track.componentId, track]));
+    for (const control of motionControls) {
+      for (const [trackId, frames] of bakeAnimation(control.animation)) poses.set(trackId, frames);
+    }
     return {
       pixelsPerMeter: art.pixelsPerMeter,
       body: art.body && record(art.body),
@@ -1146,6 +1150,10 @@ async function boot() {
       } } : {}),
       ...(art.gimbalLayers.length ? { gimbalArtworkLayers: art.gimbalLayers.map(layer =>
         ({ pointIndex: layer.pointIndex, ...record(layer) })) } : {}),
+      ...(motionControls.length ? { motionControls: motionControls.map(({ id, name, animation, zones }) => ({
+        id, name, zones, duration: animation.duration, trackIndices: art.tracks.flatMap(({ componentId }, index) =>
+          animation.tracks.some(track => track.componentId === componentId) ? [index] : []),
+      })) } : {}),
       tracks: art.tracks.map((item) => {
         const track = authoredTracks.get(item.componentId);
         const frames = poses.get(track.componentId);
@@ -1253,12 +1261,26 @@ async function boot() {
         if (spec) activation[kind] = spec;
       }
     }
+    const { origin, collision, collisionPieces, recoveryContact, foregroundSort, foregroundPartIds, motionControls: controls,
+      ...geometry } = component.packGeometry ?? {};
     let animation;
+    let motionControls;
     project.animation = scopedAnimation(source, family);
     if (modules.solar || project.animation?.tracks.length) {
       const authored = effectiveAnimation(project, project.animation);
       if (!sequenceSteps(authored).length) throw new Error("请先设置太阳翼铰链和执行步骤");
       animation = resolveSequence(authored);
+      if (controls?.length) {
+        motionControls = controls.map(({ id, name, trackIds, zones }) => {
+          const scope = scopedAnimation({ ...project, animation: authored }, trackIds.map(id => ({ id })));
+          if (!scope || scope.tracks.length !== trackIds.length || !sequenceSteps(scope).length) {
+            throw new Error(`「${name}」缺少已配置执行步骤的动画轨道`);
+          }
+          return { id, name, animation: resolveSequence(scope),
+            zones: zones.map(points => activationToWorld(component, points)) };
+        });
+        delete activation.solar;
+      }
     }
     const attachments = component.attachments ? {
       snaps: component.attachments.snaps.map(point => toComponentWorld(component, point)),
@@ -1268,14 +1290,15 @@ async function boot() {
     const recovery = source.recoveryCable;
     const gantry = component.id === recovery?.shipComponentId &&
       family.find(item => item.id === recovery.cableComponentId);
+    const foregroundParts = foregroundSort === undefined ? gantry?.memberIds
+      : foregroundPartIds ?? project.parts.map(part => part.id);
     const art = await packArtwork(project, animation, pixelsPerMeter, true, modules.engine?.gimbalPoints, true,
-      gantry?.memberIds);
+      foregroundParts, motionControls);
     if (systems.fairing && (!art.fairingArtwork || art.body || art.foregroundArtwork || art.tracks.length ||
         Object.keys(modules).length > 1)) {
       throw new Error("点击抛离需要独立的整流罩装配，请把罩内零件和其他游戏功能放在各自的装配中");
     }
     const bodySort = modules.separator && project.parts.every(part => part.front === true) ? 2 : undefined;
-    const { origin, collision, collisionPieces, recoveryContact, ...geometry } = component.packGeometry ?? {};
     const worldPolygon = points => points.map(point => toComponentWorld(component, point));
     let contact;
     if (recoveryContact) {
@@ -1284,16 +1307,19 @@ async function boot() {
         width: box.width, height: box.height, rotation: component.rotation })),
         ...(mountOnly ? { mountOnly } : {}) };
       if (role === "hook") {
-        const track = animation?.tracks.find(item => item.componentId === trackId);
+        const control = motionControls?.find(group => group.animation.tracks.some(item => item.componentId === trackId));
+        const track = (control?.animation ?? animation)?.tracks.find(item => item.componentId === trackId);
         const deployed = track?.keys.at(-1);
         const motionKey = track?.keys.findLast(key => ["x", "y", "rotation", "scaleX", "visible"]
           .some(field => key[field] !== deployed[field]));
         if (!deployed?.visible || !motionKey) throw new Error("挂索碰撞需要一段抓钩展开动画");
         contact.deployAt = track.keys[track.keys.indexOf(motionKey) + 1].t;
+        if (control) contact.motionControlId = control.id;
       }
     }
     return { id: component.id, name: project.name, ...art, systems, activation,
-        ...(gantry && art.foregroundArtwork ? { foregroundSort: RECOVERY_GANTRY_SORT } : {}),
+        ...(art.foregroundArtwork && (foregroundSort !== undefined || gantry)
+          ? { foregroundSort: foregroundSort ?? RECOVERY_GANTRY_SORT } : {}),
         ...(bodySort === undefined ? {} : { bodySort }),
         ...geometry,
         ...(origin ? { origin: toComponentWorld(component, origin) } : {}),
@@ -1507,7 +1533,7 @@ async function boot() {
         if (project.customLayerOrder) cloned.parts = baseLayerOrder(cloned.parts, fragment.customLayerOrder);
         const originalComponents = fragment.components ?? [];
         const componentIds = new Map(originalComponents.map(component => [component.id, createId()]));
-        const components = originalComponents.map(({ memberIds, parentId, ...source }) => {
+        const components = originalComponents.map(({ memberIds, parentId, folderId, ...source }) => {
           const memberIdMap = new Map(memberIds.map(id => [id, copiesById.get(id).id]));
           const dockFace = source.gameModules?.docking?.face;
           const edges = source.attachments?.edges ?? [];
@@ -1591,7 +1617,10 @@ async function boot() {
     const children = project.components.filter(item => item.parentId === component.id);
     for (const child of children) delete child.parentId;
     removeComponentMotion(project, component.id);
-    for (const child of children) setComponentParent(project, child.id, component.parentId ?? null);
+    for (const child of children) {
+      setComponentParent(project, child.id, component.parentId ?? null);
+      if (component.folderId) setAssemblyFolder(project, child.id, component.folderId);
+    }
 
     const next = project.components.find(item => item.id === component.parentId) ?? project.components[0];
     if (!next) delete project.components;
@@ -2912,8 +2941,21 @@ async function boot() {
     solarEditor.open(component.id, 1, false, animationAssembly(project, component.id)?.id);
   }
 
+  function sequenceSelection(ids) {
+    const project = doc();
+    const component = componentForSelection(project, ids);
+    const track = project.animation?.tracks.find(item => item.componentId === component?.id);
+    return { ids, track };
+  }
+
   function acceptSequenceSelection() {
-    if (!sequencePicking) return;
+    if (!sequencePicking) {
+      if (sequenceEditor?.inlineActive && !multiAssemblyIds.length && selection?.kind !== "component") {
+        const { ids, track } = sequenceSelection(selectedPartIds());
+        sequenceEditor.updateInlineSelection(ids, track);
+      }
+      return;
+    }
     const picked = selectedPartIds();
     const scope = animationScope(doc(), sequenceAssemblyId);
     const ids = picked.filter(id => scope?.partIds.has(id));
@@ -2922,8 +2964,7 @@ async function boot() {
     }
     if (ids.length !== picked.length) applySelection(ids);
     options.tool = "select";
-    const component = componentForSelection(doc(), ids);
-    const track = doc().animation?.tracks.find(item => item.componentId === component?.id);
+    const { track } = sequenceSelection(ids);
     sequenceEditor.acceptSelection(ids, track);
     sequencePicking = sequenceAssemblyId = undefined;
   }
@@ -3069,6 +3110,14 @@ async function boot() {
   function startComponentRename(component) {
     if (!component) return false;
     setDockPanelOpen("component-section", true, { remember: false });
+    let root = component;
+    while (root.parentId) {
+      const parent = doc().components.find(item => item.id === root.parentId);
+      if (!parent) break;
+      root = parent;
+    }
+    const folder = doc().assemblyFolders?.find(item => item.id === root.folderId);
+    if (folder?.collapsed) toggleAssemblyFolder(folder.id);
     return assemblyList.beginRename(component);
   }
 
@@ -3083,7 +3132,62 @@ async function boot() {
     assemblyList.refresh(doc().components ?? [], currentComponent()?.id, componentDropId, {
       selectedIds: multiAssemblyIds.length ? multiAssemblyIds : undefined,
       multiple: assemblyMultiMode,
+      folders: doc().assemblyFolders,
     });
+  }
+
+  function addAssemblyFolder() {
+    const names = new Set(doc().assemblyFolders?.map(folder => folder.name));
+    const base = "新建文件夹";
+    let name = base;
+    for (let number = 2; names.has(name); number++) name = base + " " + number;
+    let folder;
+    change(() => { folder = createAssemblyFolder(doc(), name); });
+    if (folder) assemblyList.beginFolderRename(folder.id);
+  }
+
+  function toggleAssemblyFolder(id) {
+    const folder = doc().assemblyFolders?.find(item => item.id === id);
+    if (folder) change(() => setAssemblyFolderCollapsed(doc(), id, !folder.collapsed));
+  }
+
+  function toggleAssemblyFolderVisibility(id, visible) {
+    viewport.cancel();
+    const folder = doc().assemblyFolders?.find(item => item.id === id);
+    if (!folder) return;
+    change(() => {
+      setAssemblyFolderHidden(doc(), id, !visible);
+      if (!visible) trimHiddenMultiSelection();
+    }, (visible ? "已显示文件夹「" : "已在蓝图隐藏文件夹「") + folder.name + "」");
+  }
+
+  function trimHiddenMultiSelection() {
+    if (multiAssemblyIds.length) {
+      const hidden = hiddenComponentIds(doc());
+      const shown = multiAssemblyIds.filter(id => !hidden.has(id));
+      if (shown.length !== multiAssemblyIds.length) applyAssemblySelection(shown);
+    } else trimHiddenPartSelection();
+  }
+
+  function trimHiddenPartSelection() {
+    if (selection?.kind !== "multiple" || multiAssemblyIds.length) return;
+    const shown = new Set(visibleProject().parts.map(part => part.id));
+    const picked = multiIds.filter(id => shown.has(id));
+    if (picked.length !== multiIds.length) applySelection(picked);
+  }
+
+  function moveAssembliesToFolder(ids, folderId) {
+    const project = doc();
+    const folder = project.assemblyFolders?.find(item => item.id === folderId);
+    if (folderId && !folder) return;
+    const selected = new Set(ids);
+    const roots = (project.components ?? []).filter(component =>
+      !component.parentId && selected.has(component.id) && component.folderId !== folderId);
+    if (!roots.length) return;
+    change(() => {
+      for (const component of roots) setAssemblyFolder(project, component.id, folderId);
+      if (folder?.hidden) trimHiddenMultiSelection();
+    }, folder ? "已移入「" + folder.name + "」" : "已移出文件夹");
   }
 
   function toggleComponentVisibility(id, visible) {
@@ -3093,10 +3197,7 @@ async function boot() {
     change(() => {
       if (visible) delete component.hidden;
       else component.hidden = true;
-      if (selection?.kind === "multiple" && !multiAssemblyIds.length) {
-        const shown = new Set(visibleProject().parts.map(part => part.id));
-        applySelection(multiIds.filter(memberId => shown.has(memberId)));
-      }
+      trimHiddenPartSelection();
     }, (visible ? "已显示「" : "已在蓝图隐藏「") + component.name + "」");
   }
 
@@ -3443,6 +3544,7 @@ async function boot() {
     const part = selection?.kind === "part";
     const group = selection?.kind === "group";
     const component = activeComponent();
+    const componentHidden = component && hiddenComponentIds(doc()).has(component.id);
     if (component?.id !== activationOwner) {
       activationOwner = component?.id;
       activationState = "closed";
@@ -3450,16 +3552,16 @@ async function boot() {
       selectedRcsZoneIndex = undefined;
     }
     if (activationPlacement && (activationPlacement.componentId !== component?.id ||
-        !component.gameModules?.[activationPlacement.kind] || component.hidden ||
+        !component.gameModules?.[activationPlacement.kind] || componentHidden ||
         !isInteractiveModule(activationPlacement.kind, component.gameModules[activationPlacement.kind]))) cancelActivation();
     if (gimbalPlacement && (gimbalPlacement.componentId !== component?.id ||
-        !component.gameModules?.engine || component.hidden)) cancelGimbalPlacement();
-    if (edgePlacement && (edgePlacement.componentId !== component?.id || component.hidden ||
+        !component.gameModules?.engine || componentHidden)) cancelGimbalPlacement();
+    if (edgePlacement && (edgePlacement.componentId !== component?.id || componentHidden ||
         (edgePlacement.tool === "docking" && !component.gameModules?.docking) ||
         (edgePlacement.stage === "edge" && !edgeTargetPart()))) cancelEdgePlacement();
-    if (snapPlacement && (snapPlacement.componentId !== component?.id || component.hidden)) cancelSnapPlacement();
+    if (snapPlacement && (snapPlacement.componentId !== component?.id || componentHidden)) cancelSnapPlacement();
     if (parachutePlacement && (parachutePlacement.componentId !== component?.id ||
-        !component.gameModules?.parachute || component.hidden)) cancelParachutePlacement();
+        !component.gameModules?.parachute || componentHidden)) cancelParachutePlacement();
     const multiple = selection?.kind === "multiple";
     const editingPart = Boolean(tank && !group && !multiple);
     const pickedIds = selectedPartIds();
@@ -3819,6 +3921,15 @@ async function boot() {
     onVisibility: toggleComponentVisibility,
     onDelete: id => { void removeComponent(id); },
     onParentChange: changeComponentParent,
+    onFolderToggle: toggleAssemblyFolder,
+    onFolderVisibility: toggleAssemblyFolderVisibility,
+    onFolderRename(id, name) {
+      change(() => renameAssemblyFolder(doc(), id, name));
+    },
+    onFolderDelete(id) {
+      change(() => removeAssemblyFolder(doc(), id), "已移除文件夹，装配零件保留");
+    },
+    onFolderMove: moveAssembliesToFolder,
   });
   solarEditor = createSolarEditor({
     getProject: doc, getActiveComponent: selectedAnimationAssembly, scopeProject: previewAnimationProject,
@@ -3837,6 +3948,8 @@ async function boot() {
     getProject: doc,
     getScope: () => animationScope(doc(), sequenceAssemblyId ?? selectedAnimationAssembly()?.id),
     getAssemblies: () => (doc().components ?? []).filter(component => !component.parentId),
+    getCanvasSelection: () => (!multiAssemblyIds.length && ["part", "group", "multiple"].includes(selection?.kind)
+      ? sequenceSelection(selectedPartIds()) : { ids: [] }),
     selectAssembly: selectAnimationAssembly, openKeyframes: openAnimationKeyframes,
     requestSelection: requestSequenceSelection,
     requestPlacement(type, ids, ownerId) {
@@ -4053,6 +4166,7 @@ async function boot() {
   $("group-rotate-back").onclick = () => { const group = activeGroup(); if (group) rotateSelectedGroup(group.rotation - 90); };
   $("group-rotate-forward").onclick = () => { const group = activeGroup(); if (group) rotateSelectedGroup(group.rotation + 90); };
   $("component-add").onclick = addComponent;
+  $("assembly-folder-add").onclick = addAssemblyFolder;
   $("component-game-modules").onclick = () => revealComponentPanel(modulesPanel, "game-module-panel");
   $("component-attachments").onclick = () => revealComponentPanel(attachmentPanel, "attachment-panel");
   $("component-rename").onclick = () => startComponentRename(renameCandidate());
@@ -4433,7 +4547,7 @@ async function boot() {
   }
   $("project-export").onclick = () => {
     downloadJson(doc(), "-装配图");
-    message(projectBytes(doc()) > MAX_AUTOSAVE_BYTES ? "已保存装配图 · 超出浏览器自动保存上限" : "已保存整张装配图 JSON");
+    message("已保存整张装配图 JSON");
   };
   function savePartJson() {
     if (multiAssemblyIds.length || (selection?.kind === "multiple" && !canGroupMembers(selectedPartIds()))) {

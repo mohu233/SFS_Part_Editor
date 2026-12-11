@@ -36,7 +36,7 @@ export const rcsActivationAreas = module => module?.activationAreas ?? (module?.
 export const ENGINE_GROUP_COLORS = ["#f47777", "#a6dc6d", "#84c6ed", "#f4ca75", "#caabff", "#69d8bc"];
 export const DEFAULT_GIMBAL_ANGLE = 5;
 export const MAX_GIMBAL_ANGLE = 30;
-export const FLAME_STYLES = { frontier: "Frontier 真空尾焰", valiant: "Valiant 尾焰" };
+export const FLAME_STYLES = { frontier: "Frontier 真空尾焰", valiant: "Valiant 尾焰", vacuum: "真空扩散尾焰" };
 export const DEFAULT_FLAME_STYLE = "frontier";
 export const DEFAULT_FLAME_SCALE = 1;
 export const MIN_FLAME_SCALE = .1;

@@ -60,7 +60,8 @@ def append_serialized(builder, identifier, source, fields, nodes=None):
     builder.records[identifier] = fields
 
 
-PLUME_STYLES = {"frontier": "frontier-p2", "valiant": "valiant"}
+VACUUM_STYLE = "vacuum"
+PLUME_STYLES = {"frontier": "frontier-p2", "valiant": "valiant", VACUUM_STYLE: "valiant"}
 ORANGE_ESCAPE_STYLE = "valiant-orange"
 
 # Frontier's warm RGB palette on the Valiant plume and glow. Keep the donor alpha.
@@ -114,6 +115,7 @@ def add_engine_effects(builder, owner, transform, throttle, exhausts, *,
     effects = objects[donor_effects]
     fields = effects.read_typetree()
     source_meshes, source_glows = fields["flameMeshes"], fields["flameGlows"]
+    mesh_ids = {ref["m_PathID"] for ref in source_meshes}
     glow_ids = {ref["m_PathID"] for ref in source_glows}
     shared_by_style = getattr(builder, "_engine_plume_assets", None)
     if shared_by_style is None:
@@ -134,6 +136,10 @@ def add_engine_effects(builder, owner, transform, throttle, exhausts, *,
             x, y, radius, parent = position
             width, length = radius * width_scale, radius * length_scale
             fields.update(m_LocalPosition=xyz(x, y), m_LocalScale=xyz(width, length, width))
+        if style == VACUUM_STYLE and path_id in mesh_ids:
+            # The stock shader opens the jet as the game atmosphere thins.
+            fields["exitPressure"] = 1.0
+            fields["vacuumData"]["additiveBlend"] = 1.0
         if orange_escape and source.type.name == "Material":
             for key, color in fields["m_SavedProperties"]["m_Colors"]:
                 if key in ORANGE_PLUME_COLORS:

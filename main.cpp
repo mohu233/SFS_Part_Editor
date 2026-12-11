@@ -9,6 +9,7 @@ int main(int argc, char *argv[])
     QApplication app(argc, argv);
     app.setOrganizationName(QStringLiteral("SFS"));
     app.setApplicationName(QStringLiteral("SFS Texture Editor"));
+    app.setApplicationVersion(QStringLiteral(QT_STRINGIFY(SFS_EDITOR_VERSION)));
 
     const HRESULT result = CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
     if (FAILED(result)) {

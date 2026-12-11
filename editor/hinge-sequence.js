@@ -30,7 +30,7 @@ export function describeHingeSequence(steps, components) {
   });
 }
 
-export function createHingeSequenceEditor({ getProject, getScope, getAssemblies, selectAssembly, openKeyframes,
+export function createHingeSequenceEditor({ getProject, getScope, getAssemblies, getCanvasSelection, selectAssembly, openKeyframes,
   requestSelection, requestPlacement, saveStep, moveStep, removeStep, preview, previewDraft, onLeaveCapture, onInlineChange }) {
   const $ = (name) => document.getElementById(prefix + name);
   const dialog = $("dialog");
@@ -336,7 +336,10 @@ export function createHingeSequenceEditor({ getProject, getScope, getAssemblies,
     const step = id ? steps().find((item) => item.id === id) : null;
     if (id && !step) return;
     const available = inline && inlineTracks(scope, inline.mode);
+    const selection = inline && !step && inline.mode !== "track" ? getCanvasSelection?.() : undefined;
+    const partIds = selection ? scopeSelection(selection.ids) : [];
     const track = step ? trackFor(step.componentId)
+      : partIds.length ? available.find(item => item.componentId === selection.track?.componentId)
       : inline ? available.find(item => item.componentId === ownerId()) ?? available[0]
       : trackFor(ownerId()) ?? components().map(component => trackFor(component.id)).find(Boolean);
     const componentId = step?.componentId ?? track?.componentId;
@@ -344,7 +347,7 @@ export function createHingeSequenceEditor({ getProject, getScope, getAssemblies,
     const fold = kind === "fold";
     const angleField = fold ? "foldAngle" : "rotation";
     draft = { id: step?.id, componentId, mode: step?.mode ?? (inline?.mode === "track" ? "track" : "angle"),
-      partIds: [...(componentFor(componentId)?.memberIds ?? [])], hinge: null,
+      partIds: partIds.length ? partIds : [...(componentFor(componentId)?.memberIds ?? [])], hinge: null,
       startAngle: String(step?.fromAngle ?? track?.keys[0]?.[angleField] ?? (inline && fold ? 180 : 0)),
       targetAngle: String(step?.toAngle ?? track?.keys.at(-1)?.[angleField] ?? (inline && fold ? 0 : 90)),
       duration: String(step?.duration ?? 1), withPrevious: Boolean(step?.withPrevious) };
@@ -434,22 +437,39 @@ export function createHingeSequenceEditor({ getProject, getScope, getAssemblies,
     }
   }
 
-  function acceptSelection(ids, track) {
-    if (!scope || !draft || (capture !== "box" && capture !== "point")) return false;
-    const usable = [...new Set(ids ?? [])].filter((id) => scope.partIds.has(id));
-    if (!usable.length) return false;
+  function scopeSelection(ids) {
+    return [...new Set(ids ?? [])].filter((id) => scope.partIds.has(id));
+  }
+
+  function setDraftSelection(ids, track) {
     const matches = inline ? inlineTracks(scope, inline.mode).some(item => item.componentId === track?.componentId)
       : scope.componentIds.has(track?.componentId);
     const accepted = matches ? track : undefined;
     const previous = draftType();
     draft.hinge = null;
     draft.componentId = hingeNames[trackType(accepted)] ? accepted.componentId : undefined;
-    draft.partIds = usable;
+    draft.partIds = ids;
     loadShapeSettings(accepted);
     useAngleDefaults(previous);
+  }
+
+  function acceptSelection(ids, track) {
+    if (!scope || !draft || (capture !== "box" && capture !== "point")) return false;
+    const usable = scopeSelection(ids);
+    if (!usable.length) return false;
+    setDraftSelection(usable, track);
     leaveCapture(draftType() ? (draft.mode === "track" ? "duration" : "target-angle") : inline?.mode ?? "rotate");
     status();
     return true;
+  }
+
+  function updateInlineSelection(ids, track) {
+    if (!scope || !inline || !draft || capture || draft.id || draft.mode === "track" || draft.hinge) return;
+    const usable = scopeSelection(ids);
+    if (usable.length !== ids.length || (usable.length === draft.partIds.length &&
+      usable.every(id => draft.partIds.includes(id)))) return;
+    setDraftSelection(usable, track);
+    status();
   }
 
   function acceptHinge(hinge) {
@@ -629,6 +649,7 @@ export function createHingeSequenceEditor({ getProject, getScope, getAssemblies,
   $("draft-preview").onclick = showDraftPreview;
   $("draft-cancel").onclick = discardDraft;
 
-  return { open, close, refresh, startInline, cancelInline, isModeAvailable, acceptSelection, acceptHinge, cancelCapture,
+  return { open, close, refresh, startInline, cancelInline, isModeAvailable, acceptSelection, updateInlineSelection,
+    acceptHinge, cancelCapture,
     get inlineActive() { return Boolean(inline); }, get captureMode() { return capture; }, get ownerId() { return ownerId(); } };
 }

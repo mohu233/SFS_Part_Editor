@@ -2,6 +2,7 @@
 #include "ui_mainwindow.h"
 #include "editorview.h"
 
+#include <QCoreApplication>
 #include <QMenuBar>
 #include <QStatusBar>
 #include <QVBoxLayout>
@@ -11,7 +12,7 @@ MainWindow::MainWindow(QWidget *parent)
     , ui(new Ui::MainWindow)
 {
     ui->setupUi(this);
-    setWindowTitle(tr("SFS 零件编辑器"));
+    setWindowTitle(tr("SFS 零件编辑器 %1").arg(QCoreApplication::applicationVersion()));
     resize(1440, 940);
     ui->menubar->hide();
     ui->statusbar->hide();

@@ -6,8 +6,7 @@ export const LIMIT = 200;
 export const MIN_INTERVAL = .01;
 export const MAX_IMAGE_BYTES = 768 * 1024;
 export const MAX_REFERENCE_BYTES = 1024 * 1024;
-export const MAX_AUTOSAVE_BYTES = 8 * 1024 * 1024;
-export const MAX_PROJECT_PARTS = 500;
+export const MAX_PROJECT_PARTS = 2000;
 export const MAX_STROKE_POINTS = 1024;
 export const MAX_PIPE_BEND = 150;
 export const MAX_PANEL_VERTICES = 300;
@@ -24,6 +23,9 @@ export const tidy = (value) => Math.round(value * 10000) / 10000;
 export const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 export const createId = () => crypto.randomUUID();
 const STORAGE_KEY = "sfs-texture-editor/project-v1";
+const LEGACY_AUTOSAVE_BYTES = 8 * 1024 * 1024;
+const DRAFT_STORE = "drafts";
+const CURRENT_DRAFT = "current";
 const DEFAULT_PIPE_BEND = 45;
 const RAD_PER_DEGREE = Math.PI / 180;
 const PANEL_EPSILON = 1e-9;
@@ -67,6 +69,59 @@ export function createComponent(name, memberIds = [], x = 0, y = 0) {
 function componentRecord(id, name, memberIds, x = 0, y = 0, rotation = 0) {
   return { id, name: label(name, "组件"), memberIds,
     x: number(x, -LIMIT, LIMIT), y: number(y, -LIMIT, LIMIT), rotation: number(rotation, -360, 360) };
+}
+
+export function createAssemblyFolder(project, name) {
+  const folder = { id: createId(), name: label(name, "装配文件夹") };
+  (project.assemblyFolders ??= []).push(folder);
+  return folder;
+}
+
+export function renameAssemblyFolder(project, folderId, name) {
+  const folder = project.assemblyFolders?.find(item => item.id === folderId);
+  const nextName = label(name, "");
+  if (!folder || !nextName) return false;
+  folder.name = nextName;
+  return true;
+}
+
+export function setAssemblyFolderCollapsed(project, folderId, collapsed) {
+  const folder = project.assemblyFolders?.find(item => item.id === folderId);
+  if (!folder || typeof collapsed !== "boolean") return false;
+  if (collapsed) folder.collapsed = true;
+  else delete folder.collapsed;
+  return true;
+}
+
+export function setAssemblyFolderHidden(project, folderId, hidden) {
+  const folder = project.assemblyFolders?.find(item => item.id === folderId);
+  if (!folder || typeof hidden !== "boolean") return false;
+  if (hidden) folder.hidden = true;
+  else delete folder.hidden;
+  return true;
+}
+
+export function removeAssemblyFolder(project, folderId) {
+  const folders = project.assemblyFolders ?? [];
+  const remaining = folders.filter(folder => folder.id !== folderId);
+  if (remaining.length === folders.length) return false;
+  if (remaining.length) project.assemblyFolders = remaining;
+  else delete project.assemblyFolders;
+  for (const component of project.components ?? []) {
+    if (component.folderId === folderId) delete component.folderId;
+  }
+  return true;
+}
+
+export function setAssemblyFolder(project, componentId, folderId = null) {
+  const component = project.components?.find(item => item.id === componentId);
+  if (!component || component.parentId != null) return false;
+  if (folderId === null) delete component.folderId;
+  else {
+    if (!project.assemblyFolders?.some(folder => folder.id === folderId)) return false;
+    component.folderId = folderId;
+  }
+  return true;
 }
 
 function splitLayers(parts, matches) {
@@ -255,8 +310,10 @@ export function componentSubtree(project, component) {
 
 export function hiddenComponentIds(project) {
   const components = project.components ?? [];
-  const hidden = componentDescendants(components, components.filter(component => component.hidden === true));
-  return new Set(hidden.map(({ id }) => id));
+  const hiddenFolders = new Set((project.assemblyFolders ?? []).filter(folder => folder.hidden === true).map(folder => folder.id));
+  const roots = components.filter(component => component.hidden === true ||
+    (component.parentId == null && hiddenFolders.has(component.folderId)));
+  return new Set(roots.length ? componentDescendants(components, roots).map(({ id }) => id) : []);
 }
 
 export function animatedComponentOwners(project, animation = project.animation) {
@@ -336,6 +393,7 @@ export function setComponentParents(project, ids, parentId = null) {
   for (const component of changed) {
     if (parentId === null) delete component.parentId;
     else component.parentId = parentId;
+    delete component.folderId;
   }
   return true;
 }
@@ -725,10 +783,6 @@ export function rotatePartSelection(project, ids, pivot, deltaDegrees, component
 }
 
 // Web Storage stores UTF-16 strings. Include the existing key in the payload budget.
-export function projectBytes(project) {
-  return storageBytes(JSON.stringify(project));
-}
-
 function number(value, min, max) {
   if (typeof value !== "number" || !Number.isFinite(value) || value < min || value > max) {
     throw new Error("项目坐标或尺寸超出范围");
@@ -1244,10 +1298,34 @@ function normalizePackGeometry(raw) {
         height: number(box?.height, .05, LIMIT) })),
     };
   }
-  for (const [field, min, max] of [["bodySort", -16, 16], ["fairingExteriorSort", 0, 128]]) {
+  for (const [field, min, max] of [["bodySort", -16, 16], ["fairingExteriorSort", 0, 128], ["foregroundSort", 0, 128]]) {
     if (raw[field] === undefined) continue;
     if (!Number.isInteger(raw[field])) throw new Error("Pack 显示图层无效");
     result[field] = number(raw[field], min, max);
+  }
+  if (raw.foregroundPartIds !== undefined) {
+    const ids = raw.foregroundPartIds;
+    if (!Array.isArray(ids) || ids.length > MAX_PROJECT_PARTS || ids.some(id => typeof id !== "string") ||
+        new Set(ids).size !== ids.length) throw new Error("Pack 前景零件列表无效");
+    result.foregroundPartIds = [...ids];
+  }
+  if (raw.motionControls !== undefined) {
+    if (!Array.isArray(raw.motionControls) || raw.motionControls.length > 16) throw new Error("Pack 动画控制列表无效");
+    const assigned = new Set();
+    const ids = new Set();
+    result.motionControls = raw.motionControls.map(control => {
+      const { id, name, trackIds, zones } = control ?? {};
+      if (typeof id !== "string" || !/^[a-z][a-z0-9_]{0,31}$/.test(id) || ids.has(id) ||
+          !Array.isArray(trackIds) || !trackIds.length || !Array.isArray(zones) || !zones.length || zones.length > 16) {
+        throw new Error("Pack 动画控制设置无效");
+      }
+      ids.add(id);
+      for (const trackId of trackIds) {
+        if (typeof trackId !== "string" || assigned.has(trackId)) throw new Error("动画轨道只能分配给一个控制区域");
+        assigned.add(trackId);
+      }
+      return { id, name: label(name, id), trackIds: [...trackIds], zones: zones.map(polygon) };
+    });
   }
   if (raw.skipBuildCollider !== undefined) {
     if (typeof raw.skipBuildCollider !== "boolean") throw new Error("Pack 建造碰撞设置无效");
@@ -1296,6 +1374,26 @@ function normalizeComponents(raw, project, source, getId) {
     }
   }
   return components;
+}
+
+function importAssemblyFolders(raw, project, getId) {
+  if (!Array.isArray(raw.assemblyFolders)) throw new Error("装配文件夹列表无效");
+  const folderIds = new Map();
+  const folders = raw.assemblyFolders.map(folder => {
+    if (!folder || typeof folder !== "object" || Array.isArray(folder)) throw new Error("装配文件夹无效");
+    const id = getId(folder.id);
+    if (typeof folder.id === "string" && folder.id.trim() && folder.id.length <= 128 && !folderIds.has(folder.id)) {
+      folderIds.set(folder.id, id);
+    }
+    return { id, name: label(folder.name, "装配文件夹"),
+      ...(folder.collapsed === true ? { collapsed: true } : {}),
+      ...(folder.hidden === true ? { hidden: true } : {}) };
+  });
+  if (folders.length) project.assemblyFolders = folders;
+  for (const [index, component] of (project.components ?? []).entries()) {
+    const folderId = folderIds.get(raw.components[index].folderId);
+    if (component.parentId == null && folderId !== undefined) component.folderId = folderId;
+  }
 }
 
 function normalizeMaterial(raw, base, catalog) {
@@ -1441,6 +1539,7 @@ export function importProject(raw, catalog) {
     const components = normalizeComponents(raw.components, project, source, getId);
     if (components.length) project.components = components;
   }
+  if (raw.version === 2 && raw.assemblyFolders !== undefined) importAssemblyFolders(raw, project, getId);
   if (raw.version === 2 && raw.animation !== undefined) {
     project.animation = normalizeAnimation(raw.animation, project.components ?? []);
     effectiveAnimation(project);
@@ -1453,17 +1552,54 @@ export function importProject(raw, catalog) {
   return project;
 }
 
-export function makeHistory(catalog, notify) {
+function openDraftDatabase() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(STORAGE_KEY, 1);
+    request.onupgradeneeded = () => request.result.createObjectStore(DRAFT_STORE);
+    request.onsuccess = () => {
+      const database = request.result;
+      database.onversionchange = () => database.close();
+      resolve(database);
+    };
+    request.onerror = () => reject(request.error);
+  });
+}
+
+function readDraft(database) {
+  return new Promise((resolve, reject) => {
+    const request = database.transaction(DRAFT_STORE).objectStore(DRAFT_STORE).get(CURRENT_DRAFT);
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+function writeDraft(database, serialized) {
+  return new Promise((resolve, reject) => {
+    const transaction = database.transaction(DRAFT_STORE, "readwrite", { durability: "strict" });
+    transaction.oncomplete = resolve;
+    transaction.onabort = () => reject(transaction.error);
+    transaction.objectStore(DRAFT_STORE).put(serialized, CURRENT_DRAFT);
+  });
+}
+
+export async function makeHistory(catalog, notify) {
   let project = newProject(catalog);
   const undo = [], redo = [];
+  const database = await openDraftDatabase().catch(() => undefined);
   let saveProblem = null;
   const reportSaveProblem = (message) => {
     if (saveProblem !== message) notify(message);
     saveProblem = message;
   };
   const save = (serialized = JSON.stringify(project)) => {
-    if (storageBytes(serialized) > MAX_AUTOSAVE_BYTES) {
-      reportSaveProblem(`项目超过 ${MAX_AUTOSAVE_BYTES / (1024 * 1024)} MiB 自动保存上限，请导出 JSON 项目`);
+    if (database) {
+      writeDraft(database, serialized).then(() => { saveProblem = null; }, () => {
+        reportSaveProblem("项目自动保存失败，请导出 JSON 项目");
+      });
+      return;
+    }
+    if (storageBytes(serialized) > LEGACY_AUTOSAVE_BYTES) {
+      reportSaveProblem("项目超过备用自动保存容量，请导出 JSON 项目");
       return;
     }
     try {
@@ -1474,11 +1610,12 @@ export function makeHistory(catalog, notify) {
     }
   };
   try {
-    const stored = localStorage.getItem(STORAGE_KEY);
+    const storedDraft = database ? await readDraft(database) : undefined;
+    const stored = storedDraft ?? localStorage.getItem(STORAGE_KEY);
     if (stored) {
       const previous = JSON.parse(stored);
       project = importProject(previous, catalog);
-      if (previous.version === 1) save();
+      if (previous.version === 1 || (database && storedDraft === undefined)) save();
     }
   } catch {
     notify("上次项目无法恢复，已打开油箱模板");

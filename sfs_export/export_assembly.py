@@ -4,6 +4,7 @@ from copy import copy
 from dataclasses import dataclass, replace
 from hashlib import sha256
 import math
+import re
 
 import UnityPy
 from UnityPy.helpers.TypeTreeNode import TypeTreeNode
@@ -61,6 +62,24 @@ class RecoveryContact:
     boxes: tuple[tuple[float, float, float, float, float], ...]
     deploy_at: float | None
     mount_only: bool
+    motion_control_id: str | None = None
+
+
+@dataclass(frozen=True)
+class MotionControl:
+    id: str
+    label: str
+    track_indices: tuple[int, ...]
+    duration: float
+    zones: tuple[list[Position], ...]
+
+    @property
+    def action(self):
+        return f"motion:{self.id}"
+
+    @property
+    def variable_prefix(self):
+        return f"motion_{self.id}"
 
 
 @dataclass
@@ -86,6 +105,7 @@ class Assembly:
     separator_activated_by_les: bool = False
     skip_build_collider: bool = False
     recovery_contact: RecoveryContact | None = None
+    motion_controls: tuple[MotionControl, ...] = ()
 
     @property
     def body_order(self):
@@ -134,7 +154,7 @@ def recovery_contact(raw, origin_x, origin_y, tracks):
         height = number(box.get("height"), "recoveryContact.box.height", positive=True)
         angle = math.radians(number(box.get("rotation", 0), "recoveryContact.box.rotation"))
         contacts.append((x - origin_x, y - origin_y, width, height, angle))
-    return RecoveryContact(role, tuple(contacts), deploy_at, mount_only)
+    return RecoveryContact(role, tuple(contacts), deploy_at, mount_only, raw.get("motionControlId"))
 
 
 def config_point(config, path, default):
@@ -599,6 +619,33 @@ def activation_outlines(geometry, path, x, y):
     return (outline(geometry, path, x, y),)
 
 
+def motion_controls(raw, track_count, x, y):
+    if not isinstance(raw, list) or len(raw) > 16:
+        raise InvalidProject("motionControls must contain at most 16 groups.")
+    if not raw:
+        return ()
+    controls, ids, assigned = [], set(), set()
+    for index, item in enumerate(raw):
+        path = f"motionControls[{index}]"
+        item = record(item, path)
+        key = item.get("id")
+        if not isinstance(key, str) or not re.fullmatch(r"[a-z][a-z0-9_]{0,31}", key) or key in ids:
+            raise InvalidProject(f"{path}.id must identify a distinct motion control.")
+        indices = item.get("trackIndices")
+        if (not isinstance(indices, list) or not indices or
+                any(type(i) is not int or not 0 <= i < track_count or i in assigned for i in indices) or
+                len(set(indices)) != len(indices)):
+            raise InvalidProject(f"{path}.trackIndices must reference distinct unassigned tracks.")
+        ids.add(key)
+        assigned.update(indices)
+        controls.append(MotionControl(key, name(item.get("name", key), path + ".name"), tuple(indices),
+                                      number(item.get("duration"), path + ".duration", positive=True),
+                                      activation_outlines(item.get("zones"), path + ".zones", x, y)))
+    if len(assigned) != track_count:
+        raise InvalidProject("Every exported track must belong to one motion control.")
+    return tuple(controls)
+
+
 def engine_group_action(group_id):
     return f"engine:{group_id}"
 
@@ -898,6 +945,10 @@ def normalize_part(raw, ppu):
     if track_objects:
         clickable.add("solar")
     activation = activation_polygons(raw, systems, clickable, x, y)
+    controls = motion_controls(raw.get("motionControls", []), len(track_objects), x, y)
+    if controls and "solar" in activation:
+        raise InvalidProject("With independent motion controls, set click areas on each control.")
+    activation.update((control.action, ActivationAreas(polygons=control.zones)) for control in controls)
     if split_fairing is not None and activation.get("fairing", ActivationAreas(whole_part=True)).whole_part:
         # The hollow collision walls leave the visible center uncovered by normal click geometry.
         activation["fairing"] = ActivationAreas(polygons=(alpha_polygon(fairing.exterior),))
@@ -921,6 +972,10 @@ def normalize_part(raw, ppu):
         trimmed = trimmed_build_outline(shape, rails, normals) if normals else None
         return [rotate(point, frame_angle) for point in trimmed] if trimmed else None
 
+    contact = recovery_contact(raw.get("recoveryContact"), x, y, track_objects)
+    if contact and contact.role == "hook" and (contact.motion_control_id is not None or controls):
+        if not any(control.id == contact.motion_control_id for control in controls):
+            raise InvalidProject("Hook contact needs to follow its independent motion control.")
     return Assembly(part_id, Project(title, duration, ppu, body, track_objects), mass, polygon, native,
                     activation, layers, frame_angle, snap_points, structural_edges, separator_edge, build_mask(polygon),
                     fairing_artwork=fairing, foreground_artwork=foreground, foreground_sort=foreground_sort,
@@ -928,7 +983,7 @@ def normalize_part(raw, ppu):
                     collision_pieces=tuple(CollisionPiece(piece, build_mask(piece)) for piece in pieces),
                     fairing_exterior_sort=fairing_sort, separator_activated_by_les=separator_activated_by_les,
                     skip_build_collider=skip_build_collider,
-                    recovery_contact=recovery_contact(raw.get("recoveryContact"), x, y, track_objects))
+                    recovery_contact=contact, motion_controls=controls)
 
 
 def use_event(module, method):
@@ -1119,7 +1174,7 @@ class AssemblyPack(SolarPack):
         self.draw_sprite(sprite_owner, layer.art.image, layer_name, ppu, material, sort=layer.order)
 
     def add_solar(self, owner, transform, variables, art, material, prefix, sort_offset=0,
-                  click_polygons=None, recovery_motion=()):
+                  click_polygons=None, recovery_motion=(), control=None):
         sprite_names = (f"{prefix}_wing_{index}" for index in range(1, len(art.tracks) + 1))
         def track_click(sprite_owner, track, frames):
             polygon = alpha_polygon(track.art, allow_empty=True)
@@ -1142,10 +1197,12 @@ class AssemblyPack(SolarPack):
         motion = self.add_tracks_motion(art.tracks, transform, art.ppu, material, sprite_names, sort_offset,
                                         track_click if click_polygons is not None else None)
         motion.extend(recovery_motion)
-        animator=self.mono("MoveModule",owner,time=reference(0.,variables,"solar_position"),
-                           targetTime=reference(0.,variables,"solar_target"),animationTime=art.duration,
+        variable_prefix = control.variable_prefix if control else "solar"
+        animator=self.mono("MoveModule",owner,time=reference(0.,variables,variable_prefix + "_position"),
+                           targetTime=reference(0.,variables,variable_prefix + "_target"),animationTime=art.duration,
                            unscaledTime=0,animationElements=motion)
-        toggle=self.mono("ToggleModule",owner,label=label("展开 / 收起太阳翼"),state=pointer(animator))
+        name = control.label if control else "太阳翼"
+        toggle=self.mono("ToggleModule",owner,label=label(f"展开 / 收起{name}"),state=pointer(animator))
         self.attach(owner,animator,toggle)
         return event(animator,"Toggle")
 
@@ -1193,7 +1250,10 @@ class AssemblyPack(SolarPack):
             recovery_motion = self.add_recovery_contacts(art_transform, assembly.recovery_contact)
         saved=[]
         solar_hits = []
-        if art.tracks:
+        if assembly.motion_controls:
+            for control in assembly.motion_controls:
+                saved.extend(saved_double(control.variable_prefix + suffix, 0.) for suffix in ("_position", "_target"))
+        elif art.tracks:
             saved.extend((saved_double("solar_position",0.),saved_double("solar_target",0.)))
         if "parachute" in systems:
             saved.extend((saved_double("chute_state",0.),saved_double("chute_target",0.)))
@@ -1249,10 +1309,21 @@ class AssemblyPack(SolarPack):
                 track_layers = sum(1 + len(track.side_faces) for track in art.tracks)
                 front_order = assembly.foreground_order if assembly.foreground_artwork else assembly.fairing_exterior_sort
                 sort_offset = track_layers + 1 + max(highest_layer, front_order)
-            solar = assembly.activation.get("solar")
-            enabled = {"click_polygons": solar_hits} if solar and solar.whole_part else {}
-            actions["solar"] = [self.add_solar(owner, art_transform, variables, art, material, prefix, sort_offset,
-                                                recovery_motion=recovery_motion, **enabled)]
+            if assembly.motion_controls:
+                remaining_layers = sum(1 + len(track.side_faces) for track in art.tracks)
+                for control in assembly.motion_controls:
+                    tracks = tuple(art.tracks[index] for index in control.track_indices)
+                    remaining_layers -= sum(1 + len(track.side_faces) for track in tracks)
+                    contact = assembly.recovery_contact
+                    hook_motion = recovery_motion if contact and contact.motion_control_id == control.id else ()
+                    actions[control.action] = [self.add_solar(owner, art_transform, variables,
+                        replace(art, tracks=tracks, duration=control.duration), material, prefix + "_" + control.id,
+                        sort_offset - remaining_layers, recovery_motion=hook_motion, control=control)]
+            else:
+                solar = assembly.activation.get("solar")
+                enabled = {"click_polygons": solar_hits} if solar and solar.whole_part else {}
+                actions["solar"] = [self.add_solar(owner, art_transform, variables, art, material, prefix, sort_offset,
+                                                    recovery_motion=recovery_motion, **enabled)]
         if "separator" in systems:
             _, detach = self.add_detachment_surface(art_owner, variables, *systems["separator"], show=True,
                                                     edge=assembly.separator_edge,
@@ -1301,7 +1372,9 @@ class AssemblyPack(SolarPack):
                          ("heatShield","防热底板")):
             if key in systems:
                 functionality.append(text)
-        if art.tracks:
+        if assembly.motion_controls:
+            functionality.extend(f"点击{control.label}独立展开或收起" for control in assembly.motion_controls)
+        elif art.tracks:
             functionality.append("点击展开或收起")
         center = rotate(envelope([vertex for piece in assembly.hulls for vertex in piece.polygon]).center,
                         assembly.frame_angle)
@@ -1354,7 +1427,8 @@ class AssemblyPack(SolarPack):
             zones.append({"polygons": [pointer(shape) for shape in solar_hits], "onPartUsed": calls(*actions["solar"])})
         # The explicit click regions govern mouse clicks. Staging retains ordinary actions.
         staging = calls(*(event for kind, events in actions.items()
-                          if kind not in ("docking", "escapeTower") for event in events))
+                          if kind not in ("docking", "escapeTower") and not kind.startswith("motion:")
+                          for event in events))
         activation = self.mono("ActivationZoneModule", owner, activationZones=zones,
                                onPartUsed_Default=fallback, overwriteOnStage=1, onPartUsed_Staging=staging)
         self.attach(owner, activation)
@@ -1391,7 +1465,7 @@ def verify(payload, assemblies, export_id):
                 density = artwork_densities.get("AssemblyPart_" + part_key)
                 if role == "canopy":
                     density = 64.
-                elif role.startswith("wing_") and "_side_" in role:
+                elif re.fullmatch(r"(?:[a-z][a-z0-9_]{0,31}_)?wing_\d+_side_\d+", role):
                     # Extruded faces use a single texel transformed to the face dimensions.
                     density = 1.
                 if density is not None and not math.isclose(
@@ -1498,12 +1572,14 @@ def verify(payload, assemblies, export_id):
             expected_children = count if count > 1 else 0
             if len(hinge["m_Children"]) != expected_children:
                 raise ValueError("Parachute has the wrong number of canopy mounts.")
-        if assembly.art.tracks and not any(len(move["animationElements"])>=4*len(assembly.art.tracks)
+        if assembly.art.tracks and not assembly.motion_controls and not any(len(move["animationElements"])>=4*len(assembly.art.tracks)
                                           for move in modules["MoveModule"]):
             raise ValueError("Solar sequence lost native animation elements.")
         if "ActivationZoneModule" in modules:
             activation = modules["ActivationZoneModule"][0]
             verify_activation_areas(objects, owner, activation, assembly, fairing_mount=split_mount)
+            if assembly.motion_controls:
+                verify_motion_controls(objects, activation, assembly)
             if "escapeTower" in assembly.systems:
                 verify_escape_actions(objects, art_owner, activation, assembly)
             if engine_groups := assembly.systems.get("engine", {}).get("groups"):
@@ -1539,6 +1615,28 @@ def verify_escape_actions(objects, owner, activation, assembly):
     fallback = events(activation["onPartUsed_Default"])
     if green[0] not in stage or any(call in (*red, green[0]) for call in fallback) or any(call in red for call in stage):
         raise ValueError("A tower click action unexpectedly changed default or staging behavior.")
+
+
+def verify_motion_controls(objects, activation, assembly):
+    def calls_from(container):
+        return container["m_PersistentCalls"]["m_Calls"]
+
+    custom = [kind for kind, area in assembly_activation(assembly).items() if not area.whole_part]
+    zones = dict(zip(custom, activation["activationZones"]))
+    stage_targets = {call["m_Target"]["m_PathID"] for call in calls_from(activation["onPartUsed_Staging"])}
+    targets = set()
+    for control in assembly.motion_controls:
+        call, = calls_from(zones[control.action]["onPartUsed"])
+        target = call["m_Target"]["m_PathID"]
+        move = objects[target].read_typetree()
+        prefix = control.variable_prefix
+        if (call["m_MethodName"] != "Toggle" or target in targets or target in stage_targets or
+                move["time"]["variableName"] != prefix + "_position" or
+                move["targetTime"]["variableName"] != prefix + "_target" or
+                not math.isclose(move["animationTime"], control.duration, abs_tol=1e-6) or
+                len(move["animationElements"]) < 4 * len(control.track_indices)):
+            raise ValueError("Independent motion controls lost a track, state, or isolated click action.")
+        targets.add(target)
 
 
 def verify_activation_areas(objects, owner, module, assembly, *, fairing_mount=None):

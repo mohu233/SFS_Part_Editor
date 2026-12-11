@@ -5,7 +5,7 @@ nozzle's straight pose, centered along the top edge of a transparent image.
 """
 
 import argparse
-from math import exp
+from math import exp, sqrt
 from pathlib import Path
 import sys
 
@@ -15,7 +15,7 @@ from UnityPy.helpers.MeshHelper import MeshHandler
 
 EXPORTER = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(EXPORTER))
-from engine_assets import PLUME_STYLES, engine_donor
+from engine_assets import PLUME_STYLES, VACUUM_STYLE, engine_donor
 
 SIZE = (96, 256)
 
@@ -94,6 +94,19 @@ def preview(style):
             turbulence = settings["_Turbulence"] * .25
             density = mask * (.85 + turbulence * (noise.getpixel((x, y)) / 255 - .5)) * (1 - .24 * stage)
             pixels[x, y] = (*[round(max(0.,min(1.,value)) * 255) for value in rgb], round(density * 255))
+    return vacuum_preview(result) if style == VACUUM_STYLE else result
+
+
+def vacuum_preview(flame):
+    """Shape the static editor preview like the game plume in thin atmosphere."""
+    width, height = flame.size
+    result = Image.new("RGBA", (width, height))
+    for y in range(height):
+        progress = y / (height - 1)
+        envelope = 0.28 + 0.78 * sqrt(progress)
+        row_width = min(width, round(width * envelope))
+        row = flame.crop((0, y, width, y + 1)).resize((row_width, 1), Image.Resampling.BICUBIC)
+        result.paste(row, ((width - row_width) // 2, y))
     return result
 
 
