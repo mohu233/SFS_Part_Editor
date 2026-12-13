@@ -33,6 +33,8 @@ export const MAX_ENGINE_GROUPS = 16;
 export const MAX_ENGINE_GROUP_ZONES = 16;
 export const MAX_RCS_ACTIVATION_AREAS = 16;
 export const rcsActivationAreas = module => module?.activationAreas ?? (module?.activation ? [module.activation] : []);
+export const rcsActivationMirrors = module =>
+  module?.activationAreaMirrors ?? (!module?.activationAreas && module?.activation ? [0] : []);
 export const ENGINE_GROUP_COLORS = ["#f47777", "#a6dc6d", "#84c6ed", "#f4ca75", "#caabff", "#69d8bc"];
 export const DEFAULT_GIMBAL_ANGLE = 5;
 export const MAX_GIMBAL_ANGLE = 30;
@@ -269,7 +271,8 @@ export function normalizeGameModule(kind, raw = {}) {
   // Keep the drafted click area when jettison is temporarily turned off.
   if (gameModuleDefinitions[kind].interactive) {
     if (raw.activationMode !== undefined) {
-      if (raw.activationMode !== "whole" && raw.activationMode !== "custom") {
+      if (raw.activationMode !== "whole" && raw.activationMode !== "custom" &&
+          !(kind === "docking" && raw.activationMode === "edge")) {
         throw new Error("点击范围模式无效");
       }
       module.activationMode = raw.activationMode;
@@ -327,6 +330,14 @@ export function normalizeGameModule(kind, raw = {}) {
         throw new Error("姿控喷口激活区列表无效");
       }
       if (raw.activationAreas.length) module.activationAreas = raw.activationAreas.map(normalizeActivation);
+    }
+    if (raw.activationAreaMirrors !== undefined) {
+      const count = module.activationAreas?.length ?? 0;
+      if (!Array.isArray(raw.activationAreaMirrors) || raw.activationAreaMirrors.length > count ||
+          raw.activationAreaMirrors.some(index => !Number.isInteger(index) || index < 0 || index >= count)) {
+        throw new Error("姿控喷口激活区镜像列表无效");
+      }
+      if (raw.activationAreaMirrors.length) module.activationAreaMirrors = [...new Set(raw.activationAreaMirrors)].sort((a, b) => a - b);
     }
   }
   if (kind === "escapeTower") {

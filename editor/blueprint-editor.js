@@ -171,6 +171,7 @@ function makeBlueprintEditor() {
   let pickedShown = [];
   const past = [];
   const future = [];
+  const blueprintFields = new WeakMap();
   const openedGroups = new Set(["N", "B", "T"]);
   const artworkStore = createBlueprintArtStore();
   const catalogList = $("bp-catalog");
@@ -258,7 +259,7 @@ function makeBlueprintEditor() {
       const rows = blueprintStageRows(blueprint);
       const at = rows.findIndex(row => row.index === index);
       const target = at >= 0 ? rows[at + delta] : undefined;
-      if (target) change(() => moveBlueprintStage(blueprint, index, target.index), "已调整分离顺序。");
+      if (target && change(() => moveBlueprintStage(blueprint, index, target.index), "已调整分离顺序。")) return target.index;
     },
     onSelectPart(index) { select(index); },
   });
@@ -744,7 +745,7 @@ function makeBlueprintEditor() {
 
   function moveOrRotate(changes) {
     const part = selectedPart();
-    if (part) change(() => setBlueprintPartTransform(part, changes));
+    return Boolean(part && change(() => setBlueprintPartTransform(part, changes)));
   }
 
   function stepAngle(amount) {
@@ -862,6 +863,12 @@ function makeBlueprintEditor() {
     pickedShown = selection;
   }
 
+  function bindBlueprintField(input, commit) {
+    const apply = () => commit(input);
+    blueprintFields.set(input, apply);
+    input.addEventListener("change", apply);
+  }
+
   function parameterInput(part, group, key, value) {
     const input = node("input", undefined, "bp-param-input");
     input.setAttribute("aria-label", group + "." + key);
@@ -874,15 +881,15 @@ function makeBlueprintEditor() {
       input.spellcheck = false;
       input.value = String(value);
     }
-    input.addEventListener("change", () => {
+    bindBlueprintField(input, () => {
       const next = input.type === "checkbox" ? input.checked :
         input.type === "number" ? input.valueAsNumber : input.value;
       if (input.type === "number" && !Number.isFinite(next)) {
         input.value = String(value);
         status("请输入有效数字。");
-        return;
+        return false;
       }
-      if (next !== value) change(() => { part[group][key] = next; });
+      return next === value || change(() => { part[group][key] = next; });
     });
     return input;
   }
@@ -1047,6 +1054,8 @@ function makeBlueprintEditor() {
 
   function exportBlueprint() {
     if (exportId) return;
+    const commit = blueprintFields.get(document.activeElement);
+    if (commit && !commit()) return;
     let payload;
     try { payload = blueprintPayload(); }
     catch (error) { status("导出失败：" + error.message); return; }
@@ -1121,7 +1130,7 @@ function makeBlueprintEditor() {
   $("bp-export").addEventListener("click", exportBlueprint);
   const adb = createBlueprintAdb({ payload: blueprintPayload, native, onStatus: status });
   $("bp-adb-open").addEventListener("click", () => adb.open());
-  $("bp-name").addEventListener("change", (event) => change(() => { name = event.target.value; }));
+  bindBlueprintField($("bp-name"), input => input.value === name || change(() => { name = input.value; }));
   $("bp-undo").addEventListener("click", () => stepHistory(false));
   $("bp-redo").addEventListener("click", () => stepHistory(true));
   $("bp-out").addEventListener("click", () => view.zoom(1 / 1.25));
@@ -1160,10 +1169,15 @@ function makeBlueprintEditor() {
   $("bp-json-dialog").querySelector("form").addEventListener("submit", applyJson);
   $("bp-json-close").addEventListener("click", () => $("bp-json-dialog").close());
   for (const [id, field] of Object.entries(transformFields)) {
-    $(id).addEventListener("change", (event) => {
-      const value = event.target.valueAsNumber;
-      if (Number.isFinite(value)) moveOrRotate({ [field]: value });
-      else { refresh(false); status("请输入有效数字。"); }
+    bindBlueprintField($(id), input => {
+      const value = input.valueAsNumber;
+      if (Number.isFinite(value)) {
+        const part = selectedPart();
+        return (part && blueprintPartTransform(part)[field] === value) || moveOrRotate({ [field]: value });
+      }
+      refresh(false);
+      status("请输入有效数字。");
+      return false;
     });
   }
   native?.addEventListener("message", ({ data }) => {

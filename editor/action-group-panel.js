@@ -173,7 +173,10 @@ export function createActionGroupPanel({ editor, getOwner, getScope, getTrack, p
   });
   $("preview").onclick = () => preview(ownerId);
   panel.addEventListener("dock-panel-toggle", ({ detail: { open } }) => {
-    if (!open) close();
+    if (!open) {
+      showPicker(false);
+      editor.cancelCapture();
+    }
     refresh();
   });
   panel.addEventListener("keydown", event => {

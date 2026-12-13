@@ -214,7 +214,7 @@ QString profileDirectory()
         : QDir(directory).absolutePath();
 }
 
-void saveDownload(QWidget *parent, ICoreWebView2DownloadStartingEventArgs *args)
+QString chooseDownloadPath(QWidget *parent, ICoreWebView2DownloadStartingEventArgs *args)
 {
     const QString proposed = readString([args](auto text) { return args->get_ResultFilePath(text); });
     const QString suffix = QFileInfo(proposed).suffix().toLower();
@@ -222,12 +222,7 @@ void saveDownload(QWidget *parent, ICoreWebView2DownloadStartingEventArgs *args)
         : suffix == QStringLiteral("json") ? QObject::tr("JSON 文件 (*.json)")
         : suffix == QStringLiteral("txt") ? QObject::tr("文本文档 (*.txt)")
         : QObject::tr("所有文件 (*)");
-    const QString path = QFileDialog::getSaveFileName(parent, QObject::tr("保存文件"),
-        proposed, filter);
-    if (path.isEmpty())
-        args->put_Cancel(TRUE);
-    else
-        args->put_ResultFilePath(QDir::toNativeSeparators(path).toStdWString().c_str());
+    return QFileDialog::getSaveFileName(parent, QObject::tr("保存文件"), proposed, filter);
 }
 }
 
@@ -665,10 +660,50 @@ void EditorView::start()
                     const ComPtr<ICoreWebView2DownloadStartingEventArgs> retained(args);
                     // File dialogs run after the WebView2 callback returns.
                     QTimer::singleShot(0, QCoreApplication::instance(), [self, retained, deferral] {
-                        if (self)
-                            saveDownload(self.data(), retained.Get());
-                        else
+                        ComPtr<ICoreWebView2DownloadOperation> operation;
+                        if (!self || FAILED(retained->get_DownloadOperation(operation.GetAddressOf()))) {
                             retained->put_Cancel(TRUE);
+                            deferral->Complete();
+                            return;
+                        }
+                        const QString url = readString([&operation](auto text) { return operation->get_Uri(text); });
+                        const auto report = [self, url](bool ok, const QString &message, bool canceled = false) {
+                            if (self)
+                                self->exportResult(QStringLiteral("editor-download-result"), url, ok, message, canceled);
+                        };
+                        const QString path = chooseDownloadPath(self.data(), retained.Get());
+                        if (path.isEmpty()) {
+                            retained->put_Cancel(TRUE);
+                            report(false, {}, true);
+                            deferral->Complete();
+                            return;
+                        }
+
+                        const auto stateToken = std::make_shared<EventRegistrationToken>();
+                        const auto watch = callback<ICoreWebView2StateChangedEventHandler>(
+                            L"{81336594-7ede-4ba9-bf71-acf0a95b58dd}",
+                            [report, stateToken](ICoreWebView2DownloadOperation *sender, IUnknown *) {
+                                COREWEBVIEW2_DOWNLOAD_STATE state;
+                                if (FAILED(sender->get_State(&state)) || state == COREWEBVIEW2_DOWNLOAD_STATE_IN_PROGRESS)
+                                    return S_OK;
+
+                                const ComPtr<ICoreWebView2DownloadOperation> finished(sender);
+                                QTimer::singleShot(0, QCoreApplication::instance(), [finished, stateToken] {
+                                    finished->remove_StateChanged(*stateToken);
+                                });
+                                COREWEBVIEW2_DOWNLOAD_INTERRUPT_REASON reason = COREWEBVIEW2_DOWNLOAD_INTERRUPT_REASON_NONE;
+                                if (state == COREWEBVIEW2_DOWNLOAD_STATE_INTERRUPTED)
+                                    sender->get_InterruptReason(&reason);
+                                const bool ok = state == COREWEBVIEW2_DOWNLOAD_STATE_COMPLETED;
+                                report(ok, ok ? QString() : tr("无法写入文件，请检查目标路径和权限。"),
+                                       reason == COREWEBVIEW2_DOWNLOAD_INTERRUPT_REASON_USER_CANCELED);
+                                return S_OK;
+                            });
+                        if (FAILED(retained->put_ResultFilePath(QDir::toNativeSeparators(path).toStdWString().c_str()))
+                            || FAILED(operation->add_StateChanged(watch.Get(), stateToken.get()))) {
+                            retained->put_Cancel(TRUE);
+                            report(false, tr("无法开始保存文件。"));
+                        }
                         deferral->Complete();
                     });
                     return S_OK;

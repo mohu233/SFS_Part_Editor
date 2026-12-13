@@ -1,4 +1,5 @@
 import { DEFAULT_HINGE_EXTRUSION, trackAngleRange } from "./solar-model.js";
+import { setDockPanelOpen } from "./mod-dock-panels.js";
 
 const prefix = "hinge-sequence-";
 const hingeNames = { rotate: "旋转锚点", fold: "翻折线", parallelogram: "平行四边形", move: "移动" };
@@ -267,6 +268,7 @@ export function createHingeSequenceEditor({ getProject, getScope, getAssemblies,
 
   function open({ stepId } = {}) {
     if (inline) {
+      setDockPanelOpen(inline.host.closest("[data-dock-panel]"), true);
       if (!capture) focusDraft();
       return;
     }

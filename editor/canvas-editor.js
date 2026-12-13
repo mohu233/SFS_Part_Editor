@@ -1,5 +1,5 @@
 import { barePipeTip, bendPoint, captureGroup, capturePartSelection, clamp, createId, dockingEdges, isFairingArtwork, LIMIT, markedFairingIds, MAX_STROKE_POINTS, MIN_INTERVAL, mirrorFrame, moveGroup, movePartSelection,
-  movePanelVertex, panelBounds, panelMaskContains, partContour, partInstances, pipeBend, pipeBendLimit, pipeEndCap, profileWidth, rotateGroup, signedAngle, tidy,
+  movePanelVertex, panelArea, panelBounds, panelMaskContains, partContour, partInstances, pipeBend, pipeBendLimit, pipeEndCap, profileWidth, rotateGroup, signedAngle, tidy,
   unbendPoint, updateStation } from "./project.js";
 import { strokePath } from "./renderer.js";
 import { gimbalInstanceKey } from "./game-modules.js";
@@ -164,6 +164,46 @@ function pointBounds(points) {
 function inBounds(point, bounds) {
   return point.x >= bounds.minX && point.x <= bounds.maxX &&
     point.y >= bounds.minY && point.y <= bounds.maxY;
+}
+
+function clipPolygonToBox(vertices, { minX, maxX, minY, maxY }) {
+  for (const [axis, limit, direction] of [["x", minX, 1], ["x", maxX, -1], ["y", minY, 1], ["y", maxY, -1]]) {
+    if (!vertices.length) break;
+    const clipped = [];
+    let previous = vertices.at(-1);
+    let previousInside = (previous[axis] - limit) * direction >= 0;
+    for (const point of vertices) {
+      const inside = (point[axis] - limit) * direction >= 0;
+      if (inside !== previousInside) {
+        const t = (limit - previous[axis]) / (point[axis] - previous[axis]);
+        const at = xy(previous.x + (point.x - previous.x) * t, previous.y + (point.y - previous.y) * t);
+        at[axis] = limit;
+        clipped.push(at);
+      }
+      if (inside) clipped.push(point);
+      previous = point;
+      previousInside = inside;
+    }
+    vertices = clipped;
+  }
+  return vertices;
+}
+
+function maskedPanelInBox(panel, box, crossing, projectPoint) {
+  const epsilon = 1e-7;
+  let visible = false;
+  for (const { x, y, width, height } of panel.panelMasks) {
+    const masked = clipPolygonToBox(panel.vertices, { minX: x, maxX: x + width, minY: y, maxY: y + height });
+    const outline = masked.map(projectPoint);
+    const area = panelArea(outline);
+    if (area <= epsilon) continue;
+    visible = true;
+    // Area comparison also handles concave panels split into separate visible regions by a mask.
+    const insideArea = panelArea(clipPolygonToBox(outline, box));
+    if (crossing && insideArea > epsilon) return true;
+    if (!crossing && area - insideArea > Math.max(epsilon, area * 1e-12)) return false;
+  }
+  return !crossing && visible;
 }
 
 function segmentCrossesBox(a, b, box) {
@@ -1482,6 +1522,12 @@ export function createViewport(canvas, renderer, editor) {
     const worldToScreen = (point) => toScreen(point.x, point.y);
     for (const instance of orderedInstances()) {
       if (memberIds && !memberIds.has(instance.id)) continue;
+      if (instance.kind === "panel" && instance.panelMasks?.length) {
+        if (maskedPanelInBox(instance, box, crossing, point => worldToScreen(rigidToWorld(instance, point)))) {
+          parts.push(instance);
+        }
+        continue;
+      }
       const vertices = hullVertices(instance).map(worldToScreen);
       const bodyIncluded = crossing
         ? withinHull(instance, worldToPart(instance, center)) ||
@@ -1565,11 +1611,21 @@ export function createViewport(canvas, renderer, editor) {
     return hit.instance.reflected ? frontDecal(hitInstanceDecal(hit.part, world), front) : front;
   }
 
-  function hitTopDecal(world, hitForeground, fairingIds) {
+  function hitTopDecal(world, surface, fairingIds) {
     const instances = orderedInstances();
+    let coveredByNormalLayer = false;
     for (let index = instances.length - 1; index >= 0; index--) {
       const front = instances[index];
-      if (hitForeground && isFairingArtwork(front, fairingIds)) break;
+      const coversPoint = front.id === surface?.part.id;
+      if (isFairingArtwork(front, fairingIds)) {
+        // The renderer draws each fairing normally and only promotes decals within one adjacent run of other parts.
+        if (coveredByNormalLayer) break;
+        if (coversPoint) {
+          const hit = hitSurfaceDecal(surface, world);
+          return hit ? { ...hit, part: surface.part } : null;
+        }
+        continue;
+      }
       let part = front;
       let hit = hitInstanceDecal(front, world);
       // Mirror instances are adjacent within their original part's layer.
@@ -1578,6 +1634,7 @@ export function createViewport(canvas, renderer, editor) {
         hit = frontDecal(hitInstanceDecal(part, world), hit);
       }
       if (hit) return { ...hit, part };
+      coveredByNormalLayer ||= coversPoint;
     }
     return null;
   }
@@ -1738,7 +1795,7 @@ export function createViewport(canvas, renderer, editor) {
     }
 
     const hit = hitPart(world);
-    const fairingIds = options.interiorPreview ? markedFairingIds(project()) : undefined;
+    const fairingIds = markedFairingIds(visibleProject());
     const hitForeground = options.interiorPreview && hit && !isFairingArtwork(hit.instance, fairingIds);
     const individual = !collectiveSelection();
     const selected = !movePart && individual && selectedPart();
@@ -1768,7 +1825,7 @@ export function createViewport(canvas, renderer, editor) {
     const editingPart = hit && active?.id === hit.part.id &&
       ["part", "station", "decal"].includes(editor.selection?.kind);
     const topDecal = individual && !movePart && project().decalsOnTop !== false
-      ? hitTopDecal(world, hitForeground, fairingIds) : null;
+      ? hitTopDecal(world, hit, fairingIds) : null;
     const hoveredGroup = hit && !editingPart && !topDecal && editor.groupForPart?.(hit.part.id);
     if (hoveredGroup) {
       const operation = beginGroup(hoveredGroup, start, world, "group-move", hit.instance);

@@ -826,7 +826,7 @@ function panelTurn(a, b, c) {
   return (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
 }
 
-function panelArea(vertices) {
+export function panelArea(vertices) {
   let doubleArea = 0;
   for (let i = 1; i < vertices.length - 1; i++) doubleArea += panelTurn(vertices[0], vertices[i], vertices[i + 1]);
   return Math.abs(doubleArea) / 2;
@@ -1711,6 +1711,29 @@ export function download(blob, name) {
   const anchor = document.createElement("a");
   anchor.href = url;
   anchor.download = name;
-  anchor.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  const native = window.chrome?.webview;
+  if (!native) {
+    anchor.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    return;
+  }
+
+  return new Promise((resolve, reject) => {
+    const cleanup = () => {
+      native.removeEventListener("message", receive);
+      URL.revokeObjectURL(url);
+    };
+    function receive({ data }) {
+      if (data?.type !== "editor-download-result" || data.id !== url) return;
+      cleanup();
+      if (data.ok || data.canceled) resolve(data);
+      else reject(new Error(data.message || "无法写入文件"));
+    }
+    native.addEventListener("message", receive);
+    try { anchor.click(); }
+    catch (error) {
+      cleanup();
+      reject(error);
+    }
+  });
 }

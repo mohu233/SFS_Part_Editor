@@ -54,6 +54,14 @@ export function createBlueprintStagesPanel({
 
   let current = { stages: [], selectedIds: [], partLabel: () => undefined };
 
+  function moveStage(index, delta) {
+    const movedIndex = onMove(index, delta);
+    if (movedIndex === undefined) return;
+    const row = list.querySelector(`[data-stage-index="${movedIndex}"]`);
+    const direction = delta < 0 ? "up" : "down";
+    (row?.querySelector(`[data-stage-focus="${movedIndex}:${direction}"]:enabled`) ?? row)?.focus();
+  }
+
   function renderRows() {
     const { stages, selectedIds, partLabel } = current;
     const selected = new Set(selectedIds);
@@ -66,10 +74,11 @@ export function createBlueprintStagesPanel({
       const number = at + 1;
       const row = element("li", "bp-stage-row");
       row.dataset.stageIndex = index;
+      row.tabIndex = -1;
       const bar = element("div", "bp-stage-bar");
       const label = element("strong", "bp-stage-label", "阶段 " + number);
-      const up = button("上移阶段 " + number, () => onMove(index, -1), "up", true);
-      const down = button("下移阶段 " + number, () => onMove(index, 1), "down", true);
+      const up = button("上移阶段 " + number, () => moveStage(index, -1), "up", true);
+      const down = button("下移阶段 " + number, () => moveStage(index, 1), "down", true);
       const remove = button("删除阶段 " + number, () => onRemoveStage(index), "delete", true);
       up.dataset.stageFocus = index + ":up";
       down.dataset.stageFocus = index + ":down";

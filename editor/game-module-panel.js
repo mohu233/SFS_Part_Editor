@@ -2,7 +2,7 @@ import { DEFAULT_FLAME_SCALE, DEFAULT_FLAME_STYLE, DEFAULT_GIMBAL_ANGLE, FLAME_S
   MAX_GIMBAL_ANGLE, MAX_GIMBAL_POINTS, MIN_FLAME_SCALE, MODULE_EXHAUST_LIMIT, MODULE_POSITION_RANGE,
   MODULE_SIZE_RANGE, ENGINE_GROUP_COLORS, MAX_ENGINE_GROUPS, MAX_ENGINE_GROUP_ZONES, gameModuleDefinitions,
   isInteractiveModule, MAX_RCS_ACTIVATION_AREAS, moduleActivationField, moduleActivationMode,
-  rcsActivationAreas } from "./game-modules.js";
+  rcsActivationAreas, rcsActivationMirrors } from "./game-modules.js";
 
 const kinds = {
   heatShield: { label: "隔热罩", fields: [["tolerance", "耐热等级"]] },
@@ -79,6 +79,7 @@ export function createGameModulePanel({ addModule, removeModule, updateModule, b
   const values = $("values"), remove = $("remove"), add = $("add");
   const activation = $("activation"), draw = $("activation-draw"), clear = $("activation-clear");
   const activationMode = $("activation-mode"), activationState = $("activation-state");
+  const activationEdgeOption = activationMode.querySelector('option[value="edge"]');
   const activationActions = $("activation-actions");
   const rcsActivation = $("rcs-activation"), rcsZones = $("rcs-zones");
   const addRcsZone = $("rcs-zone-add"), redrawRcsZone = $("rcs-zone-redraw"), rcsZoneRows = [];
@@ -207,9 +208,10 @@ export function createGameModulePanel({ addModule, removeModule, updateModule, b
 
   function refreshRcsZones(module) {
     const areas = rcsActivationAreas(module);
+    const mirrored = rcsActivationMirrors(module);
     for (const [index, corners] of areas.entries()) {
       const row = rcsZoneRows[index] ?? (rcsZoneRows[index] = activationZoneRow(index, rcsZones, "rcs", selectRcsZone, removeRcsZone));
-      row.coords.textContent = activationText(corners);
+      row.coords.textContent = activationText(corners) + (mirrored.includes(index) ? " · 随零件镜像" : "");
       setSelectedRow(row.button, state.rcsZoneIndex === index);
     }
     for (const { row } of rcsZoneRows.splice(areas.length)) row.remove();
@@ -720,26 +722,28 @@ export function createGameModulePanel({ addModule, removeModule, updateModule, b
     activation.hidden = !isInteractiveModule(kind, module) || (kind === "engine" && Boolean(module.activationGroups?.length));
     if (activation.hidden) return;
     activation.dataset.kind = kind;
-    const defaultDocking = kind === "docking" && !module.activationMode && !module.activation;
+    const dockingModule = kind === "docking";
+    const defaultDocking = dockingModule && !module.activationMode && !module.activation;
     const escape = state.modules.find(module => module.kind === "escapeTower");
     const escapeIgnition = kind === "escapeTower";
     const escapeJettison = kind === "separator" && Boolean(escape);
     const separateArea = escapeIgnition || escapeJettison;
     const poweredAction = separateArea && escape?.poweredJettison === true;
     const actionHint = escapeIgnition ? "点火并带载人舱逃离火箭。" : "点火并仅分离逃逸塔。";
-    const mode = defaultDocking || separateArea ? "custom" : moduleActivationMode(module);
-    const custom = mode === "custom", phase = selectedActivationState(kind);
-    const capturing = custom && state.activationKind === kind && (state.activationCaptureState ?? "closed") === phase;
+    const mode = separateArea ? "custom" : defaultDocking ? "edge" : moduleActivationMode(module);
+    const custom = mode === "custom", canDraw = custom || mode === "edge", phase = selectedActivationState(kind);
+    const capturing = canDraw && state.activationKind === kind && (state.activationCaptureState ?? "closed") === phase;
     const vertices = module[moduleActivationField(phase)] ?? [];
     const otherVertices = kind === "solar" && module[moduleActivationField(phase === "open" ? "closed" : "open")];
     $("activation-heading").textContent = poweredAction ? (escapeIgnition ? "紧急逃生区（红色）" : "正常抛塔区（绿色）")
       : escapeIgnition ? "逃逸点火区" : escapeJettison ? "逃逸塔抛离区" : fairing ? "抛罩激活区"
         : kind === "docking" && state.dockingFaces.length > 1 ? "主对接口点击区" : "点击激活区";
     activationMode.disabled = separateArea;
+    activationEdgeOption.hidden = activationEdgeOption.disabled = !dockingModule;
     activationMode.value = mode;
     activationState.value = phase;
     activationState.hidden = kind !== "solar";
-    activationActions.hidden = !custom || rcs;
+    activationActions.hidden = !canDraw || rcs;
     if (rcs && custom) {
       rcsActivation.hidden = false;
       refreshRcsZones(module);
@@ -747,10 +751,13 @@ export function createGameModulePanel({ addModule, removeModule, updateModule, b
     }
     draw.setAttribute("aria-pressed", String(capturing));
     draw.querySelector("span").textContent = capturing ? "取消框选" : "框选激活区";
-    clear.disabled = !vertices.length;
+    clear.disabled = !custom || !vertices.length;
     status.dataset.state = custom && vertices.length && !capturing ? "ready" : "";
-    if (!custom) status.textContent = fairing ? "点击罩体后，两侧分开抛离。" : "点击零件本体即可激活。";
+    if (!canDraw) status.textContent = fairing ? "点击罩体后，两侧分开抛离。" : "点击零件本体即可激活。";
     else if (capturing) status.textContent = "在画布拖出矩形，按 Esc 取消";
+    else if (mode === "edge" || (dockingModule && !vertices.length)) {
+      status.textContent = "当前使用所选对接边。";
+    }
     else if (separateArea && (!vertices.length || module.activationMode === "whole")) {
       if (poweredAction) {
         status.textContent = escapeIgnition ? "框选塔身喷口附近，并在分离环模块中另设正常抛塔区。" : "框选塔底，避开红色紧急逃生区。";
@@ -760,7 +767,7 @@ export function createGameModulePanel({ addModule, removeModule, updateModule, b
     }
     else if (vertices.length) status.textContent = (poweredAction ? actionHint + " " : "") + activationText(vertices);
     else if (otherVertices?.length) status.textContent = phase === "open" ? "沿用收起状态的激活区。" : "沿用展开状态的激活区。";
-    else status.textContent = defaultDocking ? "尚未框选，当前使用所选对接边。" : "尚未框选，当前使用零件本体。";
+    else status.textContent = "尚未框选，当前使用零件本体。";
   }
 
   function refreshDetails() {

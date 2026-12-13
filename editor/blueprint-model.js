@@ -156,6 +156,10 @@ export function setBlueprintPartTransform(part, changes) {
   for (const key of transformKeys) {
     if (changes[key] !== undefined) next[key] = finite(changes[key], key);
   }
+  // Preserve zero scales already stored in old blueprints, but do not collapse a visible part.
+  if (["scaleX", "scaleY"].some(key => next[key] === 0 && previous[key] !== 0)) {
+    throw new RangeError("拉伸倍率不能为 0。");
+  }
   for (const key of ["x", "y"]) {
     if (next[key] !== previous[key]) part.p[key] = next[key];
   }
