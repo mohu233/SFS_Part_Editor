@@ -162,7 +162,7 @@
         <button class="tool-button" data-tool="pan" type="button" title="平移（H）" aria-pressed="false"><svg><use href="#i-pan"></use></svg><span>平移</span><kbd>H</kbd></button>
       </nav>
 
-      <aside class="tree-sidebar" aria-label="零件结构">
+      <aside id="tree-sidebar" class="tree-sidebar" aria-label="零件结构">
         <section id="component-section" class="tree-section component-section" aria-labelledby="component-heading" data-dock-panel>
           <div class="panel-heading dock-heading">
             <h2 id="component-heading"><button class="dock-toggle" type="button" aria-expanded="true" aria-controls="component-dock-body"><svg class="dock-chevron" aria-hidden="true"><use href="#i-chevron"></use></svg><svg aria-hidden="true"><use href="#i-component"></use></svg><span>装配零件</span></button></h2>
@@ -264,6 +264,8 @@
           </div>
         </section>
       </aside>
+
+      <div id="tree-sidebar-resizer" class="tree-sidebar-resizer" role="separator" tabindex="0" aria-orientation="vertical" aria-controls="tree-sidebar" aria-label="零件结构面板宽度" title="左右拖动调整面板宽度，双击恢复默认"></div>
 
       <section id="viewport" class="viewport" aria-label="蓝图绘图区域">
         <canvas id="scene-canvas" tabindex="0" aria-label="零件正视图绘图画布" aria-keyshortcuts="Control+C Control+V Meta+C Meta+V">当前浏览器需要支持 Canvas 才能编辑贴图。</canvas>
@@ -487,11 +489,11 @@
                 <p id="game-module-solar-status" class="game-module-note" hidden></p>
                 <p id="game-module-fairing-status" class="game-module-note" hidden>使用「预览内部」可把罩体显示为深色底层，查看罩内零件。</p>
                 <section id="game-module-docking" class="game-module-docking" aria-labelledby="game-module-docking-heading" hidden>
-                  <h4 id="game-module-docking-heading">对接边</h4>
+                  <h4 id="game-module-docking-heading">对接口</h4>
                   <div class="game-module-docking-actions">
-                    <button id="game-module-docking-select" class="command toggle-button" type="button" aria-pressed="false" aria-describedby="game-module-docking-status"><svg aria-hidden="true"><use href="#i-line"></use></svg><span>选择对接边</span></button>
-                    <button id="game-module-docking-clear" class="command" type="button" disabled>清除对接边</button>
+                    <button id="game-module-docking-select" class="command toggle-button" type="button" aria-pressed="false" aria-describedby="game-module-docking-status"><svg aria-hidden="true"><use href="#i-line"></use></svg><span>添加对接边</span></button>
                   </div>
+                  <ul id="game-module-docking-list" class="game-module-docking-list" aria-label="已选择的对接边"></ul>
                   <output id="game-module-docking-status" class="game-module-note" aria-live="polite"></output>
                 </section>
                 <section id="game-module-parachute" class="game-module-parachute" aria-labelledby="game-module-parachute-heading" hidden>
@@ -605,6 +607,7 @@
                 <button class="command" type="button" data-mode="rotate"><svg aria-hidden="true"><use href="#i-station"></use></svg>旋转</button>
                 <button class="command" type="button" data-mode="fold"><svg aria-hidden="true"><use href="#i-line"></use></svg>翻折</button>
                 <button class="command" type="button" data-mode="parallelogram"><svg aria-hidden="true"><use href="#i-box-select"></use></svg>平行四边形</button>
+                <button class="command" type="button" data-mode="move"><svg aria-hidden="true"><use href="#i-pan"></use></svg>移动</button>
                 <button class="command" type="button" data-mode="track"><svg aria-hidden="true"><use href="#i-layers"></use></svg>已有关键帧</button>
               </div>
               <div id="action-group-new"><div id="action-group-inline" hidden></div></div>
@@ -688,10 +691,49 @@
                 </button>
                 <div id="material-shadow-options" class="material-options" role="listbox" aria-labelledby="material-shadow-label" popover="manual"></div>
               </div>
+              <label class="check-field" title="横向翻转阴影以及金属贴图自带的高光"><input id="material-flip" type="checkbox"><span>横向翻转阴影</span></label>
               <div class="material-style-row">
                 <label class="field"><span>染色</span><input id="material-tint" type="color" value="#ffffff"></label>
-                <label class="field"><span>强度</span><input id="material-intensity" type="range" min="0" max="2.5" step="0.01" value="1.54"></label>
+                <label class="field"><span>阴影强度</span><input id="material-intensity" type="range" min="0" max="2.5" step="0.01" value="1.54"></label>
               </div>
+              <fieldset id="material-mirror" class="mirror-material" hidden>
+                <legend>镜像侧材质</legend>
+                <label class="check-field"><input id="mirror-material-follow" type="checkbox" checked><span>跟随原件</span></label>
+                <fieldset id="mirror-material-fields" class="mirror-material-controls" aria-label="镜像侧材质设置" disabled>
+                  <div class="material-picker">
+                    <span id="mirror-material-color-label" class="material-picker-label">颜色贴图</span>
+                    <button id="mirror-material-color" class="material-trigger" type="button" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="mirror-material-color-options" aria-labelledby="mirror-material-color-label mirror-material-color-value">
+                      <canvas class="material-thumb" width="128" height="64" aria-hidden="true"></canvas>
+                      <span id="mirror-material-color-value" class="material-value">载入中…</span>
+                      <svg aria-hidden="true"><use href="#i-chevron"></use></svg>
+                    </button>
+                    <div id="mirror-material-color-options" class="material-options" role="listbox" aria-labelledby="mirror-material-color-label" popover="manual"></div>
+                  </div>
+                  <div class="material-picker">
+                    <span id="mirror-material-shape-label" class="material-picker-label">形状贴图</span>
+                    <button id="mirror-material-shape" class="material-trigger" type="button" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="mirror-material-shape-options" aria-labelledby="mirror-material-shape-label mirror-material-shape-value">
+                      <canvas class="material-thumb" width="128" height="64" aria-hidden="true"></canvas>
+                      <span id="mirror-material-shape-value" class="material-value">载入中…</span>
+                      <svg aria-hidden="true"><use href="#i-chevron"></use></svg>
+                    </button>
+                    <div id="mirror-material-shape-options" class="material-options" role="listbox" aria-labelledby="mirror-material-shape-label" popover="manual"></div>
+                  </div>
+                  <div class="material-picker">
+                    <span id="mirror-material-shadow-label" class="material-picker-label">阴影贴图</span>
+                    <button id="mirror-material-shadow" class="material-trigger" type="button" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="mirror-material-shadow-options" aria-labelledby="mirror-material-shadow-label mirror-material-shadow-value">
+                      <canvas class="material-thumb" width="128" height="64" aria-hidden="true"></canvas>
+                      <span id="mirror-material-shadow-value" class="material-value">载入中…</span>
+                      <svg aria-hidden="true"><use href="#i-chevron"></use></svg>
+                    </button>
+                    <div id="mirror-material-shadow-options" class="material-options" role="listbox" aria-labelledby="mirror-material-shadow-label" popover="manual"></div>
+                  </div>
+                  <div class="material-style-row">
+                    <label class="field"><span>染色</span><input id="mirror-material-tint" type="color" value="#ffffff"></label>
+                    <label class="field"><span>阴影强度</span><input id="mirror-material-intensity" type="range" min="0" max="2.5" step="0.01" value="1.54"></label>
+                  </div>
+                  <label class="check-field"><input id="mirror-material-flip" type="checkbox"><span>横向翻转阴影</span></label>
+                </fieldset>
+              </fieldset>
             </div>
           </div>
         </section>
@@ -722,11 +764,16 @@
                   <label class="field"><span>宽度</span><span class="number-field"><input id="reference-width" type="number" min="0.005" max="400" step="any"><span>m</span></span></label>
                   <label class="field"><span>高度</span><span class="number-field"><input id="reference-height" type="number" min="0.005" max="400" step="any"><span>m</span></span></label>
                 </div>
+                <label class="field"><span>逆时针角度</span><span class="number-field"><input id="reference-rotation" type="number" step="any"><span>°</span></span></label>
+                <div class="two-fields" role="group" aria-label="旋转底图 90 度">
+                  <button id="reference-rotate-back" class="command toggle-button" type="button" aria-label="将底图顺时针旋转 90 度">↻ 90°</button>
+                  <button id="reference-rotate-forward" class="command toggle-button" type="button" aria-label="将底图逆时针旋转 90 度">↺ 90°</button>
+                </div>
                 <div class="reference-actions">
-                  <button id="reference-move" class="command toggle-button reference-move" type="button" aria-pressed="false" aria-describedby="reference-hint"><svg aria-hidden="true"><use href="#i-fit"></use></svg><span>移动／缩放底图</span></button>
+                  <button id="reference-move" class="command toggle-button reference-move" type="button" aria-pressed="false" aria-describedby="reference-hint"><svg aria-hidden="true"><use href="#i-fit"></use></svg><span>调整底图</span></button>
                   <button id="reference-delete" class="command reference-delete" type="button"><svg aria-hidden="true"><use href="#i-delete"></use></svg><span>移除</span></button>
                 </div>
-                <p id="reference-hint" class="reference-hint">调整时，拖动中心移动底图，拖动角点缩放。</p>
+                <p id="reference-hint" class="reference-hint">拖动底图移动，拖动角点缩放，拖动圆形手柄旋转。</p>
               </div>
             </div>
           </div>
@@ -744,7 +791,7 @@
                   <svg aria-hidden="true"><use href="#i-symmetry"></use></svg><span id="symmetry-link-value">为当前油箱添加镜像</span>
                 </button>
               </div>
-              <p id="symmetry-hint" class="symmetry-hint">选中一侧油箱添加镜像，两侧共用轮廓、材质和贴花。</p>
+              <p id="symmetry-hint" class="symmetry-hint">选中油箱添加镜像，可在「材质」里单独调整镜像侧材质。</p>
             </div>
           </div>
         </section>
@@ -1017,6 +1064,7 @@
           <button id="hinge-sequence-rotate" class="command" type="button" disabled><svg aria-hidden="true"><use href="#i-station"></use></svg>旋转锚点</button>
           <button id="hinge-sequence-fold" class="command" type="button" disabled><svg aria-hidden="true"><use href="#i-line"></use></svg>翻折线</button>
           <button id="hinge-sequence-parallelogram" class="command" type="button" disabled><svg aria-hidden="true"><use href="#i-box-select"></use></svg>平行四边形</button>
+          <button id="hinge-sequence-move" class="command" type="button" disabled><svg aria-hidden="true"><use href="#i-pan"></use></svg>拖出移动方向</button>
           <output id="hinge-sequence-placement" aria-live="polite"></output>
         </div>
         <div id="hinge-sequence-parallelogram-fields" class="two-fields" hidden>
@@ -1027,11 +1075,14 @@
         </div>
         <label class="field" hidden><span>动作方式</span><select id="hinge-sequence-mode">
           <option value="angle">按角度执行</option>
+          <option value="move">按位移执行</option>
           <option value="track">使用轨道关键帧</option>
         </select></label>
         <div class="hinge-sequence-numerics">
           <label class="field"><span>起始角度</span><span class="number-field"><input id="hinge-sequence-start-angle" type="number" step="any"><span>°</span></span></label>
           <label class="field"><span>目标角度</span><span class="number-field"><input id="hinge-sequence-target-angle" type="number" step="any"><span>°</span></span></label>
+          <label class="field" hidden><span>横向移动（右 +）</span><span class="number-field"><input id="hinge-sequence-move-x" type="number" min="-200" max="200" step="any"><span>m</span></span></label>
+          <label class="field" hidden><span>纵向移动（上 +）</span><span class="number-field"><input id="hinge-sequence-move-y" type="number" min="-200" max="200" step="any"><span>m</span></span></label>
           <label class="field"><span>时长</span><span class="number-field"><input id="hinge-sequence-duration" type="number" min="0.1" max="60" step="any"><span>s</span></span></label>
         </div>
         <label class="check-field"><input id="hinge-sequence-with-previous" type="checkbox" disabled><span>与上一步同步</span></label>

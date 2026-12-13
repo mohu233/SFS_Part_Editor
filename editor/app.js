@@ -27,8 +27,8 @@ import { animatedComponentOwners, baseLayerOrder, captureGroup, clamp, clonePart
   makePartClipboard,
   MAX_IMAGE_BYTES, MAX_PANEL_MASKS, MAX_PROJECT_PARTS, MAX_REFERENCE_BYTES, MIN_INTERVAL, mirrorFrame, moveGroup, newProject, normalizePanelMask, RECOVERY_TUNING,
   movePanelVertex, panelBounds, partArea, partContour, partInstances, pipeBend, pipeBendLimit, pipeEndCap, profileWidth,
-  removeAssemblyFolder, removePanelVertex, renameAssemblyFolder, reorderPartLayers, resolveAttachmentEdges, resolveDockingFace, rotateGroup, rotatePartSelection,
-  selectedComponentRoots, setAssemblyFolder, setAssemblyFolderCollapsed, setAssemblyFolderHidden, setPanelFeather, splitPanelEdge,
+  removeAssemblyFolder, removePanelVertex, renameAssemblyFolder, reorderPartLayers, resolveAttachmentEdges, resolveDockingFace, resolveDockingFaces, rotateGroup, rotatePartSelection,
+  selectedComponentRoots, setAssemblyFolder, setAssemblyFolderCollapsed, setAssemblyFolderHidden, setPanelFeather, signedAngle, splitPanelEdge,
   tidy, removeComponentMotion, setComponentParent, setComponentParents,
   transferPartsToComponent as transferPartMembership, updateStation, validateImageSource } from "./project.js";
 
@@ -72,7 +72,7 @@ const toolHints = {
   brush: "在油箱表面按下并拖动，可在右侧设置画笔颜色和线宽",
   measure: "拖动测量两点的距离",
   pan: "拖动平移 · 滚轮缩放",
-  reference: "拖动底图移动，拖动四角等比缩放 · Esc 退出底图编辑",
+  reference: "拖动底图移动，四角缩放，圆形手柄旋转 · Shift 按 15° 吸附 · Esc 退出",
 };
 const partTypeNames = { tank: "油箱", pipe: "管路油箱", panel: "面片", fairing: "整流罩" };
 const names = { rect: "矩形", ellipse: "椭圆", line: "直线", image: "图片贴花", stroke: "画笔" };
@@ -128,12 +128,12 @@ function decalXAtHeight(part, x, y) {
   return closest;
 }
 
-function createMaterialPickers(catalog, renderer, { preview, commit }) {
+function createMaterialPickers(catalog, renderer, { prefix = "material", preview, commit }) {
   let material, open, ready;
   const sampleWidth = 2.4, sampleHeight = 1.24;
   const sample = { profile: [{ y: 0, width: sampleWidth }, { y: sampleHeight, width: sampleWidth }], decals: [] };
   const pickers = Object.entries(sources).map(([kind, key]) => {
-    const id = "material-" + kind;
+    const id = prefix + "-" + kind;
     const trigger = $(id), list = $(id + "-options");
     const items = catalog[key].map(({ id, label }) => [id, label || id]);
     if (kind === "shadow") items.unshift(["auto", "跟随形状（官方）"], ["none", "无阴影"]);
@@ -234,7 +234,7 @@ function createMaterialPickers(catalog, renderer, { preview, commit }) {
   }
 
   function show(picker) {
-    if (!material || open === picker) return;
+    if (!material || picker.trigger.matches(":disabled") || open === picker) return;
     close();
     open = picker;
     picker.list.showPopover();
@@ -249,7 +249,7 @@ function createMaterialPickers(catalog, renderer, { preview, commit }) {
     const value = picker.rows[index]?.value;
     close();
     picker.trigger.focus({ preventScroll: true });
-    if (value !== undefined && value !== material?.[picker.kind]) commit(picker.kind, value);
+    if (!picker.trigger.matches(":disabled") && value !== undefined && value !== material?.[picker.kind]) commit(picker.kind, value);
   }
 
   for (const picker of pickers) {
@@ -404,7 +404,12 @@ async function boot() {
   });
   const materialPickers = createMaterialPickers(catalog, renderer, {
     preview: previewMaterial,
-    commit: (key, value) => change(() => applyMaterialChoice(activeMaterial(), key, value)),
+    commit: (key, value) => commitMaterial(false, key, value),
+  });
+  const mirrorMaterialPickers = createMaterialPickers(catalog, renderer, {
+    prefix: "mirror-material",
+    preview: (key, value) => previewMaterial(key, value, true),
+    commit: (key, value) => commitMaterial(true, key, value),
   });
   const modulesPanel = createGameModulePanel({
     addModule(kind) {
@@ -436,7 +441,7 @@ async function boot() {
     selectEngineZone, beginEngineZone, removeEngineZone,
     beginRcsZone, selectRcsZone, removeRcsZone,
     startDockingPlacement,
-    clearDockingFace,
+    removeDockingFace,
     startParachutePlacement,
     clearParachutePosition,
     startGimbalPlacement,
@@ -1191,7 +1196,35 @@ async function boot() {
     });
   }
 
-  async function buildAssemblyPackPart(source, component, pixelsPerMeter, family) {
+  function auxiliaryDockingPart(component, face, index, density) {
+    const half = face.width / 2;
+    const depth = .1;
+    const rear = { start: { x: -half, y: 0 }, end: { x: half, y: 0 } };
+    const front = { start: { x: -half, y: depth }, end: { x: half, y: depth }, normal: { x: 0, y: 1 } };
+    const collision = [rear.start, rear.end, front.end, front.start];
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.ceil(face.width * density);
+    canvas.height = Math.ceil(depth * density);
+    const ctx = canvas.getContext("2d");
+    const finish = ctx.createLinearGradient(0, 0, canvas.width, 0);
+    finish.addColorStop(0, "#5d6872");
+    finish.addColorStop(.45, "#d9e2e8");
+    finish.addColorStop(1, "#5d6872");
+    ctx.fillStyle = finish;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    return {
+      id: component.id + ":dock:" + contourEdgeKey(face.ref),
+      name: component.name + " · 对接口 " + index,
+      pixelsPerMeter: density, mass: .01,
+      body: { image: canvas.toDataURL("image/png"), bounds: { minX: -half, minY: 0, maxX: half, maxY: depth } },
+      systems: { docking: { edge: front } },
+      attachments: { snaps: [{ x: 0, y: 0 }], edges: [rear] },
+      activation: { docking: [collision] },
+      collision,
+    };
+  }
+
+  async function buildAssemblyPackParts(source, component, pixelsPerMeter, family) {
     const modules = component.gameModules ?? {};
     if (modules.escapeTower && ![modules.escapeTower, modules.separator].every(module =>
       module?.activation?.length && moduleActivationMode(module) === "custom")) {
@@ -1202,11 +1235,12 @@ async function boot() {
     if (!project.parts.length) throw new Error("请先为这个装配零件添加油箱");
     const systems = {}, activation = {};
     const mirrors = activationMirrors(project);
+    const dockingFaces = resolveDockingFaces(project, component);
     for (const [kind, module] of Object.entries(modules)) {
       const { activation: _closed, activationOpen: _open, activationAreas: _areas, activationMode: _mode, ...parameters } = module;
       if (kind === "heatShield") systems[kind] = { heatTolerance: parameters.tolerance };
       else if (kind === "docking") {
-        const face = resolveDockingFace(project, component);
+        const face = dockingFaces[0];
         if (!face) throw new Error("请先为对接模块选择一条对接边");
         if (face.width < MIN_DOCKING_WIDTH - 1e-8) throw new Error("对接边至少需要 0.05 m");
         const { start, end, normal } = face;
@@ -1282,11 +1316,17 @@ async function boot() {
         delete activation.solar;
       }
     }
-    const attachments = component.attachments ? {
-      snaps: component.attachments.snaps.map(point => toComponentWorld(component, point)),
+    const attachments = component.attachments || dockingFaces.length > 1 ? {
+      snaps: (component.attachments?.snaps ?? []).map(point => toComponentWorld(component, point)),
       edges: resolveAttachmentEdges(project, component).filter(Boolean).map(({ start, end, normal, nativeWithoutNormal }) =>
         ({ start, end, ...(nativeWithoutNormal ? {} : { normal }) })),
     } : undefined;
+    for (const { start, end } of dockingFaces.slice(1)) {
+      const center = { x: (start.x + end.x) / 2, y: (start.y + end.y) / 2 };
+      if (attachments.snaps.some(({ x, y }) => Math.hypot(x - center.x, y - center.y) <= .001)) continue;
+      if (attachments.snaps.length >= MAX_ATTACHMENT_ITEMS) throw new Error("安装附加对接口需要可用的吸附点");
+      attachments.snaps.push(center);
+    }
     const recovery = source.recoveryCable;
     const gantry = component.id === recovery?.shipComponentId &&
       family.find(item => item.id === recovery.cableComponentId);
@@ -1317,7 +1357,7 @@ async function boot() {
         if (control) contact.motionControlId = control.id;
       }
     }
-    return { id: component.id, name: project.name, ...art, systems, activation,
+    const body = { id: component.id, name: project.name, ...art, systems, activation,
         ...(art.foregroundArtwork && (foregroundSort !== undefined || gantry)
           ? { foregroundSort: foregroundSort ?? RECOVERY_GANTRY_SORT } : {}),
         ...(bodySort === undefined ? {} : { bodySort }),
@@ -1328,6 +1368,8 @@ async function boot() {
         ...(contact ? { recoveryContact: contact } : {}),
         ...(attachments ? { attachments } : {}),
         ...(animation ? { duration: animation.duration } : {}) };
+    return [body, ...dockingFaces.slice(1).map((face, index) =>
+      auxiliaryDockingPart(component, face, index + 2, pixelsPerMeter))];
   }
 
   function packScopes(source) {
@@ -1382,7 +1424,7 @@ async function boot() {
         const crossAssemblyHinge = authored?.tracks.find(track => track.parentId &&
           byMember.get(track.componentId)?.component === component && byMember.get(track.parentId)?.component !== component);
         if (crossAssemblyHinge) throw new Error("存在跨装配的父铰链，请把相关铰链移到同一个动画装配。");
-        parts.push(await buildAssemblyPackPart(source, component, pixelsPerMeter, family));
+        parts.push(...await buildAssemblyPackParts(source, component, pixelsPerMeter, family));
       } catch (error) {
         throw new Error(`「${component.name}」 ${error.message}`);
       }
@@ -1400,8 +1442,8 @@ async function boot() {
       const source = structuredClone(doc());
       const component = source.components.find(item => item.id === current.id);
       const pixelsPerMeter = Number($("export-density").value);
-      const part = await buildAssemblyPackPart(source, component, pixelsPerMeter);
-      const payload = { format: "sfs-assembly-parts-v1", name: part.name, pixelsPerMeter, parts: [part] };
+      const parts = await buildAssemblyPackParts(source, component, pixelsPerMeter);
+      const payload = { format: "sfs-assembly-parts-v1", name: parts[0].name, pixelsPerMeter, parts };
       const notice = packDensityNotice(payload);
       const detail = await requestNativePack(payload);
       if (detail) message(notice ? detail + " · " + notice : detail);
@@ -1535,9 +1577,9 @@ async function boot() {
         const componentIds = new Map(originalComponents.map(component => [component.id, createId()]));
         const components = originalComponents.map(({ memberIds, parentId, folderId, ...source }) => {
           const memberIdMap = new Map(memberIds.map(id => [id, copiesById.get(id).id]));
-          const dockFace = source.gameModules?.docking?.face;
+          const docking = source.gameModules?.docking;
           const edges = source.attachments?.edges ?? [];
-          for (const face of [dockFace, ...edges].filter(face => face?.partId)) {
+          for (const face of [docking?.face, ...(docking?.faces ?? []), ...edges].filter(face => face?.partId)) {
             const original = fragment.parts.find(part => part.id === face.partId);
             const copy = copiesById.get(face.partId);
             const before = face.edge.kind === "panel" ? original.vertices : original.profile;
@@ -2174,12 +2216,24 @@ async function boot() {
     if (!edge) return message("请点击选中零件上的高亮直边");
     if (edge.width < MIN_ATTACHMENT_EDGE_WIDTH - 1e-8) return message("请选择长度至少 0.05 m 的直边");
     const face = { partId: placement.partId, reflected: placement.reflected, edge: edge.edge };
-    edgePlacement = undefined;
     if (placement.tool === "docking") {
-      const next = normalizeGameModule("docking", { ...component.gameModules.docking, edge: undefined, face });
-      change(() => { component.gameModules.docking = next; }, "已保存对接边");
+      const module = component.gameModules.docking;
+      const existing = resolveDockingFaces(doc(), component);
+      if (existing.length >= MAX_ATTACHMENT_ITEMS) return message("此装配的对接边已满");
+      const midpoint = ({ start, end }) => ({ x: (start.x + end.x) / 2, y: (start.y + end.y) / 2 });
+      const center = midpoint(edge);
+      if (existing.some(item => {
+        const previous = midpoint(item);
+        return Math.hypot(previous.x - center.x, previous.y - center.y) < MIN_ATTACHMENT_SNAP_SPACING - 1e-8;
+      })) return message("这里已有对接口，请选择另一条轮廓边");
+      edgePlacement = { ...placement, stage: "part" };
+      change(() => {
+        if (module.face || module.edge) (module.faces ??= []).push(face);
+        else module.face = face;
+      }, "已添加对接边，可继续选择零件");
       return;
     }
+    edgePlacement = undefined;
     const properties = component.attachments ?? { snaps: [], edges: [] };
     const key = contourEdgeKey(face);
     const existing = properties.edges.findIndex(ref => ref.partId && contourEdgeKey(ref) === key);
@@ -2191,18 +2245,29 @@ async function boot() {
     change(() => { component.attachments = { ...properties, edges: [...properties.edges, face] }; }, "已添加连接边");
   }
 
-  function clearDockingFace() {
+  function removeDockingFace(index) {
     const module = activeComponent()?.gameModules?.docking;
-    if (!module?.face && !module?.edge) return;
+    if (!module || !Number.isInteger(index) || index < 0 || index > (module.faces?.length ?? 0)) return;
     if (edgePlacement?.tool === "docking") viewport.cancel();
-    change(() => { delete module.face; delete module.edge; }, "已清除对接边");
+    change(() => {
+      if (index === 0) {
+        delete module.face;
+        delete module.edge;
+        if (module.faces?.length) {
+          module.face = module.faces.shift();
+          delete module.activation;
+          delete module.activationMode;
+        }
+      } else module.faces.splice(index - 1, 1);
+      if (!module.faces?.length) delete module.faces;
+    }, "已移除对接边");
   }
 
-  function activeDockingFace() {
+  function activeDockingFaces() {
     const component = activeComponent();
     if (!component?.gameModules?.docking || modulesPanel.selectedKind() !== "docking" ||
-        hiddenComponentIds(doc()).has(component.id)) return;
-    return resolveDockingFace(doc(), component);
+        hiddenComponentIds(doc()).has(component.id)) return [];
+    return resolveDockingFaces(doc(), component);
   }
 
   function startSnapPlacement() {
@@ -2812,6 +2877,7 @@ async function boot() {
     const hint = {
       rotate: "在画布上点击旋转锚点 · Alt 暂停吸附 · Esc 取消",
       fold: "沿接缝拖一条翻折线 · Shift 锁定水平或垂直 · Alt 暂停吸附 · Esc 取消",
+      move: "从起点拖向目标位置 · Shift 锁定水平或垂直 · Alt 暂停吸附 · Esc 取消",
       parallelogram: "在画布上拖出参考矩形，底边是转轴 · Alt 暂停吸附 · Esc 取消",
     };
     message(hint[type]);
@@ -2859,16 +2925,17 @@ async function boot() {
         item.memberIds.every(id => selectedIds.has(id)));
       if (replacesScheduledPart) throw new Error("所选范围包含已有步骤的完整翼板。请单独选择该翼板，或缩小框选范围。");
       const names = new Set(components.map(item => item.name));
+      const label = type === "move" ? "活动件 " : "翼板 ";
       let index = 1;
-      while (names.has("翼板 " + index)) index++;
-      component = componentFromParts("翼板 " + index, parts, project);
+      while (names.has(label + index)) index++;
+      component = componentFromParts(label + index, parts, project);
       component.memberIds = [];
       if (ownerId) component.parentId = ownerId;
       components.push(component);
       transferPartMembership(project, ids, component.id);
     }
 
-    const track = newTrack(component, x, y, {
+    const track = newTrack(component, type === "move" ? component.x : x, type === "move" ? component.y : y, {
       ...((type === "fold" || type === "parallelogram") && original?.hingeType === type ? {
         direction: original.direction, stretch: original.stretch,
         extrusion: original.extrusion, extrusionSide: original.extrusionSide,
@@ -2902,7 +2969,12 @@ async function boot() {
     if (!placement) return;
     const { type, ids, sequence, ownerId } = placement;
     const hinge = { ...start, type };
-    if (type === "fold") {
+    if (type === "move") {
+      if (!end) return;
+      hinge.dx = tidy(end.x - start.x);
+      hinge.dy = tidy(end.y - start.y);
+      if (!hinge.dx && !hinge.dy) return message("在画布上拖出移动方向和距离");
+    } else if (type === "fold") {
       if (!end) return;
       const dx = end.x - start.x, dy = end.y - start.y;
       const length = Math.hypot(dx, dy);
@@ -3037,7 +3109,8 @@ async function boot() {
     const at = steps.findIndex(item => item.id === replaceId);
     const step = { id: replaceId ?? createId(), componentId: component.id, duration: draft.duration,
       ...(draft.withPrevious ? { withPrevious: true } : {}),
-      ...(draft.mode === "track" ? { mode: "track" } : { fromAngle: draft.startAngle, toAngle: draft.targetAngle }) };
+      ...(draft.mode === "track" ? { mode: "track" } : draft.mode === "move" ? { mode: "move", dx: draft.dx, dy: draft.dy }
+        : { fromAngle: draft.startAngle, toAngle: draft.targetAngle }) };
     const index = at < 0 ? steps.length : at;
     steps[index] = step;
     replaceAnimationGroupSteps(project, updatedScope, steps, canonical);
@@ -3049,7 +3122,7 @@ async function boot() {
     change(() => {
       history.replace(project);
       selectComponent(component);
-    }, draft.id ? "已更新铰链步骤" : "已完成铰链步骤");
+    }, draft.id ? "已更新动作步骤" : "已添加动作步骤");
     return id;
   }
 
@@ -3378,7 +3451,7 @@ async function boot() {
   function updateReferencePreview() {
     const reference = doc().reference;
     if (!reference) return;
-    for (const name of ["x", "y", "width", "height", "opacity"]) $("reference-" + name).value = reference[name];
+    for (const name of ["x", "y", "width", "height", "rotation", "opacity"]) $("reference-" + name).value = reference[name];
     $("reference-opacity-value").textContent = Math.round(reference.opacity * 100) + "%";
   }
 
@@ -3482,14 +3555,49 @@ async function boot() {
     return stationSupportsMaterial() && item.material ? item.material : activePart()?.material;
   }
 
-  function previewMaterial(key, value) {
-    const material = activeMaterial();
+  function mirrorMaterialPart() {
+    if (["group", "multiple"].includes(selection?.kind)) return;
+    const part = activePart();
+    if (part && (part.mirror || doc().groups?.some(group => group.mirror && group.memberIds.includes(part.id)))) return part;
+  }
+
+  function editableMirrorMaterial(part = mirrorMaterialPart()) {
+    const material = part?.mirrorMaterial;
+    return material?.follow ? undefined : material;
+  }
+
+  function refreshMirrorMaterial(source) {
+    const part = mirrorMaterialPart();
+    const override = editableMirrorMaterial(part);
+    const appearance = override ? { ...source, ...override } : source;
+    if (override?.shape && override.shadow === undefined) appearance.shadow = "auto";
+    $("material-mirror").hidden = !part;
+    $("mirror-material-follow").checked = !override;
+    $("mirror-material-fields").disabled = !override;
+    $("mirror-material-tint").value = appearance?.tint ?? "#ffffff";
+    $("mirror-material-intensity").value = appearance?.intensity ?? 1.54;
+    $("mirror-material-flip").checked = appearance?.flipX === true;
+    mirrorMaterialPickers.sync(part ? appearance : undefined);
+  }
+
+  function closeMaterialPickers() {
+    materialPickers.close();
+    mirrorMaterialPickers.close();
+  }
+
+  function commitMaterial(mirrored, key, value) {
+    const material = mirrored ? editableMirrorMaterial() : activeMaterial();
+    if (material) change(() => applyMaterialChoice(material, key, value));
+  }
+
+  function previewMaterial(key, value, mirrored = false) {
+    const material = mirrored ? editableMirrorMaterial() : activeMaterial();
     if (value == null || material?.[key] === value || !material) {
-      if (!materialHover) return;
+      if (materialHover?.mirrored !== mirrored) return;
       materialHover = undefined;
     } else {
-      materialHover = { partId: activePart().id,
-        stationId: stationSupportsMaterial() && selected().material ? selected().id : undefined,
+      materialHover = { partId: activePart().id, mirrored,
+        stationId: !mirrored && stationSupportsMaterial() && selected().material ? selected().id : undefined,
         material: applyMaterialChoice({ ...material }, key, value) };
     }
     viewport?.redraw();
@@ -3516,6 +3624,7 @@ async function boot() {
     if (!hover) return project;
     return { ...project, parts: project.parts.map((part) => {
       if (part.id !== hover.partId) return part;
+      if (hover.mirrored) return { ...part, mirrorMaterial: hover.material };
       if (!hover.stationId) return { ...part, material: hover.material };
       return { ...part, profile: part.profile.map((station) =>
         station.id === hover.stationId ? { ...station, material: hover.material } : station) };
@@ -3529,7 +3638,7 @@ async function boot() {
       const picked = multiAssemblyIds.filter(id => available.has(id));
       if (picked.length !== multiAssemblyIds.length) applyAssemblySelection(picked);
     }
-    materialPickers.close();
+    closeMaterialPickers();
     refreshReference();
     const tank = activePart();
     if (!activeComponent() && tank?.id !== activeId) {
@@ -3600,7 +3709,7 @@ async function boot() {
       gimbalMemberDraftCount: gimbalPlacement?.draft?.size,
       dockingStage: edgePlacement?.tool === "docking" ? edgePlacement.stage : undefined,
       dockingPartName: edgePlacement?.tool === "docking" ? edgeTargetPart()?.name : undefined,
-      dockingFace: resolveDockingFace(doc(), component),
+      dockingFaces: resolveDockingFaces(doc(), component),
       parachutePlacing: Boolean(parachutePlacement), parachutePosition: activeParachutePosition(component),
       canExport: Boolean(window.chrome?.webview && family.some(item => item.memberIds.length)), exporting: exportingGamePack });
     refreshActivationView();
@@ -3636,7 +3745,11 @@ async function boot() {
     $("material-local").checked = Boolean(stationSupportsMaterial() && item.material);
     if ($("project-name") !== document.activeElement) $("project-name").value = doc().name;
     const material = activeMaterial();
-    materialPickers.sync(material);
+    const appearance = material && { ...material, flipX: material.flipX ?? tank.material.flipX };
+    materialPickers.sync(appearance);
+    refreshMirrorMaterial(appearance);
+    $("material-flip").disabled = !material;
+    $("material-flip").checked = appearance?.flipX === true;
     for (const key of ["tint", "intensity"]) {
       const control = $("material-" + key);
       control.disabled = !material;
@@ -3892,7 +4005,7 @@ async function boot() {
     activationArtwork: () => activationView?.artwork,
     activationDraftZones,
     get edgePlacement() { return edgePlacement; }, cancelEdgePlacement, edgeTargetPart, selectEdgePart, placeContourEdge,
-    activeDockingFace,
+    activeDockingFaces,
     get snapPlacement() { return snapPlacement; }, cancelSnapPlacement, placeAttachmentSnap, attachmentOverlay,
     connectionDiagnostics: () => connectionDiagnostics.result,
     get parachutePlacement() { return parachutePlacement; }, placeParachute, cancelParachutePlacement, showParachutePosition,
@@ -3948,8 +4061,12 @@ async function boot() {
     getProject: doc,
     getScope: () => animationScope(doc(), sequenceAssemblyId ?? selectedAnimationAssembly()?.id),
     getAssemblies: () => (doc().components ?? []).filter(component => !component.parentId),
-    getCanvasSelection: () => (!multiAssemblyIds.length && ["part", "group", "multiple"].includes(selection?.kind)
-      ? sequenceSelection(selectedPartIds()) : { ids: [] }),
+    getCanvasSelection: (mode) => {
+      const partSelection = ["part", "group", "multiple"].includes(selection?.kind);
+      const childSelection = mode === "move" && selection?.kind === "component" && activeComponent()?.parentId;
+      return !multiAssemblyIds.length && (partSelection || childSelection)
+        ? sequenceSelection(selectedPartIds()) : { ids: [] };
+    },
     selectAssembly: selectAnimationAssembly, openKeyframes: openAnimationKeyframes,
     requestSelection: requestSequenceSelection,
     requestPlacement(type, ids, ownerId) {
@@ -4064,7 +4181,7 @@ async function boot() {
     } else refreshReference();
   });
   $("material-panel").addEventListener("dock-panel-toggle", ({ detail: { open } }) => {
-    if (!open) materialPickers.close();
+    if (!open) closeMaterialPickers();
   });
   $("reference-toggle").onclick = () => {
     const open = !isDockPanelOpen("reference-panel");
@@ -4096,7 +4213,7 @@ async function boot() {
         project.reference = { src: picture.src, name: file.name.slice(0, 80) || "实物参考底图", ...size,
           x: previous?.x ?? tidy(clamp(center.x, -LIMIT, LIMIT)),
           y: previous?.y ?? tidy(clamp(center.y, -LIMIT, LIMIT)),
-          opacity: previous?.opacity ?? .5, visible: true };
+          rotation: previous?.rotation ?? 0, opacity: previous?.opacity ?? .5, visible: true };
         referenceAsset = { src: picture.src, image };
         setDockPanelOpen("reference-panel", true);
       }, "已导入底图");
@@ -4121,14 +4238,21 @@ async function boot() {
     referenceOpacityBefore = undefined;
     refresh();
   };
-  for (const field of ["x", "y", "width", "height"]) {
+  for (const field of ["x", "y", "width", "height", "rotation"]) {
     $("reference-" + field).onchange = (event) => {
       const reference = doc().reference, value = event.target.valueAsNumber;
       if (!reference || !Number.isFinite(value)) return updateReferencePreview();
       change(() => {
         if (field === "x" || field === "y") reference[field] = tidy(clamp(value, -LIMIT, LIMIT));
+        else if (field === "rotation") reference.rotation = tidy(signedAngle(value));
         else Object.assign(reference, referenceSize(reference.width, reference.height, value / reference[field]));
       });
+    };
+  }
+  for (const [button, delta] of [["reference-rotate-back", -90], ["reference-rotate-forward", 90]]) {
+    $(button).onclick = () => {
+      const reference = doc().reference;
+      if (reference) change(() => { reference.rotation = tidy(signedAngle(reference.rotation + delta)); });
     };
   }
   $("reference-move").onclick = () => {
@@ -4410,19 +4534,35 @@ async function boot() {
       else delete station.material;
     });
   };
-  $("material-tint").onchange = (e) => change(() => applyMaterialChoice(activeMaterial(), "tint", e.target.value));
-  $("material-intensity").oninput = (event) => {
-    const material = activeMaterial();
-    if (!material) return;
-    intensityBefore ??= history.snapshot;
-    material.intensity = Number(event.target.value);
-    viewport.redraw();
+  $("mirror-material-follow").onchange = ({ target }) => {
+    const part = mirrorMaterialPart();
+    if (!part) return;
+    change(() => {
+      const settings = { ...part.mirrorMaterial };
+      if (target.checked) settings.follow = true;
+      else delete settings.follow;
+      part.mirrorMaterial = settings;
+    });
   };
-  $("material-intensity").onchange = () => {
-    if (intensityBefore) history.commit(intensityBefore);
-    intensityBefore = null;
-    refresh();
-  };
+  for (const [prefix, mirrored] of [["material", false], ["mirror-material", true]]) {
+    $(prefix + "-flip").onchange = ({ target }) => commitMaterial(mirrored, "flipX", target.checked);
+    $(prefix + "-tint").onchange = ({ target }) => commitMaterial(mirrored, "tint", target.value);
+    $(prefix + "-intensity").oninput = ({ target }) => {
+      const material = mirrored ? editableMirrorMaterial() : activeMaterial();
+      if (!material) return;
+      intensityBefore ??= history.snapshot;
+      material.intensity = target.valueAsNumber;
+      if (!mirrored && mirrorMaterialPart() && editableMirrorMaterial()?.intensity === undefined) {
+        $("mirror-material-intensity").value = material.intensity;
+      }
+      viewport.redraw();
+    };
+    $(prefix + "-intensity").onchange = () => {
+      if (intensityBefore) history.commit(intensityBefore);
+      intensityBefore = undefined;
+      refresh();
+    };
+  }
   $("project-name").onchange = (e) => change(() => { doc().name = e.target.value.trim().slice(0, 80) || "未命名零件"; });
   function openProject(project, description, referenceImage) {
     assemblyList.cancelRename();
@@ -4696,7 +4836,7 @@ async function boot() {
       actionGroupPanel.close();
       recoveryPanel.close();
       sequenceEditor.close();
-      materialPickers.close();
+      closeMaterialPickers();
       viewport.space(false);
     }
   });

@@ -73,7 +73,7 @@ export function createGameModulePanel({ addModule, removeModule, updateModule, b
   selectEngineZone, beginEngineZone, removeEngineZone,
   startGimbalPlacement, selectGimbalPoint, removeGimbalPoint,
   toggleFlamePreview, setGimbalPreview, commitGimbalMembers, cancelGimbalMembers, clearGimbalMembers,
-  startDockingPlacement, clearDockingFace, startParachutePlacement, clearParachutePosition }) {
+  startDockingPlacement, removeDockingFace, startParachutePlacement, clearParachutePosition }) {
   const $ = id => document.getElementById("game-module-" + id);
   const panel = $("panel"), picker = $("kind"), list = $("list"), detail = $("detail");
   const values = $("values"), remove = $("remove"), add = $("add");
@@ -85,7 +85,7 @@ export function createGameModulePanel({ addModule, removeModule, updateModule, b
   const status = $("activation-status"), solarStatus = $("solar-status"), pack = $("pack-export");
   const fairingJettison = $("fairing-jettison"), fairingJettisonField = $("fairing-jettison-field");
   const docking = $("docking"), dockingSelect = $("docking-select");
-  const dockingClear = $("docking-clear"), dockingStatus = $("docking-status");
+  const dockingList = $("docking-list"), dockingStatus = $("docking-status");
   const parachute = $("parachute"), parachutePlace = $("parachute-place");
   const parachuteClear = $("parachute-clear"), parachuteStatus = $("parachute-status");
   const engineGroups = $("engine-groups"), groupList = $("engine-group-list"), zoneList = $("engine-group-zones");
@@ -661,22 +661,37 @@ export function createGameModulePanel({ addModule, removeModule, updateModule, b
     docking.hidden = kind !== "docking";
     if (docking.hidden) return;
 
-    const { dockingStage: stage, dockingFace: face, dockingPartName: partName } = state;
+    const { dockingStage: stage, dockingFaces: faces, dockingPartName: partName } = state;
     const picking = stage === "part" || stage === "edge";
     dockingSelect.setAttribute("aria-pressed", String(picking));
-    dockingSelect.querySelector("span").textContent = picking ? "取消选择" : "选择对接边";
-    dockingClear.disabled = !face;
-    dockingStatus.dataset.state = picking ? "picking" : face ? "bound" : "";
+    dockingSelect.querySelector("span").textContent = picking ? "结束选择" : "添加对接边";
+    dockingStatus.dataset.state = picking ? "picking" : faces.length ? "bound" : "";
+    dockingList.replaceChildren(...faces.map((face, index) => {
+      const row = document.createElement("li");
+      const info = document.createElement("span");
+      const remove = document.createElement("button");
+      const mirror = face.reflected ? "（镜像）" : "";
+      const title = index === 0 ? "1 主对接口" : index + 1 + " 附加对接口";
+      info.textContent = title + " · " + face.partName + mirror + " · " + coordinate.format(face.width) + " m";
+      remove.type = "button";
+      remove.className = "command";
+      remove.textContent = "移除";
+      remove.setAttribute("aria-label", "移除" + title);
+      remove.onclick = () => removeDockingFace(index);
+      row.append(info, remove);
+      return row;
+    }));
     if (stage === "part") {
-      dockingStatus.textContent = "第一步 在画布点击零件，原件和镜像均可 · Esc 取消";
+      dockingStatus.textContent = "点击对接口所在的零件。可连续添加 · Esc 结束";
     } else if (stage === "edge") {
       const target = partName ? "「" + partName + "」" : "所选零件";
-      dockingStatus.textContent = "第二步 点击" + target + "的轮廓边 · Esc 取消";
-    } else if (face) {
-      const name = "「" + face.partName + "」" + (face.reflected ? "（镜像）" : "");
-      dockingStatus.textContent = name + " · 对接宽度 " + coordinate.format(face.width) + " m";
+      dockingStatus.textContent = "点击" + target + "的高亮轮廓边 · Esc 结束";
+    } else if (faces.length > 1) {
+      dockingStatus.textContent = "主对接口随舱体导出，附加口在游戏中各自吸附安装。";
+    } else if (faces.length === 1) {
+      dockingStatus.textContent = "已设置主对接口，可继续添加。";
     } else {
-      dockingStatus.textContent = "选择用于对接的轮廓边";
+      dockingStatus.textContent = "添加一条或多条对接边。";
     }
   }
 
@@ -718,7 +733,8 @@ export function createGameModulePanel({ addModule, removeModule, updateModule, b
     const vertices = module[moduleActivationField(phase)] ?? [];
     const otherVertices = kind === "solar" && module[moduleActivationField(phase === "open" ? "closed" : "open")];
     $("activation-heading").textContent = poweredAction ? (escapeIgnition ? "紧急逃生区（红色）" : "正常抛塔区（绿色）")
-      : escapeIgnition ? "逃逸点火区" : escapeJettison ? "逃逸塔抛离区" : fairing ? "抛罩激活区" : "点击激活区";
+      : escapeIgnition ? "逃逸点火区" : escapeJettison ? "逃逸塔抛离区" : fairing ? "抛罩激活区"
+        : kind === "docking" && state.dockingFaces.length > 1 ? "主对接口点击区" : "点击激活区";
     activationMode.disabled = separateArea;
     activationMode.value = mode;
     activationState.value = phase;
@@ -891,7 +907,6 @@ export function createGameModulePanel({ addModule, removeModule, updateModule, b
   });
 
   dockingSelect.addEventListener("click", () => startDockingPlacement());
-  dockingClear.addEventListener("click", () => clearDockingFace());
   parachutePlace.addEventListener("click", () => startParachutePlacement());
   parachuteClear.addEventListener("click", () => clearParachutePosition());
   pack.addEventListener("click", () => exportPack());

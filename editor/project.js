@@ -20,6 +20,7 @@ export const RECOVERY_TUNING = Object.freeze({
   maxSpeed: [10, 0.1, 100],
 });
 export const tidy = (value) => Math.round(value * 10000) / 10000;
+export const signedAngle = (angle) => ((angle + 180) % 360 + 360) % 360 - 180;
 export const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 export const createId = () => crypto.randomUUID();
 const STORAGE_KEY = "sfs-texture-editor/project-v1";
@@ -456,9 +457,22 @@ function pruneModuleGeometry(project) {
   for (const component of project.components ?? []) {
     const docking = component.gameModules?.docking;
     const attachments = component.attachments;
-    if (!docking?.face && !attachments?.edges.length) continue;
+    if (!docking?.face && !docking?.faces?.length && !attachments?.edges.length) continue;
     instances ??= partInstances(project);
-    if (docking?.face && !resolveContourEdge(project, component, docking.face, instances)) delete docking.face;
+    const validFace = face => {
+      const edge = resolveContourEdge(project, component, face, instances);
+      return edge && edge.width >= MIN_ATTACHMENT_EDGE_WIDTH - 1e-8;
+    };
+    if (docking?.face && !validFace(docking.face)) delete docking.face;
+    if (docking?.faces?.length) {
+      docking.faces = docking.faces.filter(validFace);
+      if (!docking.face && !docking.edge && docking.faces.length) {
+        docking.face = docking.faces.shift();
+        delete docking.activation;
+        delete docking.activationMode;
+      }
+      if (!docking.faces.length) delete docking.faces;
+    }
     if (attachments?.edges.length) {
       attachments.edges = attachments.edges.filter(ref => {
         if (ref.start) return true;
@@ -1100,10 +1114,22 @@ export function resolveContourEdge(project, component, face, instances) {
   if (matching) return { ...matching, part: instance, partName: instance.name, reflected: face.reflected };
 }
 
-export function resolveDockingFace(project, component) {
+export function resolveDockingFace(project, component, instances) {
   const docking = component?.gameModules?.docking;
   return docking?.edge ? resolveAttachmentSegment(component, docking.edge)
-    : resolveContourEdge(project, component, docking?.face);
+    : resolveContourEdge(project, component, docking?.face, instances);
+}
+
+export function resolveDockingFaces(project, component) {
+  const module = component?.gameModules?.docking;
+  if (!module?.face && !module?.edge && !module?.faces?.length) return [];
+  const instances = module.face || module.faces?.length ? partInstances(project) : undefined;
+  const primary = resolveDockingFace(project, component, instances);
+  const additional = (module.faces ?? []).flatMap(ref => {
+    const face = resolveContourEdge(project, component, ref, instances);
+    return face ? [{ ...face, ref }] : [];
+  });
+  return [primary, ...additional].filter(Boolean);
 }
 
 function resolveAttachmentSegment(component, segment) {
@@ -1213,6 +1239,7 @@ function normalizeReference(raw) {
     name: label(raw.name, "参考图"),
     x: number(raw.x, -LIMIT, LIMIT), y: number(raw.y, -LIMIT, LIMIT),
     width: number(raw.width, .005, 2 * LIMIT), height: number(raw.height, .005, 2 * LIMIT),
+    rotation: number(raw.rotation === undefined ? 0 : raw.rotation, -360, 360),
     opacity: number(raw.opacity, 0, 1), visible: raw.visible ?? true,
   };
 }
@@ -1404,7 +1431,22 @@ function normalizeMaterial(raw, base, catalog) {
   }
   if (isHex(raw?.tint)) material.tint = raw.tint;
   if (raw?.intensity != null) material.intensity = number(raw.intensity, 0, 2.5);
+  if (typeof raw?.flipX === "boolean") material.flipX = raw.flipX;
+  else delete material.flipX;
   return material;
+}
+
+function normalizeMirrorMaterial(part, catalog) {
+  const { mirrorMaterial, mirrorShadow } = part;
+  let raw = mirrorMaterial;
+  if (raw === undefined && mirrorShadow) {
+    const { shadow, intensity, flipX } = mirrorShadow;
+    raw = { shadow, intensity, flipX };
+  }
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return;
+  const settings = normalizeMaterial(raw, {}, catalog);
+  if (raw.follow === true) settings.follow = true;
+  if (mirrorMaterial !== undefined || Object.keys(settings).length) return settings;
 }
 
 function normalizePanelVertices(raw, getId) {
@@ -1478,6 +1520,7 @@ function normalizePart(raw, catalog, getId) {
   }
   const id = getId(raw.id);
   const material = normalizeMaterial(raw.material, defaultMaterial(catalog), catalog);
+  const mirrorMaterial = normalizeMirrorMaterial(raw, catalog);
   const profile = raw.profile.map((station) => ({ id: getId(station?.id),
     y: number(station?.y, -LIMIT, LIMIT), width: number(station?.width, .02, LIMIT),
     ...(station?.material ? { material: normalizeMaterial(station.material, material, catalog) } : {}),
@@ -1501,6 +1544,7 @@ function normalizePart(raw, catalog, getId) {
     ...(raw.kind === "panel" ? { kind: "panel", vertices: normalizePanelVertices(raw.vertices, getId) } : {}),
     ...(panelMasks.length ? { panelMasks } : {}),
     ...(raw.mirror === true ? { mirror: true } : {}),
+    ...(mirrorMaterial ? { mirrorMaterial } : {}),
     ...(axis ? { mirrorAxis: { axisX: axis.axisX, rotation: axis.rotation } } : {}),
     ...(raw.front === true ? { front: true } : {}),
   }, raw);

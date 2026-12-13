@@ -71,7 +71,7 @@ export function createActionGroupPanel({ editor, getOwner, getScope, getTrack, p
         const { partName, timing } = descriptions.get(id);
         const synchronized = within > 0;
         const active = editing && editingId === id;
-        const kind = hingeLabels[getTrack(componentId)?.hingeType] ?? hingeLabels.rotate;
+        const kind = step.mode === "move" ? "移动" : hingeLabels[getTrack(componentId)?.hingeType] ?? hingeLabels.rotate;
         const number = synchronized ? "↳" : String(index + 1);
         const detail = step.mode === "track" ? timing : kind + " · " + timing;
         if (row.number.textContent !== number) row.number.textContent = number;

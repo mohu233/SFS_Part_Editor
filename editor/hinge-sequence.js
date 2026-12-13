@@ -1,17 +1,18 @@
 import { DEFAULT_HINGE_EXTRUSION, trackAngleRange } from "./solar-model.js";
 
 const prefix = "hinge-sequence-";
-const hingeNames = { rotate: "旋转锚点", fold: "翻折线", parallelogram: "平行四边形" };
-const inlineModeNames = { rotate: "旋转", fold: "翻折", parallelogram: "平行四边形", track: "已有关键帧" };
+const hingeNames = { rotate: "旋转锚点", fold: "翻折线", parallelogram: "平行四边形", move: "移动" };
+const inlineModeNames = { rotate: "旋转", fold: "翻折", parallelogram: "平行四边形", move: "移动", track: "已有关键帧" };
 const trackType = (track) => track && (track.hingeType ?? "rotate");
 const captureHints = {
   box: "在蓝图上拖出选框，选中要一起活动的零件。",
   point: "在蓝图上点选要活动的零件。",
   rotate: "在蓝图上单击放置旋转锚点。按 Alt 可暂时关闭吸附。",
+  move: "在蓝图上拖出移动方向和距离。按 Shift 可约束为水平或垂直。",
   fold: "在蓝图上拖出翻折线。按 Shift 可约束为水平或垂直。",
   parallelogram: "在蓝图上拖出覆盖活动零件的参考矩形，底边中心作为锚点。按 Alt 可暂时关闭吸附。",
 };
-const numericFields = { "start-angle": "startAngle", "target-angle": "targetAngle", duration: "duration" };
+const numericFields = { "start-angle": "startAngle", "target-angle": "targetAngle", "move-x": "dx", "move-y": "dy", duration: "duration" };
 const shapeFields = ["direction", "stretch", "extrusion-side", "extrusion"];
 
 export function describeHingeSequence(steps, components) {
@@ -22,8 +23,10 @@ export function describeHingeSequence(steps, components) {
     const name = (index + 1) + ". " + partName;
     const fromAngle = previousTargets.get(step.componentId) ?? step.fromAngle;
     const usesKeys = step.mode === "track";
-    if (!usesKeys) previousTargets.set(step.componentId, step.toAngle);
-    const motion = usesKeys ? "轨道关键帧" : fromAngle + "° → " + step.toAngle + "°";
+    const moving = step.mode === "move";
+    if (!usesKeys && !moving) previousTargets.set(step.componentId, step.toAngle);
+    const motion = moving ? "X " + step.dx + " m / Y " + step.dy + " m"
+      : usesKeys ? "轨道关键帧" : fromAngle + "° → " + step.toAngle + "°";
     const timing = motion + " · " + step.duration + " s";
     const detail = timing + (step.withPrevious ? " · 同步" : "");
     return { id: step.id, name, detail, partName, timing, withPrevious: step.withPrevious };
@@ -47,7 +50,7 @@ export function createHingeSequenceEditor({ getProject, getScope, getAssemblies,
   const trackFor = (id) => scope?.componentIds.has(id)
     ? getProject().animation?.tracks?.find((track) => track.componentId === id) : undefined;
   const componentFor = (id) => components().find((component) => component.id === id);
-  const draftType = () => draft?.hinge?.type ?? trackType(trackFor(draft?.componentId));
+  const draftType = () => draft?.mode === "move" ? "move" : draft?.hinge?.type ?? trackType(trackFor(draft?.componentId));
   const selectedStep = () => steps().find((step) => step.id === selectedId);
 
   function status(text = "", error = false) {
@@ -72,7 +75,7 @@ export function createHingeSequenceEditor({ getProject, getScope, getAssemblies,
     if (!targetScope) return [];
     const tracks = getProject().animation?.tracks ?? [];
     return tracks.filter(track => targetScope.componentIds.has(track.componentId) &&
-      (mode === "track" || trackType(track) === mode) &&
+      (mode === "track" || mode === "move" || trackType(track) === mode) &&
       !targetScope.steps.some(step => step.componentId === track.componentId &&
         (mode === "track" || step.mode === "track")));
   }
@@ -118,7 +121,7 @@ export function createHingeSequenceEditor({ getProject, getScope, getAssemblies,
     if (!draft?.componentId) return;
     const list = steps();
     const earlier = list.slice(0, draftStepIndex(list));
-    return earlier.findLast((step) => step.componentId === draft.componentId && step.mode !== "track");
+    return earlier.findLast((step) => step.componentId === draft.componentId && step.mode !== "track" && step.mode !== "move");
   }
 
   function renderList() {
@@ -160,9 +163,10 @@ export function createHingeSequenceEditor({ getProject, getScope, getAssemblies,
       .filter(([component, type]) => component && Object.hasOwn(hingeNames, type));
     const label = select.closest("label");
     const usesKeys = inline?.mode === "track";
+    const moving = inline?.mode === "move";
     label.hidden = Boolean(inline && (draft.id || (!usesKeys && !choices.length)));
-    label.firstElementChild.textContent = usesKeys ? "已有轨道" : "已有铰链";
-    const prompt = usesKeys ? "选择已有轨道" : "选择已有铰链";
+    label.firstElementChild.textContent = usesKeys || moving ? "已有轨道" : "已有铰链";
+    const prompt = usesKeys || moving ? "选择已有轨道" : "选择已有铰链";
     const rows = [["", choices.length || !inline ? prompt : usesKeys ? "暂无可用轨道" : "暂无同类铰链"],
       ...choices.map(([component, type]) =>
       [component.id, `${component.name} · ${hingeNames[type]}`])];
@@ -187,11 +191,13 @@ export function createHingeSequenceEditor({ getProject, getScope, getAssemblies,
     if (form.hidden) return;
     renderHingeChoices();
     const canUseKeys = Boolean(trackFor(draft.componentId)) && !draft.hinge;
-    if (!canUseKeys && !inline) draft.mode = "angle";
+    if (!canUseKeys && draft.mode === "track") draft.mode = "angle";
     const usesKeys = draft.mode === "track";
     $("mode").closest("label").hidden = Boolean(inline) || !canUseKeys;
     $("mode").value = draft.mode;
-    const kind = draftType(), prior = usesKeys ? undefined : priorOperation();
+    const moving = draft.mode === "move";
+    const kind = draftType(), prior = usesKeys || moving ? undefined : priorOperation();
+    $("mode").querySelector('option[value="angle"]').disabled = trackType(trackFor(draft.componentId)) === "move";
     const { min, max } = trackAngleRange({ hingeType: kind });
     const parallelogram = kind === "parallelogram";
     const fold = kind === "fold";
@@ -204,14 +210,14 @@ export function createHingeSequenceEditor({ getProject, getScope, getAssemblies,
     $("parts").textContent = partCount ? `已选 ${partCount} 个零件` : "";
     const pickNew = Boolean(inline && !draft.id && !usesKeys);
     $("box").parentElement.hidden = Boolean(inline) && !pickNew;
-    $("rotate").parentElement.hidden = Boolean(inline) && !(pickNew && partCount && !draft.componentId);
+    $("rotate").parentElement.hidden = Boolean(inline) && !(partCount && (moving || (pickNew && !draft.componentId)));
     for (const mode of Object.keys(hingeNames)) {
       const button = $(mode);
       button.hidden = Boolean(inline && inline.mode !== mode);
       button.disabled = !partCount;
-      button.classList.toggle("primary-command", Boolean(pickNew && inline.mode === mode && !draft.hinge));
+      button.classList.toggle("primary-command", Boolean(!moving && pickNew && inline.mode === mode && !draft.hinge));
     }
-    $("placement").textContent = kind ? `${hingeNames[kind]}已就绪` : "";
+    $("placement").textContent = kind && !moving ? hingeNames[kind] + "已就绪" : "";
     $("parallelogram-fields").hidden = !hasShape;
     $("direction").closest("label").hidden = !parallelogram;
     $("stretch").min = fold ? 0 : 5;
@@ -221,15 +227,17 @@ export function createHingeSequenceEditor({ getProject, getScope, getAssemblies,
       input.disabled = field === "direction" ? !parallelogram : !hasShape;
       if (!input.disabled && input.value !== draft.shapeSettings[field]) input.value = draft.shapeSettings[field];
     }
-    const pendingHinge = !kind || (!draft.componentId && (!partCount || !draft.hinge)) || (usesKeys && !canUseKeys);
+    const pendingHinge = !kind || (!draft.componentId && (!partCount || (!draft.hinge && !moving))) || (usesKeys && !canUseKeys);
     const hideNumerics = Boolean(inline && pendingHinge);
     $("duration").closest(".hinge-sequence-numerics").hidden = hideNumerics;
     for (const [key, field] of Object.entries(numericFields)) {
       const input = $(key);
-      const angle = key !== "duration", inherited = key === "start-angle" && prior;
-      input.disabled = Boolean(hideNumerics || inherited || (angle && (!kind || usesKeys)));
+      const angle = key.endsWith("-angle");
+      const hidden = angle ? moving || usesKeys : key.startsWith("move-") && !moving;
+      const inherited = key === "start-angle" && prior;
+      input.closest("label").hidden = hidden;
+      input.disabled = Boolean(hideNumerics || hidden || inherited || (angle && !kind));
       if (angle) {
-        input.closest("label").hidden = usesKeys;
         input.min = min;
         input.max = max;
       }
@@ -286,7 +294,8 @@ export function createHingeSequenceEditor({ getProject, getScope, getAssemblies,
   }
 
   function focusDraft() {
-    const field = draft?.componentId || draft?.hinge
+    const field = draft?.mode === "move" && draft.partIds.length ? "move-x"
+      : draft?.componentId || draft?.hinge
       ? draft.mode === "track" ? "duration" : "target-angle"
       : draft?.mode === "track" ? "hinge" : "box";
     $(field).focus({ preventScroll: true });
@@ -299,7 +308,7 @@ export function createHingeSequenceEditor({ getProject, getScope, getAssemblies,
     const step = stepId && steps().find(item => item.id === stepId);
     if (stepId) {
       if (!step) return false;
-      mode = step.mode === "track" ? "track" : trackType(trackFor(step.componentId));
+      mode = step.mode === "move" || step.mode === "track" ? step.mode : trackType(trackFor(step.componentId));
     } else if (!isModeAvailable(mode)) return false;
     if (!Object.hasOwn(inlineModeNames, mode)) return false;
     if (dialog.open) dialog.close();
@@ -336,17 +345,19 @@ export function createHingeSequenceEditor({ getProject, getScope, getAssemblies,
     const step = id ? steps().find((item) => item.id === id) : null;
     if (id && !step) return;
     const available = inline && inlineTracks(scope, inline.mode);
-    const selection = inline && !step && inline.mode !== "track" ? getCanvasSelection?.() : undefined;
+    const selection = inline && !step && inline.mode !== "track" ? getCanvasSelection?.(inline.mode) : undefined;
     const partIds = selection ? scopeSelection(selection.ids) : [];
     const track = step ? trackFor(step.componentId)
       : partIds.length ? available.find(item => item.componentId === selection.track?.componentId)
+      : inline?.mode === "move" ? undefined
       : inline ? available.find(item => item.componentId === ownerId()) ?? available[0]
       : trackFor(ownerId()) ?? components().map(component => trackFor(component.id)).find(Boolean);
     const componentId = step?.componentId ?? track?.componentId;
     const kind = inline && inline.mode !== "track" ? inline.mode : trackType(track);
     const fold = kind === "fold";
     const angleField = fold ? "foldAngle" : "rotation";
-    draft = { id: step?.id, componentId, mode: step?.mode ?? (inline?.mode === "track" ? "track" : "angle"),
+    const mode = step?.mode ?? (inline?.mode === "track" ? "track" : kind === "move" ? "move" : "angle");
+    draft = { id: step?.id, componentId, mode, dx: String(step?.dx ?? 0), dy: String(step?.dy ?? 0),
       partIds: partIds.length ? partIds : [...(componentFor(componentId)?.memberIds ?? [])], hinge: null,
       startAngle: String(step?.fromAngle ?? track?.keys[0]?.[angleField] ?? (inline && fold ? 180 : 0)),
       targetAngle: String(step?.toAngle ?? track?.keys.at(-1)?.[angleField] ?? (inline && fold ? 0 : 90)),
@@ -449,6 +460,7 @@ export function createHingeSequenceEditor({ getProject, getScope, getAssemblies,
     draft.hinge = null;
     draft.componentId = hingeNames[trackType(accepted)] ? accepted.componentId : undefined;
     draft.partIds = ids;
+    if (!inline && trackType(accepted) === "move") draft.mode = "move";
     loadShapeSettings(accepted);
     useAngleDefaults(previous);
   }
@@ -458,7 +470,8 @@ export function createHingeSequenceEditor({ getProject, getScope, getAssemblies,
     const usable = scopeSelection(ids);
     if (!usable.length) return false;
     setDraftSelection(usable, track);
-    leaveCapture(draftType() ? (draft.mode === "track" ? "duration" : "target-angle") : inline?.mode ?? "rotate");
+    leaveCapture(draft.mode === "move" ? "move-x"
+      : draftType() ? (draft.mode === "track" ? "duration" : "target-angle") : inline?.mode ?? "rotate");
     status();
     return true;
   }
@@ -474,7 +487,16 @@ export function createHingeSequenceEditor({ getProject, getScope, getAssemblies,
 
   function acceptHinge(hinge) {
     if (!draft || !hinge || capture !== hinge.type || !hingeNames[hinge.type]) return false;
+    if (hinge.type === "move") {
+      draft.mode = "move";
+      draft.dx = String(hinge.dx);
+      draft.dy = String(hinge.dy);
+      leaveCapture("move-x");
+      status();
+      return true;
+    }
     const previous = draftType();
+    if (draft.mode === "move") draft.mode = "angle";
     if (previous !== hinge.type) {
       loadShapeSettings(hinge.type === "parallelogram"
         ? { ...hinge, extrusion: hinge.extrusion ?? DEFAULT_HINGE_EXTRUSION } : hinge);
@@ -491,7 +513,8 @@ export function createHingeSequenceEditor({ getProject, getScope, getAssemblies,
     for (const key of Object.keys(numericFields)) {
       const input = $(key);
       if (!input.disabled && (!Number.isFinite(input.valueAsNumber) || !input.validity.valid)) {
-        status(key === "duration" ? "请输入 0.1 至 60 秒的时长。" : "请输入范围内的角度。", true);
+        status(key === "duration" ? "请输入 0.1 至 60 秒的时长。" : key.startsWith("move-")
+          ? "请输入 −200 至 200 m 的移动距离。" : "请输入范围内的角度。", true);
         input.focus();
         return;
       }
@@ -517,6 +540,16 @@ export function createHingeSequenceEditor({ getProject, getScope, getAssemblies,
         extrusionSide: Number(shapeSettings["extrusion-side"]), extrusion: $("extrusion").valueAsNumber,
       };
       if (candidate.hinge) candidate.hinge = { ...candidate.hinge, ...candidate.hingeOptions };
+    }
+    if (draft.mode === "move") {
+      const dx = $("move-x").valueAsNumber, dy = $("move-y").valueAsNumber;
+      if (dx === 0 && dy === 0) {
+        status("请至少设置一个方向的移动距离。", true);
+        $("move-x").focus();
+        return;
+      }
+      return { ...candidate, dx, dy, hinge: draft.componentId ? null : { type: "move" },
+        duration: $("duration").valueAsNumber };
     }
     if (draft.mode === "track") return { ...candidate, duration: $("duration").valueAsNumber };
     const saved = steps().find(step => step.id === draft.id);
@@ -634,7 +667,9 @@ export function createHingeSequenceEditor({ getProject, getScope, getAssemblies,
     draft.componentId = component?.id;
     draft.partIds = [...(component?.memberIds ?? [])];
     draft.hinge = null;
-    loadShapeSettings(trackFor(component?.id));
+    const track = trackFor(component?.id);
+    if (!inline && trackType(track) === "move") draft.mode = "move";
+    loadShapeSettings(track);
     useAngleDefaults(previous);
     status();
     renderDraft();

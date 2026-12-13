@@ -216,6 +216,10 @@ export function createSolarEditor({ getProject, getActiveComponent, scopeProject
     return track.hingeType === "fold" ? sample.foldAngle : sample.rotation;
   }
 
+  function displacementText({ x, y }) {
+    return "X " + round(x) + " m / Y " + round(y) + " m";
+  }
+
   function updateSequenceCursor() {
     const step = sequencePreview ? activeStep() : null;
     const output = $("current-step");
@@ -225,7 +229,9 @@ export function createSolarEditor({ getProject, getActiveComponent, scopeProject
     readout.hidden = !animated;
     if (animated) {
       const prefix = animated.hingeType === "fold" ? "翻折" : animated.hingeType === "parallelogram" ? "斜移" : "旋转";
-      const angle = `${prefix} ${angleText(angleAt(animated, runtimeTime()))}`;
+      const sample = sampleTrack(animated, runtimeTime());
+      const moving = step?.mode === "move" || animated.hingeType === "move";
+      const angle = moving ? displacementText(sample) : prefix + " " + angleText(angleAt(animated, runtimeTime()));
       if (readout.textContent !== angle) readout.textContent = angle;
     }
     const label = step ? `第 ${step.index + 1}/${sequenceTimeline.length} 步 · ${componentName(step.componentId)}` :
@@ -429,16 +435,19 @@ export function createSolarEditor({ getProject, getActiveComponent, scopeProject
     const key = pickedKey();
     const fold = track?.hingeType === "fold";
     const parallelogram = track?.hingeType === "parallelogram";
+    const moving = track?.hingeType === "move";
     const keysLocked = orderedPlayback();
-    timelineEnds[0].textContent = keysLocked || parallelogram ? "开始" : "收起";
-    timelineEnds[1].textContent = keysLocked || parallelogram ? "结束" : "展开";
-    $("play-deploy").textContent = keysLocked || parallelogram ? "从头播放" : "播放展开";
-    $("play-retract").textContent = keysLocked || parallelogram ? "从尾倒放" : "播放收起";
+    const freePlayback = keysLocked || parallelogram || moving;
+    timelineEnds[0].textContent = freePlayback ? "开始" : "收起";
+    timelineEnds[1].textContent = freePlayback ? "结束" : "展开";
+    $("play-deploy").textContent = freePlayback ? "从头播放" : "播放展开";
+    $("play-retract").textContent = freePlayback ? "从尾倒放" : "播放收起";
     if (sequencePreview) {
       const visible = draftPreview ? sequenceTimeline.slice(draftPreview.stepIndex, draftPreview.stepIndex + 1) : sequenceTimeline;
       rows(trackList, visible.map((step) => {
         const animated = playbackAnimation.tracks.find((item) => item.componentId === step.componentId);
-        const range = animated && step.mode !== "track" ?
+        const range = step.mode === "move" ? displacementText({ x: step.dx, y: step.dy }) + " · "
+          : animated && step.mode !== "track" ?
           `${angleText(angleAt(animated, step.start))} → ${angleText(step.toAngle)} · ` : "";
         return { id: step.id, label: `${step.index + 1}. ${componentName(step.componentId)}`,
           meta: `${range}${step.duration} s${step.withPrevious ? " · 同步" : ""}` };
@@ -453,7 +462,7 @@ export function createSolarEditor({ getProject, getActiveComponent, scopeProject
       rows(trackList, animation.tracks.map((item) => {
         const steps = authoredSteps(animation, item.componentId);
         return { id: item.componentId, label: componentName(item.componentId),
-          meta: [({ fold: "翻折", rotate: "旋转", parallelogram: "平行四边形" })[item.hingeType],
+          meta: [({ fold: "翻折", rotate: "旋转", parallelogram: "平行四边形", move: "移动" })[item.hingeType],
             steps.length ? `${steps.length} 步` : `${item.keys.length} 帧`].filter(Boolean).join(" · ") };
       }), trackId, (id) => {
         stopPlayback();
@@ -467,7 +476,7 @@ export function createSolarEditor({ getProject, getActiveComponent, scopeProject
     $("track-fields").hidden = !track || sequencePreview;
     $("hinge-mode").hidden = !track?.hingeType;
     $("hinge-mode").textContent = fold ? `翻折轴方向 ${track.axisAngle ?? 90}°` : parallelogram
-      ? `参考矩形 ${track.rectWidth} × ${track.rectHeight} m` : "铰点旋转";
+      ? `参考矩形 ${track.rectWidth} × ${track.rectHeight} m` : moving ? "组件平移" : "铰点旋转";
     $("parallelogram-fields").hidden = !fold && !parallelogram;
     $("parallelogram-direction").closest("label").hidden = !parallelogram;
     $("parallelogram-stretch").min = fold ? 0 : 5;

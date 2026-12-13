@@ -292,6 +292,19 @@ export function normalizeGameModule(kind, raw = {}) {
   }
   if (kind === "docking") {
     if (raw.face !== undefined) module.face = normalizeContourEdgeReference(raw.face);
+    if (raw.faces !== undefined) {
+      if (!Array.isArray(raw.faces) || raw.faces.length >= MAX_ATTACHMENT_ITEMS) {
+        throw new Error("对接边列表无效");
+      }
+      const seen = new Set(module.face ? [contourEdgeKey(module.face)] : []);
+      const faces = raw.faces.map(normalizeContourEdgeReference).filter(face => {
+        const key = contourEdgeKey(face);
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+      if (faces.length) module.faces = faces;
+    }
     if (raw.edge !== undefined) {
       module.edge = normalizeAttachmentSegment(raw.edge);
       if (!module.edge.normal) throw new Error("对接边需要指定朝向");

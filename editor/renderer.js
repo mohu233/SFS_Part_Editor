@@ -358,21 +358,27 @@ function closestImage(images, targetWidth) {
   return closest;
 }
 
-function materialSpans(stations, settings, textureEntries, defaults) {
+const mirrorMaterialFor = part => part.reflected && part.mirrorMaterial?.follow !== true ? part.mirrorMaterial : undefined;
+const shadowFlipped = (material, section, mirror) => (mirror?.flipX ?? section?.flipX ?? material?.flipX) === true;
+
+function materialSpans(stations, settings, textureEntries, defaults, mirrorMaterial) {
   const spans = [];
   for (let index = 0; index < stations.length - 1; index++) {
     const bottom = stations[index];
     const top = stations[index + 1];
     const override = bottom.material ?? {};
-    const shape = override.shape ?? settings.shape ?? defaults.shape;
+    const shape = mirrorMaterial?.shape ?? override.shape ?? settings.shape ?? defaults.shape;
     const linkedShadow = textureEntries.shape.get(shape)?.shadow;
-    const shadow = override.shadow ?? (override.shape ? linkedShadow : settings.shadow ?? linkedShadow) ?? defaults.shadow;
+    const originalShadow = override.shadow ??
+      (override.shape ? linkedShadow : settings.shadow ?? linkedShadow) ?? defaults.shadow;
+    const shadow = mirrorMaterial?.shadow ?? (mirrorMaterial?.shape ? "auto" : originalShadow);
     const material = {
-      color: override.color ?? settings.color ?? defaults.color,
+      color: mirrorMaterial?.color ?? override.color ?? settings.color ?? defaults.color,
       shape,
       shadow: shadow === "auto" ? linkedShadow ?? DEFAULT_MATERIAL.shadow : shadow,
-      tint: parseTint(override.tint ?? settings.tint ?? defaults.tint),
-      intensity: finite(override.intensity ?? settings.intensity, defaults.intensity),
+      tint: parseTint(mirrorMaterial?.tint ?? override.tint ?? settings.tint ?? defaults.tint),
+      intensity: finite(mirrorMaterial?.intensity ?? override.intensity ?? settings.intensity, defaults.intensity),
+      flipShadowX: shadowFlipped(settings, override, mirrorMaterial),
     };
     const key = JSON.stringify(material);
     if (spans.at(-1)?.key === key) {
@@ -459,14 +465,17 @@ function compileQuads(document, stations, entries, textures, defaults) {
   const depth = finite(document.depthMultiplier, 1);
   const quads = [];
 
-  for (const span of materialSpans(stations, document.material ?? {}, entries, defaults)) {
+  for (const span of materialSpans(stations, document.material ?? {}, entries, defaults, mirrorMaterialFor(document))) {
     const layers = ["color", "shape", "shadow"].map(kind => {
       const asset = entries[kind].get(span.material[kind]);
       const variation = closestImage(asset?.images, nominalWidth);
       const pixels = variation && textures.get(variation.url);
+      const lightMapped = Boolean(Number(asset?.flipToLight_X));
+      const metalHighlight = kind === "color" && lightMapped && Boolean(Number(asset?.metalTexture));
+      const flipLight = span.material.flipShadowX && (kind === "shadow" || metalHighlight);
       return {
         variation, pixels, bands: textureBands(asset, pixels, span, stations),
-        flipX: Boolean(Number(asset?.flipToLight_X)) && depth < 0,
+        flipX: (lightMapped && depth < 0) !== flipLight,
       };
     });
     const splitPoints = [span.start, span.end];
@@ -971,12 +980,13 @@ function addFairingEdgePath(context, stations, side, scale) {
   context.closePath();
 }
 
-function drawEndCap(context, { x, y, radius }, scale) {
+function drawEndCap(context, { x, y, radius }, scale, flipX) {
   const r = radius * scale;
   context.save();
   context.translate(x * scale, -y * scale);
+  const horizontal = flipX ? -r : r;
 
-  const rim = context.createLinearGradient(-r * .72, -r * .72, r * .72, r * .72);
+  const rim = context.createLinearGradient(-horizontal * .72, -r * .72, horizontal * .72, r * .72);
   rim.addColorStop(0, "#e3e7ec");
   rim.addColorStop(.4, "#b0b9c3");
   rim.addColorStop(.7, "#788491");
@@ -986,7 +996,7 @@ function drawEndCap(context, { x, y, radius }, scale) {
   context.arc(0, 0, r, 0, 2 * Math.PI);
   context.fill();
 
-  const recess = context.createLinearGradient(-r * .56, -r * .56, r * .56, r * .56);
+  const recess = context.createLinearGradient(-horizontal * .56, -r * .56, horizontal * .56, r * .56);
   recess.addColorStop(0, "#3f4954");
   recess.addColorStop(.25, "#687583");
   recess.addColorStop(.72, "#8994a0");
@@ -1196,7 +1206,7 @@ export function createRenderer(catalog, { onInvalidate } = {}) {
   }
 
   function baseKey(tank, stations, density, fullResolution) {
-    return JSON.stringify([stations, tank.material, tank.nominalWidth, tank.depthMultiplier, density, fullResolution]);
+    return JSON.stringify([stations, tank.material, mirrorMaterialFor(tank), tank.nominalWidth, tank.depthMultiplier, density, fullResolution]);
   }
 
   function partRaster(tank, stations, bounds, density, fullResolution, key = baseKey(tank, stations, density, fullResolution)) {
@@ -1300,7 +1310,7 @@ export function createRenderer(catalog, { onInvalidate } = {}) {
       paint(context, part, options, artwork) {
         const { includeBody, decals } = artwork;
         // Raster identity excludes world pose so mirrored and translated parts can share work.
-        const key = JSON.stringify([part.kind, part.profile ?? part.stations, part.vertices, part.material,
+        const key = JSON.stringify([part.kind, part.profile ?? part.stations, part.vertices, part.material, mirrorMaterialFor(part),
           part.nominalWidth, part.depthMultiplier, part.bend, part.endCap, options.fairingsBehind,
           isFairingArtwork(part, options.fairingIds), includeBody, decalKey(decals)]);
         const exact = { ...options, densityPreview: undefined, density: targetDensity };
@@ -1503,7 +1513,7 @@ export function createRenderer(catalog, { onInvalidate } = {}) {
     if (insideFairing && (angle || tank.kind === "pipe")) context.filter = "grayscale(1) brightness(.32)";
     if (includeBody) {
       const cap = pipeEndCap(tank);
-      if (cap) drawEndCap(context, cap, scale);
+      if (cap) drawEndCap(context, cap, scale, shadowFlipped(tank.material, stations[0].material, mirrorMaterialFor(tank)));
       if (cap || barePipeTip(tank)) drawPipeTip(context, tank, cap, stations, straight, density, fullResolution, scale);
     }
     if (angle) {

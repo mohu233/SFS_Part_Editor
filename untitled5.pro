@@ -1,7 +1,7 @@
 QT += core gui widgets network
 CONFIG += c++17
 TARGET = SFS-Texture-Editor
-VERSION = 12.11.15
+VERSION = 12.13.23
 DEFINES += SFS_EDITOR_VERSION=$$VERSION
 DESTDIR = $$OUT_PWD/bin
 

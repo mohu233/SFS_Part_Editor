@@ -53,3 +53,110 @@ for (const section of root?.querySelectorAll("section[data-dock-panel]") ?? []) 
   apply(panel, restore ? saved : isDockPanelOpen(section));
   toggle.onclick = () => setDockPanelOpen(section, !isDockPanelOpen(section));
 }
+
+
+function enableSidebarResize(separator) {
+  const widthKey = "sfs-texture-editor/mod-sidebar-width";
+  const minWidth = 137, maxWidth = 640, minCanvasWidth = 300;
+  const sidebar = document.getElementById(separator.getAttribute("aria-controls"));
+  const toolrail = root.querySelector(".toolrail");
+  const inspector = root.querySelector(".inspector");
+  let preferred, width, limit, drag;
+  const bounded = value => Math.round(Math.max(minWidth, Math.min(limit, value)));
+
+  try {
+    const saved = Number(localStorage.getItem(widthKey));
+    if (Number.isFinite(saved) && saved >= minWidth && saved <= maxWidth) preferred = saved;
+  } catch {
+    // The panel can still be resized when local storage is unavailable.
+  }
+
+  function applyWidth() {
+    if (preferred === undefined) {
+      root.style.removeProperty("--tree-width");
+      width = sidebar.offsetWidth;
+    } else {
+      width = bounded(preferred);
+      root.style.setProperty("--tree-width", width + "px");
+    }
+    separator.setAttribute("aria-valuenow", width);
+    separator.setAttribute("aria-valuetext", width + " 像素");
+  }
+
+  function fitWidth() {
+    if (!separator.offsetWidth) return;
+    const available = root.clientWidth - toolrail.offsetWidth - inspector.offsetWidth - separator.offsetWidth;
+    limit = Math.max(minWidth, Math.min(maxWidth, available - minCanvasWidth));
+    separator.setAttribute("aria-valuemin", minWidth);
+    separator.setAttribute("aria-valuemax", limit);
+    applyWidth();
+  }
+
+  function saveWidth() {
+    try {
+      if (preferred === undefined) localStorage.removeItem(widthKey);
+      else localStorage.setItem(widthKey, String(preferred));
+    } catch {
+      // Only the current window keeps its width when preferences cannot be saved.
+    }
+  }
+
+  function updateDrag(event) {
+    const next = bounded(drag.width + event.clientX - drag.x);
+    preferred = next === drag.width ? drag.previous : next;
+    applyWidth();
+  }
+
+  separator.addEventListener("pointerdown", event => {
+    if (event.button !== 0 || drag) return;
+    fitWidth();
+    event.preventDefault();
+    separator.focus({ preventScroll: true });
+    drag = { id: event.pointerId, x: event.clientX, width, previous: preferred };
+    separator.classList.add("is-resizing");
+    separator.setPointerCapture(event.pointerId);
+  });
+
+  separator.addEventListener("pointermove", event => {
+    if (drag?.id === event.pointerId) updateDrag(event);
+  });
+
+  function finishDrag(event, canceled) {
+    if (drag?.id !== event.pointerId) return;
+    if (canceled) {
+      preferred = drag.previous;
+      applyWidth();
+    } else {
+      updateDrag(event);
+      saveWidth();
+    }
+    drag = undefined;
+    separator.classList.remove("is-resizing");
+  }
+
+  separator.addEventListener("pointerup", event => finishDrag(event, false));
+  separator.addEventListener("pointercancel", event => finishDrag(event, true));
+  separator.addEventListener("lostpointercapture", event => finishDrag(event, true));
+  separator.addEventListener("dblclick", () => {
+    preferred = undefined;
+    applyWidth();
+    saveWidth();
+  });
+
+  separator.addEventListener("keydown", event => {
+    const step = event.shiftKey ? 48 : 16;
+    const next = { ArrowLeft: width - step, ArrowRight: width + step, Home: minWidth, End: limit }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    event.stopPropagation();
+    preferred = bounded(next);
+    applyWidth();
+    saveWidth();
+  });
+
+  new ResizeObserver(fitWidth).observe(root);
+  fitWidth();
+}
+
+const sidebarSeparator = document.getElementById("tree-sidebar-resizer");
+if (sidebarSeparator) enableSidebarResize(sidebarSeparator);
