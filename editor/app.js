@@ -2900,7 +2900,7 @@ async function boot() {
     const hint = {
       rotate: "在画布上点击旋转锚点 · Alt 暂停吸附 · Esc 取消",
       fold: "沿接缝拖一条翻折线 · Shift 锁定水平或垂直 · Alt 暂停吸附 · Esc 取消",
-      move: "从起点拖向目标位置 · Shift 锁定水平或垂直 · Alt 暂停吸附 · Esc 取消",
+      move: "从初始位置拖向最终位置，保留已填的最终偏移 · Shift 锁定方向 · Alt 暂停吸附 · Esc 取消",
       parallelogram: "在画布上拖出参考矩形，底边是转轴 · Alt 暂停吸附 · Esc 取消",
     };
     message(hint[type]);
@@ -3130,9 +3130,11 @@ async function boot() {
     const replaceId = draft.id ?? (implicitOrder && !draft.append
       ? steps.find(item => item.componentId === component.id)?.id : undefined);
     const at = steps.findIndex(item => item.id === replaceId);
+    const { dx, dy, fromX, fromY, toX, toY } = draft;
+    const movement = fromX === undefined ? { dx, dy } : { fromX, fromY, toX, toY };
     const step = { id: replaceId ?? createId(), componentId: component.id, duration: draft.duration,
       ...(draft.withPrevious ? { withPrevious: true } : {}),
-      ...(draft.mode === "track" ? { mode: "track" } : draft.mode === "move" ? { mode: "move", dx: draft.dx, dy: draft.dy }
+      ...(draft.mode === "track" ? { mode: "track" } : draft.mode === "move" ? { mode: "move", ...movement }
         : { fromAngle: draft.startAngle, toAngle: draft.targetAngle }) };
     const index = at < 0 ? steps.length : at;
     steps[index] = step;

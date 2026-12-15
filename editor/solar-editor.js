@@ -220,6 +220,11 @@ export function createSolarEditor({ getProject, getActiveComponent, scopeProject
     return "X " + round(x) + " m / Y " + round(y) + " m";
   }
 
+  function moveRangeText(step) {
+    if (step.fromX === undefined) return displacementText({ x: step.dx, y: step.dy });
+    return `X ${step.fromX} → ${step.toX} m / Y ${step.fromY} → ${step.toY} m`;
+  }
+
   function updateSequenceCursor() {
     const step = sequencePreview ? activeStep() : null;
     const output = $("current-step");
@@ -446,7 +451,7 @@ export function createSolarEditor({ getProject, getActiveComponent, scopeProject
       const visible = draftPreview ? sequenceTimeline.slice(draftPreview.stepIndex, draftPreview.stepIndex + 1) : sequenceTimeline;
       rows(trackList, visible.map((step) => {
         const animated = playbackAnimation.tracks.find((item) => item.componentId === step.componentId);
-        const range = step.mode === "move" ? displacementText({ x: step.dx, y: step.dy }) + " · "
+        const range = step.mode === "move" ? moveRangeText(step) + " · "
           : animated && step.mode !== "track" ?
           `${angleText(angleAt(animated, step.start))} → ${angleText(step.toAngle)} · ` : "";
         return { id: step.id, label: `${step.index + 1}. ${componentName(step.componentId)}`,

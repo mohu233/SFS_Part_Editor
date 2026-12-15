@@ -127,6 +127,27 @@ function trackKeyAngle(track, time) {
   return track.hingeType === "fold" ? keyFoldAngle(key) : key.rotation;
 }
 
+function moveEndpoints(step, start) {
+  if (step.fromX !== undefined) {
+    const { fromX, fromY, toX, toY } = step;
+    return { fromX, fromY, toX, toY };
+  }
+  const { x, y } = start;
+  return { fromX: x, fromY: y, toX: tidy(x + step.dx), toY: tidy(y + step.dy) };
+}
+
+export function moveStepEndpoints(step, steps, track) {
+  if (step.fromX !== undefined) return moveEndpoints(step);
+  let position = track ? keyAt(track.keys, 1) : { x: 0, y: 0 };
+  for (const earlier of steps) {
+    if (earlier.id === step.id) break;
+    if (earlier.componentId !== step.componentId || earlier.mode !== "move") continue;
+    const { toX, toY } = moveEndpoints(earlier, position);
+    position = { x: toX, y: toY };
+  }
+  return moveEndpoints(step, position);
+}
+
 export function sequenceSteps(animation) {
   if (animation?.sequence) return animation.sequence.steps;
   const tracks = animation?.tracks ?? [];
@@ -217,6 +238,15 @@ function normalizeSequence(raw, tracks) {
       ...(withPrevious ? { withPrevious } : {}),
     };
     if (mode === "move") {
+      if (["fromX", "fromY", "toX", "toY"].some(field => step[field] !== undefined)) {
+        const fromX = bounded(step.fromX, -LIMIT, LIMIT, "初始 X 偏移");
+        const fromY = bounded(step.fromY, -LIMIT, LIMIT, "初始 Y 偏移");
+        const toX = bounded(step.toX, -LIMIT, LIMIT, "最终 X 偏移");
+        const toY = bounded(step.toY, -LIMIT, LIMIT, "最终 Y 偏移");
+        if (fromX === toX && fromY === toY) throw new Error("初始位置和最终位置不能相同");
+        positions.set(componentId, { x: toX, y: toY });
+        return { ...common, fromX, fromY, toX, toY };
+      }
       const dx = bounded(step.dx, -LIMIT, LIMIT, "横向移动距离");
       const dy = bounded(step.dy, -LIMIT, LIMIT, "纵向移动距离");
       if (dx === 0 && dy === 0) throw new Error("请输入横向或纵向移动距离");
@@ -339,15 +369,26 @@ export function resolveSequence(animation) {
     const angleField = track.hingeType === "fold" ? "foldAngle" : "rotation";
     const initialAngle = entries.find(({ step }) => step.mode !== "move")?.step.fromAngle ?? trackKeyAngle(track, 1);
     let pose = { ...rest, [angleField]: initialAngle };
+    const firstMove = entries.find(({ step }) => step.mode === "move")?.step;
+    if (firstMove?.fromX !== undefined) pose = { ...pose, x: firstMove.fromX, y: firstMove.fromY };
     const keys = new Map([[0, pose]]);
     for (const { step, start, end } of entries) {
-      keys.set(start, pose);
-      pose = step.mode === "move" ? { ...pose, x: tidy(pose.x + step.dx), y: tidy(pose.y + step.dy) }
-        : { ...pose, [angleField]: step.toAngle };
+      if (step.mode === "move") {
+        const { fromX, fromY, toX, toY } = moveEndpoints(step, pose);
+        if (start > 0 && (fromX !== pose.x || fromY !== pose.y)) {
+          // Keep the preceding pose until one tick before a disconnected move starts.
+          keys.set(start - 1, pose);
+        }
+        keys.set(start, { ...pose, x: fromX, y: fromY });
+        pose = { ...pose, x: toX, y: toY };
+      } else {
+        keys.set(start, pose);
+        pose = { ...pose, [angleField]: step.toAngle };
+      }
       keys.set(end, pose);
     }
     keys.set(totalTicks, pose);
-    return { ...track, keys: [...keys].map(([elapsed, key]) => ({ ...key, t: elapsed / totalTicks })) };
+    return { ...track, keys: [...keys].sort(([a], [b]) => a - b).map(([elapsed, key]) => ({ ...key, t: elapsed / totalTicks })) };
   });
 
   return { duration: stages.length ? totalTicks / SEQUENCE_TICKS_PER_SECOND : animation.duration, tracks };
