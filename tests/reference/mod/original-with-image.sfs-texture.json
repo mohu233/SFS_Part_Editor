@@ -1,0 +1,63 @@
+{
+  "version": 2,
+  "name": "SFS-legacy-v2-parity",
+  "parts": [
+    {
+      "id": "sfs-original-part",
+      "name": "主油箱",
+      "x": -1.25,
+      "y": 0.5,
+      "rotation": 0,
+      "profile": [
+        {
+          "id": "sfs-original-low",
+          "y": 0,
+          "width": 2
+        },
+        {
+          "id": "sfs-original-shoulder",
+          "y": 2,
+          "width": 2
+        },
+        {
+          "id": "sfs-original-high",
+          "y": 4,
+          "width": 1.5
+        }
+      ],
+      "material": {
+        "color": "Pattern_Bars",
+        "shape": "Edges Faces",
+        "shadow": "Smooth",
+        "intensity": 1.3,
+        "tint": "#b4d9e8"
+      },
+      "decals": [
+        {
+          "id": "sfs-original-ellipse",
+          "type": "ellipse",
+          "x": 0.15,
+          "y": 3.3,
+          "width": 0.72,
+          "height": 0.34,
+          "rotation": 20,
+          "opacity": 0.75,
+          "color": "#db4529",
+          "lineWidth": 0.035
+        },
+        {
+          "id": "223533c8-60d0-4491-b875-5d98546176d2",
+          "type": "image",
+          "name": "sample-decal.png",
+          "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAMCAYAAABr5z2BAAAAdUlEQVR4nGNgGGjACGMIpx27Q6ym5xOElNm4NMB6WbApeG2dOAWb+J/Qjf0gWrLg3V2YGAuxtoI0I2sk2oA/UFtZVvsXMjDMzyHagD8oGnEDFlyaCWnEasDzCULKxNiKDODR+Ovbjf/YAgkXeDvLSoVYtbQFAKERKCby5vkwAAAAAElFTkSuQmCC",
+          "x": 0,
+          "y": 2,
+          "width": 1.6,
+          "height": 1.2,
+          "rotation": 0,
+          "opacity": 1
+        }
+      ]
+    }
+  ]
+}

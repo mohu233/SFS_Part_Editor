@@ -1,0 +1,88 @@
+{
+  "components": [
+    {
+      "id": "c1",
+      "memberIds": [
+        "p1",
+        "p2"
+      ],
+      "rotation": 0,
+      "symmetry": {
+        "axisX": 0,
+        "rotation": 0
+      },
+      "x": 0,
+      "y": 0
+    }
+  ],
+  "name": "mirror-check",
+  "parts": [
+    {
+      "decals": [],
+      "id": "p1",
+      "material": {
+        "color": "Pattern_Bars",
+        "intensity": 1.3,
+        "shadow": "Smooth",
+        "shape": "Edges Faces",
+        "tint": "#b4d9e8"
+      },
+      "mirror": true,
+      "name": "主油箱",
+      "profile": [
+        {
+          "id": "sfs-original-low",
+          "width": 2,
+          "y": 0
+        },
+        {
+          "id": "sfs-original-shoulder",
+          "width": 2,
+          "y": 2
+        },
+        {
+          "id": "sfs-original-high",
+          "width": 1.5,
+          "y": 4
+        }
+      ],
+      "rotation": 0,
+      "x": -2,
+      "y": 0
+    },
+    {
+      "decals": [],
+      "id": "p2",
+      "material": {
+        "color": "Pattern_Bars",
+        "intensity": 1.3,
+        "shadow": "Smooth",
+        "shape": "Edges Faces",
+        "tint": "#b4d9e8"
+      },
+      "mirror": true,
+      "name": "B",
+      "profile": [
+        {
+          "id": "station2-0",
+          "width": 2,
+          "y": 0
+        },
+        {
+          "id": "station2-1",
+          "width": 2,
+          "y": 2
+        },
+        {
+          "id": "station2-2",
+          "width": 1.5,
+          "y": 4
+        }
+      ],
+      "rotation": 0,
+      "x": -2,
+      "y": 5
+    }
+  ],
+  "version": 2
+}

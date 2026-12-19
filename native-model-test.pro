@@ -1,0 +1,11 @@
+QT += core testlib
+QT -= gui
+CONFIG += c++17 testcase console
+TEMPLATE = app
+TARGET = nativemodel_test
+DESTDIR = $$OUT_PWD/bin
+INCLUDEPATH += $$PWD
+SOURCES += nativepartproject.cpp tests/nativemodel_test.cpp
+HEADERS += nativepartproject.h
+RESOURCES += editor_artwork.qrc
+DISTFILES += tests/reference/mod-module-import.json

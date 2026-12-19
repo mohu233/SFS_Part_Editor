@@ -1,0 +1,63 @@
+{
+  "version": 2,
+  "name": "SFS-legacy-v1-parity",
+  "parts": [
+    {
+      "id": "ed1b9788-7336-4531-a20b-b3e5bb02f6a0",
+      "name": "SFS-legacy-v1-parity",
+      "x": 0.5,
+      "y": 0.25,
+      "rotation": 0,
+      "profile": [
+        {
+          "id": "sfs-original-low",
+          "y": 0,
+          "width": 2
+        },
+        {
+          "id": "sfs-original-shoulder",
+          "y": 2,
+          "width": 2
+        },
+        {
+          "id": "sfs-original-high",
+          "y": 4,
+          "width": 1.5
+        }
+      ],
+      "material": {
+        "color": "Pattern_Bars",
+        "shape": "Edges Faces",
+        "shadow": "Smooth",
+        "intensity": 1.3,
+        "tint": "#b4d9e8"
+      },
+      "decals": [
+        {
+          "id": "sfs-original-ellipse",
+          "type": "ellipse",
+          "x": 0.15,
+          "y": 3.3,
+          "width": 0.72,
+          "height": 0.34,
+          "rotation": 20,
+          "opacity": 0.75,
+          "color": "#db4529",
+          "lineWidth": 0.035
+        },
+        {
+          "id": "64528a1c-e12d-48b7-bf3b-0c26f69c5fa3",
+          "type": "rect",
+          "x": 0,
+          "y": 1.5,
+          "width": 1,
+          "height": 1,
+          "color": "#c7d4dc",
+          "lineWidth": 0.035,
+          "opacity": 1,
+          "rotation": 0
+        }
+      ]
+    }
+  ]
+}

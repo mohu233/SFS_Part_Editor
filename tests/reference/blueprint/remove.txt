@@ -1,0 +1,190 @@
+﻿{
+  "center": 10.0,
+  "parts": [
+    {
+      "n": "Fuel Tank",
+      "p": {
+        "x": 0.0,
+        "y": 1.0
+      },
+      "o": {
+        "x": 1.0,
+        "y": 1,
+        "z": 0
+      },
+      "N": {
+        "width_original": 2.0,
+        "width_a": 2,
+        "width_b": 2.0,
+        "height": 2.0,
+        "fuel_percent": 1.0
+      },
+      "T": {
+        "color_tex": "_",
+        "shape_tex": "_",
+        "marker": "旧档标记"
+      },
+      "addon": {
+        "catalogId": 9007199254740993,
+        "tolerance": 1.25e-4,
+        "calibration": [
+          -0,
+          1.0
+        ]
+      }
+    },
+    {
+      "n": "Capsule",
+      "p": {
+        "x": 4.0,
+        "y": 1.0
+      },
+      "o": {
+        "x": -1.25,
+        "y": 1.1,
+        "z": 0
+      },
+      "B": {
+        "needs_crew": false
+      }
+    },
+    {
+      "n": "Fuel Tank",
+      "p": {
+        "x": 0.25,
+        "y": 1.25
+      },
+      "o": {
+        "x": 1.0,
+        "y": 1,
+        "z": 0
+      },
+      "N": {
+        "width_original": 2.0,
+        "width_a": 2,
+        "width_b": 2.0,
+        "height": 2.0,
+        "fuel_percent": 1.0
+      },
+      "T": {
+        "color_tex": "_",
+        "shape_tex": "_",
+        "marker": "旧档标记"
+      },
+      "addon": {
+        "catalogId": 9007199254740993,
+        "tolerance": 1.25e-4,
+        "calibration": [
+          -0,
+          1.0
+        ]
+      }
+    },
+    {
+      "n": "Fuel Tank",
+      "p": {
+        "x": 0.5,
+        "y": 1.5
+      },
+      "o": {
+        "x": 1.0,
+        "y": 1,
+        "z": 0
+      },
+      "N": {
+        "width_original": 2.0,
+        "width_a": 2,
+        "width_b": 2.0,
+        "height": 2.0,
+        "fuel_percent": 1.0
+      },
+      "T": {
+        "color_tex": "_",
+        "shape_tex": "_",
+        "marker": "旧档标记"
+      },
+      "addon": {
+        "catalogId": 9007199254740993,
+        "tolerance": 1.25e-4,
+        "calibration": [
+          -0,
+          1.0
+        ]
+      }
+    },
+    {
+      "n": "Fuel Tank",
+      "p": {
+        "x": -3.25,
+        "y": 1.75
+      },
+      "o": {
+        "x": -1,
+        "y": 1,
+        "z": 0
+      },
+      "N": {
+        "width_original": 2.0,
+        "width_a": 2,
+        "width_b": 2.0,
+        "height": 2.0,
+        "fuel_percent": 1.0
+      },
+      "T": {
+        "color_tex": "_",
+        "shape_tex": "_",
+        "marker": "旧档标记"
+      },
+      "addon": {
+        "catalogId": 9007199254740993,
+        "tolerance": 1.25e-4,
+        "calibration": [
+          -0,
+          1.0
+        ]
+      }
+    },
+    {
+      "n": "Capsule",
+      "p": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "o": {
+        "x": 1.25,
+        "y": 1.1,
+        "z": 0
+      },
+      "B": {
+        "needs_crew": false
+      }
+    }
+  ],
+  "stages": [
+    {
+      "stageId": 1,
+      "partIndexes": [],
+      "note": "engine"
+    },
+    {
+      "stageId": 2,
+      "partIndexes": [
+        1
+      ],
+      "note": "capsule"
+    }
+  ],
+  "rotation": 0,
+  "offset": {
+    "x": 0,
+    "y": 0
+  },
+  "interiorView": false,
+  "legacyTags": [
+    "old-blueprint",
+    "兼容",
+    {
+      "exponent": 1e+07
+    }
+  ]
+}

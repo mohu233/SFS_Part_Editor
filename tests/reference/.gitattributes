@@ -1,0 +1,2 @@
+# Golden exports include BOMs and exact line endings from the browser.
+**/*.txt -text

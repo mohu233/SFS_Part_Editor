@@ -1,0 +1,51 @@
+{
+  "version": 2,
+  "name": "SFS-legacy-v2-parity",
+  "parts": [
+    {
+      "id": "sfs-original-part",
+      "name": "主油箱",
+      "x": -1.25,
+      "y": 0.5,
+      "rotation": 0,
+      "profile": [
+        {
+          "id": "sfs-original-low",
+          "y": 0,
+          "width": 2
+        },
+        {
+          "id": "sfs-original-shoulder",
+          "y": 2,
+          "width": 2
+        },
+        {
+          "id": "sfs-original-high",
+          "y": 4,
+          "width": 1.5
+        }
+      ],
+      "material": {
+        "color": "Pattern_Bars",
+        "shape": "Edges Faces",
+        "shadow": "Smooth",
+        "tint": "#b4d9e8",
+        "intensity": 1.3
+      },
+      "decals": [
+        {
+          "id": "sfs-original-ellipse",
+          "type": "ellipse",
+          "x": 0.15,
+          "y": 3.3,
+          "width": 0.72,
+          "height": 0.34,
+          "rotation": 20,
+          "opacity": 0.75,
+          "color": "#db4529",
+          "lineWidth": 0.035
+        }
+      ]
+    }
+  ]
+}

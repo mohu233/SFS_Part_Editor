@@ -1,0 +1,36 @@
+{
+  "center": 10,
+  "parts": [
+    {
+      "n": "Fuel Tank",
+      "p": {
+        "x": 10,
+        "y": 4
+      },
+      "o": {
+        "x": 1,
+        "y": 1,
+        "z": 0
+      },
+      "t": "-Infinity",
+      "N": {
+        "width_original": 2,
+        "width_a": 2,
+        "width_b": 2,
+        "height": 2,
+        "fuel_percent": 1
+      },
+      "T": {
+        "color_tex": "_",
+        "shape_tex": "_"
+      }
+    }
+  ],
+  "stages": [],
+  "rotation": 0,
+  "offset": {
+    "x": 0,
+    "y": 0
+  },
+  "interiorView": false
+}

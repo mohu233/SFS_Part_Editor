@@ -1,0 +1,1425 @@
+Cone:0:0|original|||
+Cone:0:0|color|Color_Black|Color_Black/Edges Faces Bottom/Smooth|
+Cone:0:0|color|Color_Gray|Color_Gray/Edges Faces Bottom/Smooth|
+Cone:0:0|color|Color_Orange|Color_Orange/Edges Faces Bottom/Smooth|
+Cone:0:0|color|Color_Orange_Tint||
+Cone:0:0|color|Color_White|Color_White/Edges Faces Bottom/Smooth|
+Cone:0:0|color|Color_White_Tint||
+Cone:0:0|color|Metal|Metal/Edges Faces Bottom/Smooth|
+Cone:0:0|color|Pattern_Bars_Half|Pattern_Bars_Half/Edges Faces Bottom/Smooth|
+Cone:0:0|color|Pattern_Bars_Half_Tint||
+Cone:0:0|color|Pattern_Cone|Pattern_Cone/Edges Faces Bottom/Smooth|
+Cone:0:0|color|Pattern_Cone_Tint||
+Cone:0:0|shape|Edges Faces Bottom|Pattern_Cone/Edges Faces Bottom/Smooth|
+Cone:0:0|shape|Half Rivets|Pattern_Cone/Half Rivets/Smooth|
+Cone:0:0|shape|Rivets|Pattern_Cone/Rivets/Smooth|
+Cone Side:0:0|original|||
+Cone Side:0:0|color|Color_Black||
+Cone Side:0:0|color|Color_Gray||
+Cone Side:0:0|color|Color_Orange||
+Cone Side:0:0|color|Color_Orange_Tint||
+Cone Side:0:0|color|Color_White||
+Cone Side:0:0|color|Color_White_Tint||
+Cone Side:0:0|color|Metal||
+Cone Side:0:0|color|Pattern_Bars_Half||
+Cone Side:0:0|color|Pattern_Bars_Half_Tint||
+Cone Side:0:0|color|Pattern_Cone||
+Cone Side:0:0|color|Pattern_Cone_Tint||
+Cone Side:0:0|shape|Edges Faces Bottom||
+Cone Side:0:0|shape|Half Rivets||
+Cone Side:0:0|shape|Rivets||
+Fuel Tank:0:0|original|||
+Fuel Tank:0:0|color|R Stripes||
+Fuel Tank:0:0|color|R Stripes 1||
+Fuel Tank:0:0|color|R Stripes 1_Tint||
+Fuel Tank:0:0|color|R Stripes_Tint||
+Fuel Tank:0:0|color|R USA - Skin||
+Fuel Tank:0:0|color|R USA 0||
+Fuel Tank:0:0|color|Color_Black|Color_Black/Edges Faces/Smooth|
+Fuel Tank:0:0|color|Color_Gray|Color_Gray/Edges Faces/Smooth|
+Fuel Tank:0:0|color|Color_Orange|Color_Orange/Edges Faces/Smooth|
+Fuel Tank:0:0|color|Color_Orange_Tint||
+Fuel Tank:0:0|color|Color_White|Color_White/Edges Faces/Smooth|
+Fuel Tank:0:0|color|Color_White_Tint||
+Fuel Tank:0:0|color|Metal|Metal/Edges Faces/Smooth|
+Fuel Tank:0:0|color|Pattern_Bars|Pattern_Bars/Edges Faces/Smooth|
+Fuel Tank:0:0|color|Pattern_Bars_Band|Pattern_Bars_Band/Edges Faces/Smooth|
+Fuel Tank:0:0|color|Pattern_Bars_Band_Tint||
+Fuel Tank:0:0|color|Pattern_Bars_Half|Pattern_Bars_Half/Edges Faces/Smooth|
+Fuel Tank:0:0|color|Pattern_Bars_Half_Tint||
+Fuel Tank:0:0|color|Pattern_Bars_Tint||
+Fuel Tank:0:0|color|Pattern_Squares|Pattern_Squares/Edges Faces/Smooth|
+Fuel Tank:0:0|color|Pattern_Squares_Tint||
+Fuel Tank:0:0|shape|Edges Faces|Color_White/Edges Faces/Smooth|
+Fuel Tank:0:0|shape|Half Rivets|Color_White/Half Rivets/Smooth|
+Fuel Tank:0:0|shape|Rivets|Color_White/Rivets/Smooth|
+Fuel Tank:0:1|original|||
+Fuel Tank:0:1|color|R Stripes||
+Fuel Tank:0:1|color|R Stripes 1||
+Fuel Tank:0:1|color|R Stripes 1_Tint||
+Fuel Tank:0:1|color|R Stripes_Tint||
+Fuel Tank:0:1|color|R USA - Skin||
+Fuel Tank:0:1|color|R USA 0||
+Fuel Tank:0:1|color|Color_Black|Color_Black/Edges Faces/Smooth|
+Fuel Tank:0:1|color|Color_Gray|Color_Gray/Edges Faces/Smooth|
+Fuel Tank:0:1|color|Color_Orange|Color_Orange/Edges Faces/Smooth|
+Fuel Tank:0:1|color|Color_Orange_Tint||
+Fuel Tank:0:1|color|Color_White|Color_White/Edges Faces/Smooth|
+Fuel Tank:0:1|color|Color_White_Tint||
+Fuel Tank:0:1|color|Metal|Metal/Edges Faces/Smooth|
+Fuel Tank:0:1|color|Pattern_Bars|Pattern_Bars/Edges Faces/Smooth|
+Fuel Tank:0:1|color|Pattern_Bars_Band|Pattern_Bars_Band/Edges Faces/Smooth|
+Fuel Tank:0:1|color|Pattern_Bars_Band_Tint||
+Fuel Tank:0:1|color|Pattern_Bars_Half|Pattern_Bars_Half/Edges Faces/Smooth|
+Fuel Tank:0:1|color|Pattern_Bars_Half_Tint||
+Fuel Tank:0:1|color|Pattern_Bars_Tint||
+Fuel Tank:0:1|color|Pattern_Squares|Pattern_Squares/Edges Faces/Smooth|
+Fuel Tank:0:1|color|Pattern_Squares_Tint||
+Fuel Tank:0:1|shape|Edges Faces|Color_White/Edges Faces/Smooth|
+Fuel Tank:0:1|shape|Half Rivets|Color_White/Half Rivets/Smooth|
+Fuel Tank:0:1|shape|Rivets|Color_White/Rivets/Smooth|
+Fuel Tank:0:2|original|||
+Fuel Tank:0:2|color|R Stripes||
+Fuel Tank:0:2|color|R Stripes 1||
+Fuel Tank:0:2|color|R Stripes 1_Tint||
+Fuel Tank:0:2|color|R Stripes_Tint||
+Fuel Tank:0:2|color|R USA - Skin||
+Fuel Tank:0:2|color|R USA 0||
+Fuel Tank:0:2|color|Color_Black|Color_Black/Edges Faces/Smooth|
+Fuel Tank:0:2|color|Color_Gray|Color_Gray/Edges Faces/Smooth|
+Fuel Tank:0:2|color|Color_Orange|Color_Orange/Edges Faces/Smooth|
+Fuel Tank:0:2|color|Color_Orange_Tint||
+Fuel Tank:0:2|color|Color_White|Color_White/Edges Faces/Smooth|
+Fuel Tank:0:2|color|Color_White_Tint||
+Fuel Tank:0:2|color|Metal|Metal/Edges Faces/Smooth|
+Fuel Tank:0:2|color|Pattern_Bars|Pattern_Bars/Edges Faces/Smooth|
+Fuel Tank:0:2|color|Pattern_Bars_Band|Pattern_Bars_Band/Edges Faces/Smooth|
+Fuel Tank:0:2|color|Pattern_Bars_Band_Tint||
+Fuel Tank:0:2|color|Pattern_Bars_Half|Pattern_Bars_Half/Edges Faces/Smooth|
+Fuel Tank:0:2|color|Pattern_Bars_Half_Tint||
+Fuel Tank:0:2|color|Pattern_Bars_Tint||
+Fuel Tank:0:2|color|Pattern_Squares|Pattern_Squares/Edges Faces/Smooth|
+Fuel Tank:0:2|color|Pattern_Squares_Tint||
+Fuel Tank:0:2|shape|Edges Faces|Color_White/Edges Faces/Smooth|
+Fuel Tank:0:2|shape|Half Rivets|Color_White/Half Rivets/Smooth|
+Fuel Tank:0:2|shape|Rivets|Color_White/Rivets/Smooth|
+Fuel Tank:0:3|original|||
+Fuel Tank:0:3|color|R Stripes||
+Fuel Tank:0:3|color|R Stripes 1||
+Fuel Tank:0:3|color|R Stripes 1_Tint||
+Fuel Tank:0:3|color|R Stripes_Tint||
+Fuel Tank:0:3|color|R USA - Skin||
+Fuel Tank:0:3|color|R USA 0||
+Fuel Tank:0:3|color|Color_Black|Color_Black/Edges Faces/Smooth|
+Fuel Tank:0:3|color|Color_Gray|Color_Gray/Edges Faces/Smooth|
+Fuel Tank:0:3|color|Color_Orange|Color_Orange/Edges Faces/Smooth|
+Fuel Tank:0:3|color|Color_Orange_Tint||
+Fuel Tank:0:3|color|Color_White|Color_White/Edges Faces/Smooth|
+Fuel Tank:0:3|color|Color_White_Tint||
+Fuel Tank:0:3|color|Metal|Metal/Edges Faces/Smooth|
+Fuel Tank:0:3|color|Pattern_Bars|Pattern_Bars/Edges Faces/Smooth|
+Fuel Tank:0:3|color|Pattern_Bars_Band|Pattern_Bars_Band/Edges Faces/Smooth|
+Fuel Tank:0:3|color|Pattern_Bars_Band_Tint||
+Fuel Tank:0:3|color|Pattern_Bars_Half|Pattern_Bars_Half/Edges Faces/Smooth|
+Fuel Tank:0:3|color|Pattern_Bars_Half_Tint||
+Fuel Tank:0:3|color|Pattern_Bars_Tint||
+Fuel Tank:0:3|color|Pattern_Squares|Pattern_Squares/Edges Faces/Smooth|
+Fuel Tank:0:3|color|Pattern_Squares_Tint||
+Fuel Tank:0:3|shape|Edges Faces|Color_White/Edges Faces/Smooth|
+Fuel Tank:0:3|shape|Half Rivets|Color_White/Half Rivets/Smooth|
+Fuel Tank:0:3|shape|Rivets|Color_White/Rivets/Smooth|
+Separator:0:0|original|||
+Separator:0:0|sleeve||Color_White/Interstage Full/Smooth|Color_White/Interstage/Smooth,#dbdbdba6,#f5f5f5a6,#acacaca6,#e9e9e9a6,#b8b8b8a6,#b8b8b8
+Separator:0:0|color|R Stripes||
+Separator:0:0|color|R Stripes 1||
+Separator:0:0|color|R Stripes 1_Tint||
+Separator:0:0|color|R Stripes_Tint||
+Separator:0:0|color|R USA - Skin||
+Separator:0:0|color|R USA 0||
+Separator:0:0|color|Color_Black|Color_Black/Interstage Full/Smooth|
+Separator:0:0|color|Color_Gray|Color_Gray/Interstage Full/Smooth|
+Separator:0:0|color|Color_Orange|Color_Orange/Interstage Full/Smooth|
+Separator:0:0|color|Color_Orange_Tint||
+Separator:0:0|color|Color_White|Color_White/Interstage Full/Smooth|
+Separator:0:0|color|Color_White_Tint||
+Separator:0:0|color|Metal|Metal/Interstage Full/Smooth|
+Separator:0:0|color|Pattern_Bars|Pattern_Bars/Interstage Full/Smooth|
+Separator:0:0|color|Pattern_Bars_Band|Pattern_Bars_Band/Interstage Full/Smooth|
+Separator:0:0|color|Pattern_Bars_Band_Tint||
+Separator:0:0|color|Pattern_Bars_Half|Pattern_Bars_Half/Interstage Full/Smooth|
+Separator:0:0|color|Pattern_Bars_Half_Tint||
+Separator:0:0|color|Pattern_Bars_Tint||
+Separator:0:0|color|Pattern_Squares|Pattern_Squares/Interstage Full/Smooth|
+Separator:0:0|color|Pattern_Squares_Tint||
+Separator New:0:0|original|||
+Separator New:0:0|sleeve||Color_White/Interstage Full/Smooth|Color_White/Interstage/Smooth,#dbdbdba6,#f5f5f5a6,#acacaca6,#e9e9e9a6,#b8b8b8a6,#b8b8b8
+Separator New:0:0|color|R Stripes||
+Separator New:0:0|color|R Stripes 1||
+Separator New:0:0|color|R Stripes 1_Tint||
+Separator New:0:0|color|R Stripes_Tint||
+Separator New:0:0|color|R USA - Skin||
+Separator New:0:0|color|R USA 0||
+Separator New:0:0|color|Color_Black|Color_Black/Interstage Full/Smooth|
+Separator New:0:0|color|Color_Gray|Color_Gray/Interstage Full/Smooth|
+Separator New:0:0|color|Color_Orange|Color_Orange/Interstage Full/Smooth|
+Separator New:0:0|color|Color_Orange_Tint||
+Separator New:0:0|color|Color_White|Color_White/Interstage Full/Smooth|
+Separator New:0:0|color|Color_White_Tint||
+Separator New:0:0|color|Metal|Metal/Interstage Full/Smooth|
+Separator New:0:0|color|Pattern_Bars|Pattern_Bars/Interstage Full/Smooth|
+Separator New:0:0|color|Pattern_Bars_Band|Pattern_Bars_Band/Interstage Full/Smooth|
+Separator New:0:0|color|Pattern_Bars_Band_Tint||
+Separator New:0:0|color|Pattern_Bars_Half|Pattern_Bars_Half/Interstage Full/Smooth|
+Separator New:0:0|color|Pattern_Bars_Half_Tint||
+Separator New:0:0|color|Pattern_Bars_Tint||
+Separator New:0:0|color|Pattern_Squares|Pattern_Squares/Interstage Full/Smooth|
+Separator New:0:0|color|Pattern_Squares_Tint||
+Fairing:1:9|original||Color_White/Fairing/Smooth 4|
+Fairing:1:9|inside||Color_White/Fairing/Smooth 4,#6a6a6a,#6a6a6a,#6a6a6a,#6a6a6a|
+Fairing:1:9|color|Color_Black|Color_Black/Fairing/Smooth 4|
+Fairing:1:9|color|Color_Gray|Color_Gray/Fairing/Smooth 4|
+Fairing:1:9|color|Color_Orange|Color_Orange/Fairing/Smooth 4|
+Fairing:1:9|color|Color_Orange_Tint||
+Fairing:1:9|color|Color_White|Color_White/Fairing/Smooth 4|
+Fairing:1:9|color|Color_White_Tint||
+Fairing:1:9|color|Metal_4|Metal_4/Fairing/Smooth 4|
+Fairing:1:9|shape|Fairing|Color_White/Fairing/Smooth 4|
+Fairing:1:9|shape|Flat Smooth 4|Color_White/Flat Smooth 4/Smooth 4|
+Fairing:1:9|shape|Rivets|Color_White/Rivets/Smooth|
+Fairing:1:10|original||Color_White/Fairing/Smooth 4|
+Fairing:1:10|inside||Color_White/Fairing/Smooth 4,#6a6a6a,#6a6a6a,#6a6a6a,#6a6a6a|
+Fairing:1:10|color|Color_Black|Color_Black/Fairing/Smooth 4|
+Fairing:1:10|color|Color_Gray|Color_Gray/Fairing/Smooth 4|
+Fairing:1:10|color|Color_Orange|Color_Orange/Fairing/Smooth 4|
+Fairing:1:10|color|Color_Orange_Tint||
+Fairing:1:10|color|Color_White|Color_White/Fairing/Smooth 4|
+Fairing:1:10|color|Color_White_Tint||
+Fairing:1:10|color|Metal_4|Metal_4/Fairing/Smooth 4|
+Fairing:1:10|shape|Fairing|Color_White/Fairing/Smooth 4|
+Fairing:1:10|shape|Flat Smooth 4|Color_White/Flat Smooth 4/Smooth 4|
+Fairing:1:10|shape|Rivets|Color_White/Rivets/Smooth|
+Fairing:1:11|original||Color_White/Fairing/Smooth 4|
+Fairing:1:11|inside||Color_White/Fairing/Smooth 4,#6a6a6a,#6a6a6a,#6a6a6a,#6a6a6a|
+Fairing:1:11|color|Color_Black|Color_Black/Fairing/Smooth 4|
+Fairing:1:11|color|Color_Gray|Color_Gray/Fairing/Smooth 4|
+Fairing:1:11|color|Color_Orange|Color_Orange/Fairing/Smooth 4|
+Fairing:1:11|color|Color_Orange_Tint||
+Fairing:1:11|color|Color_White|Color_White/Fairing/Smooth 4|
+Fairing:1:11|color|Color_White_Tint||
+Fairing:1:11|color|Metal_4|Metal_4/Fairing/Smooth 4|
+Fairing:1:11|shape|Fairing|Color_White/Fairing/Smooth 4|
+Fairing:1:11|shape|Flat Smooth 4|Color_White/Flat Smooth 4/Smooth 4|
+Fairing:1:11|shape|Rivets|Color_White/Rivets/Smooth|
+Fairing:1:6|original||Color_White/Fairing/Smooth 4|
+Fairing:1:6|inside||Color_White/Fairing/Smooth 4,#6a6a6a,#6a6a6a,#6a6a6a,#6a6a6a|
+Fairing:1:6|color|Color_Black|Color_Black/Fairing/Smooth 4|
+Fairing:1:6|color|Color_Gray|Color_Gray/Fairing/Smooth 4|
+Fairing:1:6|color|Color_Orange|Color_Orange/Fairing/Smooth 4|
+Fairing:1:6|color|Color_Orange_Tint||
+Fairing:1:6|color|Color_White|Color_White/Fairing/Smooth 4|
+Fairing:1:6|color|Color_White_Tint||
+Fairing:1:6|color|Metal_4|Metal_4/Fairing/Smooth 4|
+Fairing:1:6|shape|Fairing|Color_White/Fairing/Smooth 4|
+Fairing:1:6|shape|Flat Smooth 4|Color_White/Flat Smooth 4/Smooth 4|
+Fairing:1:6|shape|Rivets|Color_White/Rivets/Smooth|
+Fairing:1:7|original||Color_White/Fairing/Smooth 4|
+Fairing:1:7|inside||Color_White/Fairing/Smooth 4,#6a6a6a,#6a6a6a,#6a6a6a,#6a6a6a|
+Fairing:1:7|color|Color_Black|Color_Black/Fairing/Smooth 4|
+Fairing:1:7|color|Color_Gray|Color_Gray/Fairing/Smooth 4|
+Fairing:1:7|color|Color_Orange|Color_Orange/Fairing/Smooth 4|
+Fairing:1:7|color|Color_Orange_Tint||
+Fairing:1:7|color|Color_White|Color_White/Fairing/Smooth 4|
+Fairing:1:7|color|Color_White_Tint||
+Fairing:1:7|color|Metal_4|Metal_4/Fairing/Smooth 4|
+Fairing:1:7|shape|Fairing|Color_White/Fairing/Smooth 4|
+Fairing:1:7|shape|Flat Smooth 4|Color_White/Flat Smooth 4/Smooth 4|
+Fairing:1:7|shape|Rivets|Color_White/Rivets/Smooth|
+Fairing:1:8|original||Color_White/Fairing/Smooth 4|
+Fairing:1:8|inside||Color_White/Fairing/Smooth 4,#6a6a6a,#6a6a6a,#6a6a6a,#6a6a6a|
+Fairing:1:8|color|Color_Black|Color_Black/Fairing/Smooth 4|
+Fairing:1:8|color|Color_Gray|Color_Gray/Fairing/Smooth 4|
+Fairing:1:8|color|Color_Orange|Color_Orange/Fairing/Smooth 4|
+Fairing:1:8|color|Color_Orange_Tint||
+Fairing:1:8|color|Color_White|Color_White/Fairing/Smooth 4|
+Fairing:1:8|color|Color_White_Tint||
+Fairing:1:8|color|Metal_4|Metal_4/Fairing/Smooth 4|
+Fairing:1:8|shape|Fairing|Color_White/Fairing/Smooth 4|
+Fairing:1:8|shape|Flat Smooth 4|Color_White/Flat Smooth 4/Smooth 4|
+Fairing:1:8|shape|Rivets|Color_White/Rivets/Smooth|
+Fairing Cone Round:0:5|original||Color_White/Fairing/Smooth 4|
+Fairing Cone Round:0:5|inside||Color_White/Fairing/Smooth 4,#6a6a6a,#6a6a6a|
+Fairing Cone Round:0:5|color|Color_Black|Color_Black/Fairing/Smooth 4|
+Fairing Cone Round:0:5|color|Color_Gray|Color_Gray/Fairing/Smooth 4|
+Fairing Cone Round:0:5|color|Color_Orange|Color_Orange/Fairing/Smooth 4|
+Fairing Cone Round:0:5|color|Color_Orange_Tint||
+Fairing Cone Round:0:5|color|Color_White|Color_White/Fairing/Smooth 4|
+Fairing Cone Round:0:5|color|Color_White_Tint||
+Fairing Cone Round:0:5|color|Metal_4|Metal_4/Fairing/Smooth 4|
+Fairing Cone Round:0:5|shape|Fairing|Color_White/Fairing/Smooth 4|
+Fairing Cone Round:0:5|shape|Flat Smooth 4|Color_White/Flat Smooth 4/Smooth 4|
+Fairing Cone Round:0:5|shape|Rivets|Color_White/Rivets/Smooth|
+Fairing:1:3|original||Color_White/Fairing/Smooth 4|
+Fairing:1:3|inside||Color_White/Fairing/Smooth 4,#6a6a6a,#6a6a6a,#6a6a6a,#6a6a6a|
+Fairing:1:3|color|Color_Black|Color_Black/Fairing/Smooth 4|
+Fairing:1:3|color|Color_Gray|Color_Gray/Fairing/Smooth 4|
+Fairing:1:3|color|Color_Orange|Color_Orange/Fairing/Smooth 4|
+Fairing:1:3|color|Color_Orange_Tint||
+Fairing:1:3|color|Color_White|Color_White/Fairing/Smooth 4|
+Fairing:1:3|color|Color_White_Tint||
+Fairing:1:3|color|Metal_4|Metal_4/Fairing/Smooth 4|
+Fairing:1:3|shape|Fairing|Color_White/Fairing/Smooth 4|
+Fairing:1:3|shape|Flat Smooth 4|Color_White/Flat Smooth 4/Smooth 4|
+Fairing:1:3|shape|Rivets|Color_White/Rivets/Smooth|
+Fairing:1:4|original||Color_White/Fairing/Smooth 4|
+Fairing:1:4|inside||Color_White/Fairing/Smooth 4,#6a6a6a,#6a6a6a,#6a6a6a,#6a6a6a|
+Fairing:1:4|color|Color_Black|Color_Black/Fairing/Smooth 4|
+Fairing:1:4|color|Color_Gray|Color_Gray/Fairing/Smooth 4|
+Fairing:1:4|color|Color_Orange|Color_Orange/Fairing/Smooth 4|
+Fairing:1:4|color|Color_Orange_Tint||
+Fairing:1:4|color|Color_White|Color_White/Fairing/Smooth 4|
+Fairing:1:4|color|Color_White_Tint||
+Fairing:1:4|color|Metal_4|Metal_4/Fairing/Smooth 4|
+Fairing:1:4|shape|Fairing|Color_White/Fairing/Smooth 4|
+Fairing:1:4|shape|Flat Smooth 4|Color_White/Flat Smooth 4/Smooth 4|
+Fairing:1:4|shape|Rivets|Color_White/Rivets/Smooth|
+Fairing:1:5|original||Color_White/Fairing/Smooth 4|
+Fairing:1:5|inside||Color_White/Fairing/Smooth 4,#6a6a6a,#6a6a6a,#6a6a6a,#6a6a6a|
+Fairing:1:5|color|Color_Black|Color_Black/Fairing/Smooth 4|
+Fairing:1:5|color|Color_Gray|Color_Gray/Fairing/Smooth 4|
+Fairing:1:5|color|Color_Orange|Color_Orange/Fairing/Smooth 4|
+Fairing:1:5|color|Color_Orange_Tint||
+Fairing:1:5|color|Color_White|Color_White/Fairing/Smooth 4|
+Fairing:1:5|color|Color_White_Tint||
+Fairing:1:5|color|Metal_4|Metal_4/Fairing/Smooth 4|
+Fairing:1:5|shape|Fairing|Color_White/Fairing/Smooth 4|
+Fairing:1:5|shape|Flat Smooth 4|Color_White/Flat Smooth 4/Smooth 4|
+Fairing:1:5|shape|Rivets|Color_White/Rivets/Smooth|
+Fairing Cone Round:0:4|original||Color_White/Fairing/Smooth 4|
+Fairing Cone Round:0:4|inside||Color_White/Fairing/Smooth 4,#6a6a6a,#6a6a6a|
+Fairing Cone Round:0:4|color|Color_Black|Color_Black/Fairing/Smooth 4|
+Fairing Cone Round:0:4|color|Color_Gray|Color_Gray/Fairing/Smooth 4|
+Fairing Cone Round:0:4|color|Color_Orange|Color_Orange/Fairing/Smooth 4|
+Fairing Cone Round:0:4|color|Color_Orange_Tint||
+Fairing Cone Round:0:4|color|Color_White|Color_White/Fairing/Smooth 4|
+Fairing Cone Round:0:4|color|Color_White_Tint||
+Fairing Cone Round:0:4|color|Metal_4|Metal_4/Fairing/Smooth 4|
+Fairing Cone Round:0:4|shape|Fairing|Color_White/Fairing/Smooth 4|
+Fairing Cone Round:0:4|shape|Flat Smooth 4|Color_White/Flat Smooth 4/Smooth 4|
+Fairing Cone Round:0:4|shape|Rivets|Color_White/Rivets/Smooth|
+Fairing:1:0|original||Color_White/Fairing/Smooth 4|
+Fairing:1:0|inside||Color_White/Fairing/Smooth 4,#6a6a6a,#6a6a6a,#6a6a6a,#6a6a6a|
+Fairing:1:0|color|Color_Black|Color_Black/Fairing/Smooth 4|
+Fairing:1:0|color|Color_Gray|Color_Gray/Fairing/Smooth 4|
+Fairing:1:0|color|Color_Orange|Color_Orange/Fairing/Smooth 4|
+Fairing:1:0|color|Color_Orange_Tint||
+Fairing:1:0|color|Color_White|Color_White/Fairing/Smooth 4|
+Fairing:1:0|color|Color_White_Tint||
+Fairing:1:0|color|Metal_4|Metal_4/Fairing/Smooth 4|
+Fairing:1:0|shape|Fairing|Color_White/Fairing/Smooth 4|
+Fairing:1:0|shape|Flat Smooth 4|Color_White/Flat Smooth 4/Smooth 4|
+Fairing:1:0|shape|Rivets|Color_White/Rivets/Smooth|
+Fairing:1:1|original||Color_White/Fairing/Smooth 4|
+Fairing:1:1|inside||Color_White/Fairing/Smooth 4,#6a6a6a,#6a6a6a,#6a6a6a,#6a6a6a|
+Fairing:1:1|color|Color_Black|Color_Black/Fairing/Smooth 4|
+Fairing:1:1|color|Color_Gray|Color_Gray/Fairing/Smooth 4|
+Fairing:1:1|color|Color_Orange|Color_Orange/Fairing/Smooth 4|
+Fairing:1:1|color|Color_Orange_Tint||
+Fairing:1:1|color|Color_White|Color_White/Fairing/Smooth 4|
+Fairing:1:1|color|Color_White_Tint||
+Fairing:1:1|color|Metal_4|Metal_4/Fairing/Smooth 4|
+Fairing:1:1|shape|Fairing|Color_White/Fairing/Smooth 4|
+Fairing:1:1|shape|Flat Smooth 4|Color_White/Flat Smooth 4/Smooth 4|
+Fairing:1:1|shape|Rivets|Color_White/Rivets/Smooth|
+Fairing:1:2|original||Color_White/Fairing/Smooth 4|
+Fairing:1:2|inside||Color_White/Fairing/Smooth 4,#6a6a6a,#6a6a6a,#6a6a6a,#6a6a6a|
+Fairing:1:2|color|Color_Black|Color_Black/Fairing/Smooth 4|
+Fairing:1:2|color|Color_Gray|Color_Gray/Fairing/Smooth 4|
+Fairing:1:2|color|Color_Orange|Color_Orange/Fairing/Smooth 4|
+Fairing:1:2|color|Color_Orange_Tint||
+Fairing:1:2|color|Color_White|Color_White/Fairing/Smooth 4|
+Fairing:1:2|color|Color_White_Tint||
+Fairing:1:2|color|Metal_4|Metal_4/Fairing/Smooth 4|
+Fairing:1:2|shape|Fairing|Color_White/Fairing/Smooth 4|
+Fairing:1:2|shape|Flat Smooth 4|Color_White/Flat Smooth 4/Smooth 4|
+Fairing:1:2|shape|Rivets|Color_White/Rivets/Smooth|
+Fairing Cone Round:0:3|original||Color_White/Fairing/Smooth 4|
+Fairing Cone Round:0:3|inside||Color_White/Fairing/Smooth 4,#6a6a6a,#6a6a6a|
+Fairing Cone Round:0:3|color|Color_Black|Color_Black/Fairing/Smooth 4|
+Fairing Cone Round:0:3|color|Color_Gray|Color_Gray/Fairing/Smooth 4|
+Fairing Cone Round:0:3|color|Color_Orange|Color_Orange/Fairing/Smooth 4|
+Fairing Cone Round:0:3|color|Color_Orange_Tint||
+Fairing Cone Round:0:3|color|Color_White|Color_White/Fairing/Smooth 4|
+Fairing Cone Round:0:3|color|Color_White_Tint||
+Fairing Cone Round:0:3|color|Metal_4|Metal_4/Fairing/Smooth 4|
+Fairing Cone Round:0:3|shape|Fairing|Color_White/Fairing/Smooth 4|
+Fairing Cone Round:0:3|shape|Flat Smooth 4|Color_White/Flat Smooth 4/Smooth 4|
+Fairing Cone Round:0:3|shape|Rivets|Color_White/Rivets/Smooth|
+Fairing:0:2|original||Color_White/Fairing/Smooth 4|
+Fairing:0:2|inside||Color_White/Fairing/Smooth 4,#6a6a6a,#6a6a6a,#6a6a6a,#6a6a6a|
+Fairing:0:2|color|Color_Black|Color_Black/Fairing/Smooth 4|
+Fairing:0:2|color|Color_Gray|Color_Gray/Fairing/Smooth 4|
+Fairing:0:2|color|Color_Orange|Color_Orange/Fairing/Smooth 4|
+Fairing:0:2|color|Color_Orange_Tint||
+Fairing:0:2|color|Color_White|Color_White/Fairing/Smooth 4|
+Fairing:0:2|color|Color_White_Tint||
+Fairing:0:2|color|Metal_4|Metal_4/Fairing/Smooth 4|
+Fairing:0:2|shape|Fairing|Color_White/Fairing/Smooth 4|
+Fairing:0:2|shape|Flat Smooth 4|Color_White/Flat Smooth 4/Smooth 4|
+Fairing:0:2|shape|Rivets|Color_White/Rivets/Smooth|
+Fairing:0:3|original||Color_White/Fairing/Smooth 4|
+Fairing:0:3|inside||Color_White/Fairing/Smooth 4,#6a6a6a,#6a6a6a,#6a6a6a,#6a6a6a|
+Fairing:0:3|color|Color_Black|Color_Black/Fairing/Smooth 4|
+Fairing:0:3|color|Color_Gray|Color_Gray/Fairing/Smooth 4|
+Fairing:0:3|color|Color_Orange|Color_Orange/Fairing/Smooth 4|
+Fairing:0:3|color|Color_Orange_Tint||
+Fairing:0:3|color|Color_White|Color_White/Fairing/Smooth 4|
+Fairing:0:3|color|Color_White_Tint||
+Fairing:0:3|color|Metal_4|Metal_4/Fairing/Smooth 4|
+Fairing:0:3|shape|Fairing|Color_White/Fairing/Smooth 4|
+Fairing:0:3|shape|Flat Smooth 4|Color_White/Flat Smooth 4/Smooth 4|
+Fairing:0:3|shape|Rivets|Color_White/Rivets/Smooth|
+Fairing:0:4|original||Color_White/Fairing/Smooth 4|
+Fairing:0:4|inside||Color_White/Fairing/Smooth 4,#6a6a6a,#6a6a6a,#6a6a6a,#6a6a6a|
+Fairing:0:4|color|Color_Black|Color_Black/Fairing/Smooth 4|
+Fairing:0:4|color|Color_Gray|Color_Gray/Fairing/Smooth 4|
+Fairing:0:4|color|Color_Orange|Color_Orange/Fairing/Smooth 4|
+Fairing:0:4|color|Color_Orange_Tint||
+Fairing:0:4|color|Color_White|Color_White/Fairing/Smooth 4|
+Fairing:0:4|color|Color_White_Tint||
+Fairing:0:4|color|Metal_4|Metal_4/Fairing/Smooth 4|
+Fairing:0:4|shape|Fairing|Color_White/Fairing/Smooth 4|
+Fairing:0:4|shape|Flat Smooth 4|Color_White/Flat Smooth 4/Smooth 4|
+Fairing:0:4|shape|Rivets|Color_White/Rivets/Smooth|
+Fairing Cone Round:0:2|original||Color_White/Fairing/Smooth 4|
+Fairing Cone Round:0:2|inside||Color_White/Fairing/Smooth 4,#6a6a6a,#6a6a6a|
+Fairing Cone Round:0:2|color|Color_Black|Color_Black/Fairing/Smooth 4|
+Fairing Cone Round:0:2|color|Color_Gray|Color_Gray/Fairing/Smooth 4|
+Fairing Cone Round:0:2|color|Color_Orange|Color_Orange/Fairing/Smooth 4|
+Fairing Cone Round:0:2|color|Color_Orange_Tint||
+Fairing Cone Round:0:2|color|Color_White|Color_White/Fairing/Smooth 4|
+Fairing Cone Round:0:2|color|Color_White_Tint||
+Fairing Cone Round:0:2|color|Metal_4|Metal_4/Fairing/Smooth 4|
+Fairing Cone Round:0:2|shape|Fairing|Color_White/Fairing/Smooth 4|
+Fairing Cone Round:0:2|shape|Flat Smooth 4|Color_White/Flat Smooth 4/Smooth 4|
+Fairing Cone Round:0:2|shape|Rivets|Color_White/Rivets/Smooth|
+Fairing:0:0|original||Color_White/Fairing/Smooth 4|
+Fairing:0:0|inside||Color_White/Fairing/Smooth 4,#6a6a6a,#6a6a6a,#6a6a6a,#6a6a6a|
+Fairing:0:0|color|Color_Black|Color_Black/Fairing/Smooth 4|
+Fairing:0:0|color|Color_Gray|Color_Gray/Fairing/Smooth 4|
+Fairing:0:0|color|Color_Orange|Color_Orange/Fairing/Smooth 4|
+Fairing:0:0|color|Color_Orange_Tint||
+Fairing:0:0|color|Color_White|Color_White/Fairing/Smooth 4|
+Fairing:0:0|color|Color_White_Tint||
+Fairing:0:0|color|Metal_4|Metal_4/Fairing/Smooth 4|
+Fairing:0:0|shape|Fairing|Color_White/Fairing/Smooth 4|
+Fairing:0:0|shape|Flat Smooth 4|Color_White/Flat Smooth 4/Smooth 4|
+Fairing:0:0|shape|Rivets|Color_White/Rivets/Smooth|
+Fairing:0:1|original||Color_White/Fairing/Smooth 4|
+Fairing:0:1|inside||Color_White/Fairing/Smooth 4,#6a6a6a,#6a6a6a,#6a6a6a,#6a6a6a|
+Fairing:0:1|color|Color_Black|Color_Black/Fairing/Smooth 4|
+Fairing:0:1|color|Color_Gray|Color_Gray/Fairing/Smooth 4|
+Fairing:0:1|color|Color_Orange|Color_Orange/Fairing/Smooth 4|
+Fairing:0:1|color|Color_Orange_Tint||
+Fairing:0:1|color|Color_White|Color_White/Fairing/Smooth 4|
+Fairing:0:1|color|Color_White_Tint||
+Fairing:0:1|color|Metal_4|Metal_4/Fairing/Smooth 4|
+Fairing:0:1|shape|Fairing|Color_White/Fairing/Smooth 4|
+Fairing:0:1|shape|Flat Smooth 4|Color_White/Flat Smooth 4/Smooth 4|
+Fairing:0:1|shape|Rivets|Color_White/Rivets/Smooth|
+Fairing Cone Round:0:1|original||Color_White/Fairing/Smooth 4|
+Fairing Cone Round:0:1|inside||Color_White/Fairing/Smooth 4,#6a6a6a,#6a6a6a|
+Fairing Cone Round:0:1|color|Color_Black|Color_Black/Fairing/Smooth 4|
+Fairing Cone Round:0:1|color|Color_Gray|Color_Gray/Fairing/Smooth 4|
+Fairing Cone Round:0:1|color|Color_Orange|Color_Orange/Fairing/Smooth 4|
+Fairing Cone Round:0:1|color|Color_Orange_Tint||
+Fairing Cone Round:0:1|color|Color_White|Color_White/Fairing/Smooth 4|
+Fairing Cone Round:0:1|color|Color_White_Tint||
+Fairing Cone Round:0:1|color|Metal_4|Metal_4/Fairing/Smooth 4|
+Fairing Cone Round:0:1|shape|Fairing|Color_White/Fairing/Smooth 4|
+Fairing Cone Round:0:1|shape|Flat Smooth 4|Color_White/Flat Smooth 4/Smooth 4|
+Fairing Cone Round:0:1|shape|Rivets|Color_White/Rivets/Smooth|
+Fairing Cone Round:0:0|original||Color_White/Fairing/Smooth 4|
+Fairing Cone Round:0:0|inside||Color_White/Fairing/Smooth 4,#6a6a6a,#6a6a6a|
+Fairing Cone Round:0:0|color|Color_Black|Color_Black/Fairing/Smooth 4|
+Fairing Cone Round:0:0|color|Color_Gray|Color_Gray/Fairing/Smooth 4|
+Fairing Cone Round:0:0|color|Color_Orange|Color_Orange/Fairing/Smooth 4|
+Fairing Cone Round:0:0|color|Color_Orange_Tint||
+Fairing Cone Round:0:0|color|Color_White|Color_White/Fairing/Smooth 4|
+Fairing Cone Round:0:0|color|Color_White_Tint||
+Fairing Cone Round:0:0|color|Metal_4|Metal_4/Fairing/Smooth 4|
+Fairing Cone Round:0:0|shape|Fairing|Color_White/Fairing/Smooth 4|
+Fairing Cone Round:0:0|shape|Flat Smooth 4|Color_White/Flat Smooth 4/Smooth 4|
+Fairing Cone Round:0:0|shape|Rivets|Color_White/Rivets/Smooth|
+Fairing Cone:0:0|original||Color_White/Fairing/Smooth 4|
+Fairing Cone:0:0|inside||Color_White/Fairing/Smooth 4,#6a6a6a,#6a6a6a|
+Fairing Cone:0:0|color|Color_Black|Color_Black/Fairing/Smooth 4|
+Fairing Cone:0:0|color|Color_Gray|Color_Gray/Fairing/Smooth 4|
+Fairing Cone:0:0|color|Color_Orange|Color_Orange/Fairing/Smooth 4|
+Fairing Cone:0:0|color|Color_Orange_Tint||
+Fairing Cone:0:0|color|Color_White|Color_White/Fairing/Smooth 4|
+Fairing Cone:0:0|color|Color_White_Tint||
+Fairing Cone:0:0|color|Metal_4|Metal_4/Fairing/Smooth 4|
+Fairing Cone:0:0|shape|Fairing|Color_White/Fairing/Smooth 4|
+Fairing Cone:0:0|shape|Flat Smooth 4|Color_White/Flat Smooth 4/Smooth 4|
+Fairing Cone:0:0|shape|Rivets|Color_White/Rivets/Smooth|
+Fairing Cone:0:1|original||Color_White/Fairing/Smooth 4|
+Fairing Cone:0:1|inside||Color_White/Fairing/Smooth 4,#6a6a6a,#6a6a6a|
+Fairing Cone:0:1|color|Color_Black|Color_Black/Fairing/Smooth 4|
+Fairing Cone:0:1|color|Color_Gray|Color_Gray/Fairing/Smooth 4|
+Fairing Cone:0:1|color|Color_Orange|Color_Orange/Fairing/Smooth 4|
+Fairing Cone:0:1|color|Color_Orange_Tint||
+Fairing Cone:0:1|color|Color_White|Color_White/Fairing/Smooth 4|
+Fairing Cone:0:1|color|Color_White_Tint||
+Fairing Cone:0:1|color|Metal_4|Metal_4/Fairing/Smooth 4|
+Fairing Cone:0:1|shape|Fairing|Color_White/Fairing/Smooth 4|
+Fairing Cone:0:1|shape|Flat Smooth 4|Color_White/Flat Smooth 4/Smooth 4|
+Fairing Cone:0:1|shape|Rivets|Color_White/Rivets/Smooth|
+Cone:0:2|original|||
+Cone:0:2|color|Color_Black|Color_Black/Edges Faces Bottom/Smooth|
+Cone:0:2|color|Color_Gray|Color_Gray/Edges Faces Bottom/Smooth|
+Cone:0:2|color|Color_Orange|Color_Orange/Edges Faces Bottom/Smooth|
+Cone:0:2|color|Color_Orange_Tint||
+Cone:0:2|color|Color_White|Color_White/Edges Faces Bottom/Smooth|
+Cone:0:2|color|Color_White_Tint||
+Cone:0:2|color|Metal|Metal/Edges Faces Bottom/Smooth|
+Cone:0:2|color|Pattern_Bars_Half|Pattern_Bars_Half/Edges Faces Bottom/Smooth|
+Cone:0:2|color|Pattern_Bars_Half_Tint||
+Cone:0:2|color|Pattern_Cone|Pattern_Cone/Edges Faces Bottom/Smooth|
+Cone:0:2|color|Pattern_Cone_Tint||
+Cone:0:2|shape|Edges Faces Bottom|Pattern_Cone/Edges Faces Bottom/Smooth|
+Cone:0:2|shape|Half Rivets|Pattern_Cone/Half Rivets/Smooth|
+Cone:0:2|shape|Rivets|Pattern_Cone/Rivets/Smooth|
+Cone:0:3|original|||
+Cone:0:3|color|Color_Black|Color_Black/Edges Faces Bottom/Smooth|
+Cone:0:3|color|Color_Gray|Color_Gray/Edges Faces Bottom/Smooth|
+Cone:0:3|color|Color_Orange|Color_Orange/Edges Faces Bottom/Smooth|
+Cone:0:3|color|Color_Orange_Tint||
+Cone:0:3|color|Color_White|Color_White/Edges Faces Bottom/Smooth|
+Cone:0:3|color|Color_White_Tint||
+Cone:0:3|color|Metal|Metal/Edges Faces Bottom/Smooth|
+Cone:0:3|color|Pattern_Bars_Half|Pattern_Bars_Half/Edges Faces Bottom/Smooth|
+Cone:0:3|color|Pattern_Bars_Half_Tint||
+Cone:0:3|color|Pattern_Cone|Pattern_Cone/Edges Faces Bottom/Smooth|
+Cone:0:3|color|Pattern_Cone_Tint||
+Cone:0:3|shape|Edges Faces Bottom|Pattern_Cone/Edges Faces Bottom/Smooth|
+Cone:0:3|shape|Half Rivets|Pattern_Cone/Half Rivets/Smooth|
+Cone:0:3|shape|Rivets|Pattern_Cone/Rivets/Smooth|
+Cone Round:0:0|original|||
+Cone Round:0:0|color|Color_Black|Color_Black/Edges Faces Bottom/Smooth|
+Cone Round:0:0|color|Color_Gray|Color_Gray/Edges Faces Bottom/Smooth|
+Cone Round:0:0|color|Color_Orange|Color_Orange/Edges Faces Bottom/Smooth|
+Cone Round:0:0|color|Color_Orange_Tint||
+Cone Round:0:0|color|Color_White|Color_White/Edges Faces Bottom/Smooth|
+Cone Round:0:0|color|Color_White_Tint||
+Cone Round:0:0|color|Metal|Metal/Edges Faces Bottom/Smooth|
+Cone Round:0:0|color|Pattern_Bars_Half|Pattern_Bars_Half/Edges Faces Bottom/Smooth|
+Cone Round:0:0|color|Pattern_Bars_Half_Tint||
+Cone Round:0:0|color|Pattern_Cone|Pattern_Cone/Edges Faces Bottom/Smooth|
+Cone Round:0:0|color|Pattern_Cone_Tint||
+Cone Round:0:0|shape|Edges Faces Bottom|Color_White/Edges Faces Bottom/Smooth|
+Cone Round:0:0|shape|Half Rivets|Color_White/Half Rivets/Smooth|
+Cone Round:0:0|shape|Rivets|Color_White/Rivets/Smooth|
+Cone Round:0:1|original|||
+Cone Round:0:1|color|Color_Black|Color_Black/Edges Faces Bottom/Smooth|
+Cone Round:0:1|color|Color_Gray|Color_Gray/Edges Faces Bottom/Smooth|
+Cone Round:0:1|color|Color_Orange|Color_Orange/Edges Faces Bottom/Smooth|
+Cone Round:0:1|color|Color_Orange_Tint||
+Cone Round:0:1|color|Color_White|Color_White/Edges Faces Bottom/Smooth|
+Cone Round:0:1|color|Color_White_Tint||
+Cone Round:0:1|color|Metal|Metal/Edges Faces Bottom/Smooth|
+Cone Round:0:1|color|Pattern_Bars_Half|Pattern_Bars_Half/Edges Faces Bottom/Smooth|
+Cone Round:0:1|color|Pattern_Bars_Half_Tint||
+Cone Round:0:1|color|Pattern_Cone|Pattern_Cone/Edges Faces Bottom/Smooth|
+Cone Round:0:1|color|Pattern_Cone_Tint||
+Cone Round:0:1|shape|Edges Faces Bottom|Color_White/Edges Faces Bottom/Smooth|
+Cone Round:0:1|shape|Half Rivets|Color_White/Half Rivets/Smooth|
+Cone Round:0:1|shape|Rivets|Color_White/Rivets/Smooth|
+Cone Side:0:1|original|||
+Cone Side:0:1|color|Color_Black||
+Cone Side:0:1|color|Color_Gray||
+Cone Side:0:1|color|Color_Orange||
+Cone Side:0:1|color|Color_Orange_Tint||
+Cone Side:0:1|color|Color_White||
+Cone Side:0:1|color|Color_White_Tint||
+Cone Side:0:1|color|Metal||
+Cone Side:0:1|color|Pattern_Bars_Half||
+Cone Side:0:1|color|Pattern_Bars_Half_Tint||
+Cone Side:0:1|color|Pattern_Cone||
+Cone Side:0:1|color|Pattern_Cone_Tint||
+Cone Side:0:1|shape|Edges Faces Bottom||
+Cone Side:0:1|shape|Half Rivets||
+Cone Side:0:1|shape|Rivets||
+Cone Side:0:2|original|||
+Cone Side:0:2|color|Color_Black||
+Cone Side:0:2|color|Color_Gray||
+Cone Side:0:2|color|Color_Orange||
+Cone Side:0:2|color|Color_Orange_Tint||
+Cone Side:0:2|color|Color_White||
+Cone Side:0:2|color|Color_White_Tint||
+Cone Side:0:2|color|Metal||
+Cone Side:0:2|color|Pattern_Bars_Half||
+Cone Side:0:2|color|Pattern_Bars_Half_Tint||
+Cone Side:0:2|color|Pattern_Cone||
+Cone Side:0:2|color|Pattern_Cone_Tint||
+Cone Side:0:2|shape|Edges Faces Bottom||
+Cone Side:0:2|shape|Half Rivets||
+Cone Side:0:2|shape|Rivets||
+Cone:0:1|original|||
+Cone:0:1|color|Color_Black|Color_Black/Edges Faces Bottom/Smooth|
+Cone:0:1|color|Color_Gray|Color_Gray/Edges Faces Bottom/Smooth|
+Cone:0:1|color|Color_Orange|Color_Orange/Edges Faces Bottom/Smooth|
+Cone:0:1|color|Color_Orange_Tint||
+Cone:0:1|color|Color_White|Color_White/Edges Faces Bottom/Smooth|
+Cone:0:1|color|Color_White_Tint||
+Cone:0:1|color|Metal|Metal/Edges Faces Bottom/Smooth|
+Cone:0:1|color|Pattern_Bars_Half|Pattern_Bars_Half/Edges Faces Bottom/Smooth|
+Cone:0:1|color|Pattern_Bars_Half_Tint||
+Cone:0:1|color|Pattern_Cone|Pattern_Cone/Edges Faces Bottom/Smooth|
+Cone:0:1|color|Pattern_Cone_Tint||
+Cone:0:1|shape|Edges Faces Bottom|Pattern_Cone/Edges Faces Bottom/Smooth|
+Cone:0:1|shape|Half Rivets|Pattern_Cone/Half Rivets/Smooth|
+Cone:0:1|shape|Rivets|Pattern_Cone/Rivets/Smooth|
+Cone Small:0:0|original|||
+Cone Small:0:0|color|Color_Black|Color_Black/Edges Faces Bottom/Smooth|
+Cone Small:0:0|color|Color_Gray|Color_Gray/Edges Faces Bottom/Smooth|
+Cone Small:0:0|color|Color_Orange|Color_Orange/Edges Faces Bottom/Smooth|
+Cone Small:0:0|color|Color_Orange_Tint||
+Cone Small:0:0|color|Color_White|Color_White/Edges Faces Bottom/Smooth|
+Cone Small:0:0|color|Color_White_Tint||
+Cone Small:0:0|color|Metal|Metal/Edges Faces Bottom/Smooth|
+Cone Small:0:0|color|Pattern_Bars_Half|Pattern_Bars_Half/Edges Faces Bottom/Smooth|
+Cone Small:0:0|color|Pattern_Bars_Half_Tint||
+Cone Small:0:0|color|Pattern_Cone|Pattern_Cone/Edges Faces Bottom/Smooth|
+Cone Small:0:0|color|Pattern_Cone_Tint||
+Cone Small:0:0|shape|Edges Faces Bottom|Color_White/Edges Faces Bottom/Smooth|
+Cone Small:0:0|shape|Half Rivets|Color_White/Half Rivets/Smooth|
+Cone Small:0:0|shape|Rivets|Color_White/Rivets/Smooth|
+Cone Small Side:0:0|original|||
+Cone Small Side:0:0|color|Color_Black||
+Cone Small Side:0:0|color|Color_Gray||
+Cone Small Side:0:0|color|Color_Orange||
+Cone Small Side:0:0|color|Color_Orange_Tint||
+Cone Small Side:0:0|color|Color_White||
+Cone Small Side:0:0|color|Color_White_Tint||
+Cone Small Side:0:0|color|Metal||
+Cone Small Side:0:0|color|Pattern_Bars_Half||
+Cone Small Side:0:0|color|Pattern_Bars_Half_Tint||
+Cone Small Side:0:0|color|Pattern_Cone||
+Cone Small Side:0:0|color|Pattern_Cone_Tint||
+Cone Small Side:0:0|shape|Edges Faces Bottom||
+Cone Small Side:0:0|shape|Half Rivets||
+Cone Small Side:0:0|shape|Rivets||
+Side Fuselage:0:0|original|||
+Side Fuselage:0:0|color|Color_Black|Color_Black/Flat Faces/Smooth|
+Side Fuselage:0:0|color|Color_Gray|Color_Gray/Flat Faces/Smooth|
+Side Fuselage:0:0|color|Color_Orange|Color_Orange/Flat Faces/Smooth|
+Side Fuselage:0:0|color|Color_Orange_Tint||
+Side Fuselage:0:0|color|Color_White|Color_White/Flat Faces/Smooth|
+Side Fuselage:0:0|color|Color_White_Tint||
+Side Fuselage:0:0|color|Metal|Metal/Flat Faces/Smooth|
+Side Fuselage:0:0|color|Pattern_Bars_Half|Pattern_Bars_Half/Flat Faces/Smooth|
+Side Fuselage:0:0|color|Pattern_Bars_Half_Tint||
+Side Fuselage:0:0|color|Pattern_Cone|Pattern_Cone/Flat Faces/Smooth|
+Side Fuselage:0:0|color|Pattern_Cone_Tint||
+Side Fuselage:0:0|shape|Edges Faces Bottom|Color_White/Edges Faces Bottom/Smooth|
+Side Fuselage:0:0|shape|Half Rivets|Color_White/Half Rivets/Smooth|
+Side Fuselage:0:0|shape|Rivets|Color_White/Rivets/Smooth|
+Side Fuselage:0:1|original|||
+Side Fuselage:0:1|color|Color_Black|Color_Black/Flat Faces/Smooth|
+Side Fuselage:0:1|color|Color_Gray|Color_Gray/Flat Faces/Smooth|
+Side Fuselage:0:1|color|Color_Orange|Color_Orange/Flat Faces/Smooth|
+Side Fuselage:0:1|color|Color_Orange_Tint||
+Side Fuselage:0:1|color|Color_White|Color_White/Flat Faces/Smooth|
+Side Fuselage:0:1|color|Color_White_Tint||
+Side Fuselage:0:1|color|Metal|Metal/Flat Faces/Smooth|
+Side Fuselage:0:1|color|Pattern_Bars_Half|Pattern_Bars_Half/Flat Faces/Smooth|
+Side Fuselage:0:1|color|Pattern_Bars_Half_Tint||
+Side Fuselage:0:1|color|Pattern_Cone|Pattern_Cone/Flat Faces/Smooth|
+Side Fuselage:0:1|color|Pattern_Cone_Tint||
+Side Fuselage:0:1|shape|Edges Faces Bottom|Color_White/Edges Faces Bottom/Smooth|
+Side Fuselage:0:1|shape|Half Rivets|Color_White/Half Rivets/Smooth|
+Side Fuselage:0:1|shape|Rivets|Color_White/Rivets/Smooth|
+Base Small:0:0|original|||
+Base Small:0:0|color|R Stripes||
+Base Small:0:0|color|R Stripes 1||
+Base Small:0:0|color|R Stripes 1_Tint||
+Base Small:0:0|color|R Stripes_Tint||
+Base Small:0:0|color|R USA - Skin||
+Base Small:0:0|color|R USA 0||
+Base Small:0:0|color|Color_Black|Color_Black/Edges Faces/Smooth,Color_Black/Edges Faces/Smooth,Color_Black/Edges Faces/Smooth|
+Base Small:0:0|color|Color_Gray|Color_Gray/Edges Faces/Smooth,Color_Gray/Edges Faces/Smooth,Color_Gray/Edges Faces/Smooth|
+Base Small:0:0|color|Color_Orange|Color_Orange/Edges Faces/Smooth,Color_Orange/Edges Faces/Smooth,Color_Orange/Edges Faces/Smooth|
+Base Small:0:0|color|Color_Orange_Tint||
+Base Small:0:0|color|Color_White|Color_White/Edges Faces/Smooth,Color_White/Edges Faces/Smooth,Color_White/Edges Faces/Smooth|
+Base Small:0:0|color|Color_White_Tint||
+Base Small:0:0|color|Metal|Metal/Edges Faces/Smooth,Metal/Edges Faces/Smooth,Metal/Edges Faces/Smooth|
+Base Small:0:0|color|Pattern_Bars|Pattern_Bars/Edges Faces/Smooth,Pattern_Bars/Edges Faces/Smooth,Pattern_Bars/Edges Faces/Smooth|
+Base Small:0:0|color|Pattern_Bars_Band|Pattern_Bars_Band/Edges Faces/Smooth,Pattern_Bars_Band/Edges Faces/Smooth,Pattern_Bars_Band/Edges Faces/Smooth|
+Base Small:0:0|color|Pattern_Bars_Band_Tint||
+Base Small:0:0|color|Pattern_Bars_Half|Pattern_Bars_Half/Edges Faces/Smooth,Pattern_Bars_Half/Edges Faces/Smooth,Pattern_Bars_Half/Edges Faces/Smooth|
+Base Small:0:0|color|Pattern_Bars_Half_Tint||
+Base Small:0:0|color|Pattern_Bars_Tint||
+Base Small:0:0|color|Pattern_Squares|Pattern_Squares/Edges Faces/Smooth,Pattern_Squares/Edges Faces/Smooth,Pattern_Squares/Edges Faces/Smooth|
+Base Small:0:0|color|Pattern_Squares_Tint||
+Base Small:0:0|shape|Edges Faces|Color_White/Edges Faces/Smooth,Color_White/Edges Faces/Smooth,Color_White/Edges Faces/Smooth|
+Base Small:0:0|shape|Half Rivets|Color_White/Half Rivets/Smooth,Color_White/Half Rivets/Smooth,Color_White/Half Rivets/Smooth|
+Base Small:0:0|shape|Rivets|Color_White/Rivets/Smooth,Color_White/Rivets/Smooth,Color_White/Rivets/Smooth|
+Fuel Tank:1:0|original|||
+Fuel Tank:1:0|color|R Stripes||
+Fuel Tank:1:0|color|R Stripes 1||
+Fuel Tank:1:0|color|R Stripes 1_Tint||
+Fuel Tank:1:0|color|R Stripes_Tint||
+Fuel Tank:1:0|color|R USA - Skin||
+Fuel Tank:1:0|color|R USA 0||
+Fuel Tank:1:0|color|Color_Black|Color_Black/Edges Faces/Smooth|
+Fuel Tank:1:0|color|Color_Gray|Color_Gray/Edges Faces/Smooth|
+Fuel Tank:1:0|color|Color_Orange|Color_Orange/Edges Faces/Smooth|
+Fuel Tank:1:0|color|Color_Orange_Tint||
+Fuel Tank:1:0|color|Color_White|Color_White/Edges Faces/Smooth|
+Fuel Tank:1:0|color|Color_White_Tint||
+Fuel Tank:1:0|color|Metal|Metal/Edges Faces/Smooth|
+Fuel Tank:1:0|color|Pattern_Bars|Pattern_Bars/Edges Faces/Smooth|
+Fuel Tank:1:0|color|Pattern_Bars_Band|Pattern_Bars_Band/Edges Faces/Smooth|
+Fuel Tank:1:0|color|Pattern_Bars_Band_Tint||
+Fuel Tank:1:0|color|Pattern_Bars_Half|Pattern_Bars_Half/Edges Faces/Smooth|
+Fuel Tank:1:0|color|Pattern_Bars_Half_Tint||
+Fuel Tank:1:0|color|Pattern_Bars_Tint||
+Fuel Tank:1:0|color|Pattern_Squares|Pattern_Squares/Edges Faces/Smooth|
+Fuel Tank:1:0|color|Pattern_Squares_Tint||
+Fuel Tank:1:0|shape|Edges Faces|Color_White/Edges Faces/Smooth|
+Fuel Tank:1:0|shape|Half Rivets|Color_White/Half Rivets/Smooth|
+Fuel Tank:1:0|shape|Rivets|Color_White/Rivets/Smooth|
+Fuel Tank:1:1|original|||
+Fuel Tank:1:1|color|R Stripes||
+Fuel Tank:1:1|color|R Stripes 1||
+Fuel Tank:1:1|color|R Stripes 1_Tint||
+Fuel Tank:1:1|color|R Stripes_Tint||
+Fuel Tank:1:1|color|R USA - Skin||
+Fuel Tank:1:1|color|R USA 0||
+Fuel Tank:1:1|color|Color_Black|Color_Black/Edges Faces/Smooth|
+Fuel Tank:1:1|color|Color_Gray|Color_Gray/Edges Faces/Smooth|
+Fuel Tank:1:1|color|Color_Orange|Color_Orange/Edges Faces/Smooth|
+Fuel Tank:1:1|color|Color_Orange_Tint||
+Fuel Tank:1:1|color|Color_White|Color_White/Edges Faces/Smooth|
+Fuel Tank:1:1|color|Color_White_Tint||
+Fuel Tank:1:1|color|Metal|Metal/Edges Faces/Smooth|
+Fuel Tank:1:1|color|Pattern_Bars|Pattern_Bars/Edges Faces/Smooth|
+Fuel Tank:1:1|color|Pattern_Bars_Band|Pattern_Bars_Band/Edges Faces/Smooth|
+Fuel Tank:1:1|color|Pattern_Bars_Band_Tint||
+Fuel Tank:1:1|color|Pattern_Bars_Half|Pattern_Bars_Half/Edges Faces/Smooth|
+Fuel Tank:1:1|color|Pattern_Bars_Half_Tint||
+Fuel Tank:1:1|color|Pattern_Bars_Tint||
+Fuel Tank:1:1|color|Pattern_Squares|Pattern_Squares/Edges Faces/Smooth|
+Fuel Tank:1:1|color|Pattern_Squares_Tint||
+Fuel Tank:1:1|shape|Edges Faces|Color_White/Edges Faces/Smooth|
+Fuel Tank:1:1|shape|Half Rivets|Color_White/Half Rivets/Smooth|
+Fuel Tank:1:1|shape|Rivets|Color_White/Rivets/Smooth|
+Fuel Tank:1:2|original|||
+Fuel Tank:1:2|color|R Stripes||
+Fuel Tank:1:2|color|R Stripes 1||
+Fuel Tank:1:2|color|R Stripes 1_Tint||
+Fuel Tank:1:2|color|R Stripes_Tint||
+Fuel Tank:1:2|color|R USA - Skin||
+Fuel Tank:1:2|color|R USA 0||
+Fuel Tank:1:2|color|Color_Black|Color_Black/Edges Faces/Smooth|
+Fuel Tank:1:2|color|Color_Gray|Color_Gray/Edges Faces/Smooth|
+Fuel Tank:1:2|color|Color_Orange|Color_Orange/Edges Faces/Smooth|
+Fuel Tank:1:2|color|Color_Orange_Tint||
+Fuel Tank:1:2|color|Color_White|Color_White/Edges Faces/Smooth|
+Fuel Tank:1:2|color|Color_White_Tint||
+Fuel Tank:1:2|color|Metal|Metal/Edges Faces/Smooth|
+Fuel Tank:1:2|color|Pattern_Bars|Pattern_Bars/Edges Faces/Smooth|
+Fuel Tank:1:2|color|Pattern_Bars_Band|Pattern_Bars_Band/Edges Faces/Smooth|
+Fuel Tank:1:2|color|Pattern_Bars_Band_Tint||
+Fuel Tank:1:2|color|Pattern_Bars_Half|Pattern_Bars_Half/Edges Faces/Smooth|
+Fuel Tank:1:2|color|Pattern_Bars_Half_Tint||
+Fuel Tank:1:2|color|Pattern_Bars_Tint||
+Fuel Tank:1:2|color|Pattern_Squares|Pattern_Squares/Edges Faces/Smooth|
+Fuel Tank:1:2|color|Pattern_Squares_Tint||
+Fuel Tank:1:2|shape|Edges Faces|Color_White/Edges Faces/Smooth|
+Fuel Tank:1:2|shape|Half Rivets|Color_White/Half Rivets/Smooth|
+Fuel Tank:1:2|shape|Rivets|Color_White/Rivets/Smooth|
+Fuel Tank:1:3|original|||
+Fuel Tank:1:3|color|R Stripes||
+Fuel Tank:1:3|color|R Stripes 1||
+Fuel Tank:1:3|color|R Stripes 1_Tint||
+Fuel Tank:1:3|color|R Stripes_Tint||
+Fuel Tank:1:3|color|R USA - Skin||
+Fuel Tank:1:3|color|R USA 0||
+Fuel Tank:1:3|color|Color_Black|Color_Black/Edges Faces/Smooth|
+Fuel Tank:1:3|color|Color_Gray|Color_Gray/Edges Faces/Smooth|
+Fuel Tank:1:3|color|Color_Orange|Color_Orange/Edges Faces/Smooth|
+Fuel Tank:1:3|color|Color_Orange_Tint||
+Fuel Tank:1:3|color|Color_White|Color_White/Edges Faces/Smooth|
+Fuel Tank:1:3|color|Color_White_Tint||
+Fuel Tank:1:3|color|Metal|Metal/Edges Faces/Smooth|
+Fuel Tank:1:3|color|Pattern_Bars|Pattern_Bars/Edges Faces/Smooth|
+Fuel Tank:1:3|color|Pattern_Bars_Band|Pattern_Bars_Band/Edges Faces/Smooth|
+Fuel Tank:1:3|color|Pattern_Bars_Band_Tint||
+Fuel Tank:1:3|color|Pattern_Bars_Half|Pattern_Bars_Half/Edges Faces/Smooth|
+Fuel Tank:1:3|color|Pattern_Bars_Half_Tint||
+Fuel Tank:1:3|color|Pattern_Bars_Tint||
+Fuel Tank:1:3|color|Pattern_Squares|Pattern_Squares/Edges Faces/Smooth|
+Fuel Tank:1:3|color|Pattern_Squares_Tint||
+Fuel Tank:1:3|shape|Edges Faces|Color_White/Edges Faces/Smooth|
+Fuel Tank:1:3|shape|Half Rivets|Color_White/Half Rivets/Smooth|
+Fuel Tank:1:3|shape|Rivets|Color_White/Rivets/Smooth|
+Fuel Tank:1:4|original|||
+Fuel Tank:1:4|color|R Stripes||
+Fuel Tank:1:4|color|R Stripes 1||
+Fuel Tank:1:4|color|R Stripes 1_Tint||
+Fuel Tank:1:4|color|R Stripes_Tint||
+Fuel Tank:1:4|color|R USA - Skin||
+Fuel Tank:1:4|color|R USA 0||
+Fuel Tank:1:4|color|Color_Black|Color_Black/Edges Faces/Smooth|
+Fuel Tank:1:4|color|Color_Gray|Color_Gray/Edges Faces/Smooth|
+Fuel Tank:1:4|color|Color_Orange|Color_Orange/Edges Faces/Smooth|
+Fuel Tank:1:4|color|Color_Orange_Tint||
+Fuel Tank:1:4|color|Color_White|Color_White/Edges Faces/Smooth|
+Fuel Tank:1:4|color|Color_White_Tint||
+Fuel Tank:1:4|color|Metal|Metal/Edges Faces/Smooth|
+Fuel Tank:1:4|color|Pattern_Bars|Pattern_Bars/Edges Faces/Smooth|
+Fuel Tank:1:4|color|Pattern_Bars_Band|Pattern_Bars_Band/Edges Faces/Smooth|
+Fuel Tank:1:4|color|Pattern_Bars_Band_Tint||
+Fuel Tank:1:4|color|Pattern_Bars_Half|Pattern_Bars_Half/Edges Faces/Smooth|
+Fuel Tank:1:4|color|Pattern_Bars_Half_Tint||
+Fuel Tank:1:4|color|Pattern_Bars_Tint||
+Fuel Tank:1:4|color|Pattern_Squares|Pattern_Squares/Edges Faces/Smooth|
+Fuel Tank:1:4|color|Pattern_Squares_Tint||
+Fuel Tank:1:4|shape|Edges Faces|Color_White/Edges Faces/Smooth|
+Fuel Tank:1:4|shape|Half Rivets|Color_White/Half Rivets/Smooth|
+Fuel Tank:1:4|shape|Rivets|Color_White/Rivets/Smooth|
+Separator:0:1|original|||
+Separator:0:1|sleeve||Color_White/Interstage Full/Smooth|Color_White/Interstage/Smooth,#dbdbdba6,#f5f5f5a6,#acacaca6,#e9e9e9a6,#b8b8b8a6,#b8b8b8
+Separator:0:1|color|R Stripes||
+Separator:0:1|color|R Stripes 1||
+Separator:0:1|color|R Stripes 1_Tint||
+Separator:0:1|color|R Stripes_Tint||
+Separator:0:1|color|R USA - Skin||
+Separator:0:1|color|R USA 0||
+Separator:0:1|color|Color_Black|Color_Black/Interstage Full/Smooth|
+Separator:0:1|color|Color_Gray|Color_Gray/Interstage Full/Smooth|
+Separator:0:1|color|Color_Orange|Color_Orange/Interstage Full/Smooth|
+Separator:0:1|color|Color_Orange_Tint||
+Separator:0:1|color|Color_White|Color_White/Interstage Full/Smooth|
+Separator:0:1|color|Color_White_Tint||
+Separator:0:1|color|Metal|Metal/Interstage Full/Smooth|
+Separator:0:1|color|Pattern_Bars|Pattern_Bars/Interstage Full/Smooth|
+Separator:0:1|color|Pattern_Bars_Band|Pattern_Bars_Band/Interstage Full/Smooth|
+Separator:0:1|color|Pattern_Bars_Band_Tint||
+Separator:0:1|color|Pattern_Bars_Half|Pattern_Bars_Half/Interstage Full/Smooth|
+Separator:0:1|color|Pattern_Bars_Half_Tint||
+Separator:0:1|color|Pattern_Bars_Tint||
+Separator:0:1|color|Pattern_Squares|Pattern_Squares/Interstage Full/Smooth|
+Separator:0:1|color|Pattern_Squares_Tint||
+Separator New:0:1|original|||
+Separator New:0:1|sleeve||Color_White/Interstage Full/Smooth|Color_White/Interstage/Smooth,#dbdbdba6,#f5f5f5a6,#acacaca6,#e9e9e9a6,#b8b8b8a6,#b8b8b8
+Separator New:0:1|color|R Stripes||
+Separator New:0:1|color|R Stripes 1||
+Separator New:0:1|color|R Stripes 1_Tint||
+Separator New:0:1|color|R Stripes_Tint||
+Separator New:0:1|color|R USA - Skin||
+Separator New:0:1|color|R USA 0||
+Separator New:0:1|color|Color_Black|Color_Black/Interstage Full/Smooth|
+Separator New:0:1|color|Color_Gray|Color_Gray/Interstage Full/Smooth|
+Separator New:0:1|color|Color_Orange|Color_Orange/Interstage Full/Smooth|
+Separator New:0:1|color|Color_Orange_Tint||
+Separator New:0:1|color|Color_White|Color_White/Interstage Full/Smooth|
+Separator New:0:1|color|Color_White_Tint||
+Separator New:0:1|color|Metal|Metal/Interstage Full/Smooth|
+Separator New:0:1|color|Pattern_Bars|Pattern_Bars/Interstage Full/Smooth|
+Separator New:0:1|color|Pattern_Bars_Band|Pattern_Bars_Band/Interstage Full/Smooth|
+Separator New:0:1|color|Pattern_Bars_Band_Tint||
+Separator New:0:1|color|Pattern_Bars_Half|Pattern_Bars_Half/Interstage Full/Smooth|
+Separator New:0:1|color|Pattern_Bars_Half_Tint||
+Separator New:0:1|color|Pattern_Bars_Tint||
+Separator New:0:1|color|Pattern_Squares|Pattern_Squares/Interstage Full/Smooth|
+Separator New:0:1|color|Pattern_Squares_Tint||
+Base:0:0|original|||
+Base:0:0|color|R Stripes||
+Base:0:0|color|R Stripes 1||
+Base:0:0|color|R Stripes 1_Tint||
+Base:0:0|color|R Stripes_Tint||
+Base:0:0|color|R USA - Skin||
+Base:0:0|color|R USA 0||
+Base:0:0|color|Color_Black|Color_Black/Edges Faces/Smooth,Color_Black/Edges Faces/Smooth,Color_Black/Edges Faces/Smooth,Color_Black/Edges Faces/Smooth|
+Base:0:0|color|Color_Gray|Color_Gray/Edges Faces/Smooth,Color_Gray/Edges Faces/Smooth,Color_Gray/Edges Faces/Smooth,Color_Gray/Edges Faces/Smooth|
+Base:0:0|color|Color_Orange|Color_Orange/Edges Faces/Smooth,Color_Orange/Edges Faces/Smooth,Color_Orange/Edges Faces/Smooth,Color_Orange/Edges Faces/Smooth|
+Base:0:0|color|Color_Orange_Tint||
+Base:0:0|color|Color_White|Color_White/Edges Faces/Smooth,Color_White/Edges Faces/Smooth,Color_White/Edges Faces/Smooth,Color_White/Edges Faces/Smooth|
+Base:0:0|color|Color_White_Tint||
+Base:0:0|color|Metal|Metal/Edges Faces/Smooth,Metal/Edges Faces/Smooth,Metal/Edges Faces/Smooth,Metal/Edges Faces/Smooth|
+Base:0:0|color|Pattern_Bars|Pattern_Bars/Edges Faces/Smooth,Pattern_Bars/Edges Faces/Smooth,Pattern_Bars/Edges Faces/Smooth,Pattern_Bars/Edges Faces/Smooth|
+Base:0:0|color|Pattern_Bars_Band|Pattern_Bars_Band/Edges Faces/Smooth,Pattern_Bars_Band/Edges Faces/Smooth,Pattern_Bars_Band/Edges Faces/Smooth,Pattern_Bars_Band/Edges Faces/Smooth|
+Base:0:0|color|Pattern_Bars_Band_Tint||
+Base:0:0|color|Pattern_Bars_Half|Pattern_Bars_Half/Edges Faces/Smooth,Pattern_Bars_Half/Edges Faces/Smooth,Pattern_Bars_Half/Edges Faces/Smooth,Pattern_Bars_Half/Edges Faces/Smooth|
+Base:0:0|color|Pattern_Bars_Half_Tint||
+Base:0:0|color|Pattern_Bars_Tint||
+Base:0:0|color|Pattern_Squares|Pattern_Squares/Edges Faces/Smooth,Pattern_Squares/Edges Faces/Smooth,Pattern_Squares/Edges Faces/Smooth,Pattern_Squares/Edges Faces/Smooth|
+Base:0:0|color|Pattern_Squares_Tint||
+Base:0:0|shape|Edges Faces|Color_White/Edges Faces/Smooth,Color_White/Edges Faces/Smooth,Color_White/Edges Faces/Smooth,Color_White/Edges Faces/Smooth|
+Base:0:0|shape|Half Rivets|Color_White/Half Rivets/Smooth,Color_White/Half Rivets/Smooth,Color_White/Half Rivets/Smooth,Color_White/Half Rivets/Smooth|
+Base:0:0|shape|Rivets|Color_White/Rivets/Smooth,Color_White/Rivets/Smooth,Color_White/Rivets/Smooth,Color_White/Rivets/Smooth|
+Fuel Tank:2:0|original|||
+Fuel Tank:2:0|color|R Stripes||
+Fuel Tank:2:0|color|R Stripes 1||
+Fuel Tank:2:0|color|R Stripes 1_Tint||
+Fuel Tank:2:0|color|R Stripes_Tint||
+Fuel Tank:2:0|color|R USA - Skin||
+Fuel Tank:2:0|color|R USA 0||
+Fuel Tank:2:0|color|Color_Black|Color_Black/Edges Faces/Smooth|
+Fuel Tank:2:0|color|Color_Gray|Color_Gray/Edges Faces/Smooth|
+Fuel Tank:2:0|color|Color_Orange|Color_Orange/Edges Faces/Smooth|
+Fuel Tank:2:0|color|Color_Orange_Tint||
+Fuel Tank:2:0|color|Color_White|Color_White/Edges Faces/Smooth|
+Fuel Tank:2:0|color|Color_White_Tint||
+Fuel Tank:2:0|color|Metal|Metal/Edges Faces/Smooth|
+Fuel Tank:2:0|color|Pattern_Bars|Pattern_Bars/Edges Faces/Smooth|
+Fuel Tank:2:0|color|Pattern_Bars_Band|Pattern_Bars_Band/Edges Faces/Smooth|
+Fuel Tank:2:0|color|Pattern_Bars_Band_Tint||
+Fuel Tank:2:0|color|Pattern_Bars_Half|Pattern_Bars_Half/Edges Faces/Smooth|
+Fuel Tank:2:0|color|Pattern_Bars_Half_Tint||
+Fuel Tank:2:0|color|Pattern_Bars_Tint||
+Fuel Tank:2:0|color|Pattern_Squares|Pattern_Squares/Edges Faces/Smooth|
+Fuel Tank:2:0|color|Pattern_Squares_Tint||
+Fuel Tank:2:0|shape|Edges Faces|Color_White/Edges Faces/Smooth|
+Fuel Tank:2:0|shape|Half Rivets|Color_White/Half Rivets/Smooth|
+Fuel Tank:2:0|shape|Rivets|Color_White/Rivets/Smooth|
+Fuel Tank:2:1|original|||
+Fuel Tank:2:1|color|R Stripes||
+Fuel Tank:2:1|color|R Stripes 1||
+Fuel Tank:2:1|color|R Stripes 1_Tint||
+Fuel Tank:2:1|color|R Stripes_Tint||
+Fuel Tank:2:1|color|R USA - Skin||
+Fuel Tank:2:1|color|R USA 0||
+Fuel Tank:2:1|color|Color_Black|Color_Black/Edges Faces/Smooth|
+Fuel Tank:2:1|color|Color_Gray|Color_Gray/Edges Faces/Smooth|
+Fuel Tank:2:1|color|Color_Orange|Color_Orange/Edges Faces/Smooth|
+Fuel Tank:2:1|color|Color_Orange_Tint||
+Fuel Tank:2:1|color|Color_White|Color_White/Edges Faces/Smooth|
+Fuel Tank:2:1|color|Color_White_Tint||
+Fuel Tank:2:1|color|Metal|Metal/Edges Faces/Smooth|
+Fuel Tank:2:1|color|Pattern_Bars|Pattern_Bars/Edges Faces/Smooth|
+Fuel Tank:2:1|color|Pattern_Bars_Band|Pattern_Bars_Band/Edges Faces/Smooth|
+Fuel Tank:2:1|color|Pattern_Bars_Band_Tint||
+Fuel Tank:2:1|color|Pattern_Bars_Half|Pattern_Bars_Half/Edges Faces/Smooth|
+Fuel Tank:2:1|color|Pattern_Bars_Half_Tint||
+Fuel Tank:2:1|color|Pattern_Bars_Tint||
+Fuel Tank:2:1|color|Pattern_Squares|Pattern_Squares/Edges Faces/Smooth|
+Fuel Tank:2:1|color|Pattern_Squares_Tint||
+Fuel Tank:2:1|shape|Edges Faces|Color_White/Edges Faces/Smooth|
+Fuel Tank:2:1|shape|Half Rivets|Color_White/Half Rivets/Smooth|
+Fuel Tank:2:1|shape|Rivets|Color_White/Rivets/Smooth|
+Fuel Tank:2:2|original|||
+Fuel Tank:2:2|color|R Stripes||
+Fuel Tank:2:2|color|R Stripes 1||
+Fuel Tank:2:2|color|R Stripes 1_Tint||
+Fuel Tank:2:2|color|R Stripes_Tint||
+Fuel Tank:2:2|color|R USA - Skin||
+Fuel Tank:2:2|color|R USA 0||
+Fuel Tank:2:2|color|Color_Black|Color_Black/Edges Faces/Smooth|
+Fuel Tank:2:2|color|Color_Gray|Color_Gray/Edges Faces/Smooth|
+Fuel Tank:2:2|color|Color_Orange|Color_Orange/Edges Faces/Smooth|
+Fuel Tank:2:2|color|Color_Orange_Tint||
+Fuel Tank:2:2|color|Color_White|Color_White/Edges Faces/Smooth|
+Fuel Tank:2:2|color|Color_White_Tint||
+Fuel Tank:2:2|color|Metal|Metal/Edges Faces/Smooth|
+Fuel Tank:2:2|color|Pattern_Bars|Pattern_Bars/Edges Faces/Smooth|
+Fuel Tank:2:2|color|Pattern_Bars_Band|Pattern_Bars_Band/Edges Faces/Smooth|
+Fuel Tank:2:2|color|Pattern_Bars_Band_Tint||
+Fuel Tank:2:2|color|Pattern_Bars_Half|Pattern_Bars_Half/Edges Faces/Smooth|
+Fuel Tank:2:2|color|Pattern_Bars_Half_Tint||
+Fuel Tank:2:2|color|Pattern_Bars_Tint||
+Fuel Tank:2:2|color|Pattern_Squares|Pattern_Squares/Edges Faces/Smooth|
+Fuel Tank:2:2|color|Pattern_Squares_Tint||
+Fuel Tank:2:2|shape|Edges Faces|Color_White/Edges Faces/Smooth|
+Fuel Tank:2:2|shape|Half Rivets|Color_White/Half Rivets/Smooth|
+Fuel Tank:2:2|shape|Rivets|Color_White/Rivets/Smooth|
+Fuel Tank:2:3|original|||
+Fuel Tank:2:3|color|R Stripes||
+Fuel Tank:2:3|color|R Stripes 1||
+Fuel Tank:2:3|color|R Stripes 1_Tint||
+Fuel Tank:2:3|color|R Stripes_Tint||
+Fuel Tank:2:3|color|R USA - Skin||
+Fuel Tank:2:3|color|R USA 0||
+Fuel Tank:2:3|color|Color_Black|Color_Black/Edges Faces/Smooth|
+Fuel Tank:2:3|color|Color_Gray|Color_Gray/Edges Faces/Smooth|
+Fuel Tank:2:3|color|Color_Orange|Color_Orange/Edges Faces/Smooth|
+Fuel Tank:2:3|color|Color_Orange_Tint||
+Fuel Tank:2:3|color|Color_White|Color_White/Edges Faces/Smooth|
+Fuel Tank:2:3|color|Color_White_Tint||
+Fuel Tank:2:3|color|Metal|Metal/Edges Faces/Smooth|
+Fuel Tank:2:3|color|Pattern_Bars|Pattern_Bars/Edges Faces/Smooth|
+Fuel Tank:2:3|color|Pattern_Bars_Band|Pattern_Bars_Band/Edges Faces/Smooth|
+Fuel Tank:2:3|color|Pattern_Bars_Band_Tint||
+Fuel Tank:2:3|color|Pattern_Bars_Half|Pattern_Bars_Half/Edges Faces/Smooth|
+Fuel Tank:2:3|color|Pattern_Bars_Half_Tint||
+Fuel Tank:2:3|color|Pattern_Bars_Tint||
+Fuel Tank:2:3|color|Pattern_Squares|Pattern_Squares/Edges Faces/Smooth|
+Fuel Tank:2:3|color|Pattern_Squares_Tint||
+Fuel Tank:2:3|shape|Edges Faces|Color_White/Edges Faces/Smooth|
+Fuel Tank:2:3|shape|Half Rivets|Color_White/Half Rivets/Smooth|
+Fuel Tank:2:3|shape|Rivets|Color_White/Rivets/Smooth|
+Fuel Tank:2:4|original|||
+Fuel Tank:2:4|color|R Stripes||
+Fuel Tank:2:4|color|R Stripes 1||
+Fuel Tank:2:4|color|R Stripes 1_Tint||
+Fuel Tank:2:4|color|R Stripes_Tint||
+Fuel Tank:2:4|color|R USA - Skin||
+Fuel Tank:2:4|color|R USA 0||
+Fuel Tank:2:4|color|Color_Black|Color_Black/Edges Faces/Smooth|
+Fuel Tank:2:4|color|Color_Gray|Color_Gray/Edges Faces/Smooth|
+Fuel Tank:2:4|color|Color_Orange|Color_Orange/Edges Faces/Smooth|
+Fuel Tank:2:4|color|Color_Orange_Tint||
+Fuel Tank:2:4|color|Color_White|Color_White/Edges Faces/Smooth|
+Fuel Tank:2:4|color|Color_White_Tint||
+Fuel Tank:2:4|color|Metal|Metal/Edges Faces/Smooth|
+Fuel Tank:2:4|color|Pattern_Bars|Pattern_Bars/Edges Faces/Smooth|
+Fuel Tank:2:4|color|Pattern_Bars_Band|Pattern_Bars_Band/Edges Faces/Smooth|
+Fuel Tank:2:4|color|Pattern_Bars_Band_Tint||
+Fuel Tank:2:4|color|Pattern_Bars_Half|Pattern_Bars_Half/Edges Faces/Smooth|
+Fuel Tank:2:4|color|Pattern_Bars_Half_Tint||
+Fuel Tank:2:4|color|Pattern_Bars_Tint||
+Fuel Tank:2:4|color|Pattern_Squares|Pattern_Squares/Edges Faces/Smooth|
+Fuel Tank:2:4|color|Pattern_Squares_Tint||
+Fuel Tank:2:4|shape|Edges Faces|Color_White/Edges Faces/Smooth|
+Fuel Tank:2:4|shape|Half Rivets|Color_White/Half Rivets/Smooth|
+Fuel Tank:2:4|shape|Rivets|Color_White/Rivets/Smooth|
+Separator:0:2|original|||
+Separator:0:2|sleeve||Color_White/Interstage Full/Smooth|Color_White/Interstage/Smooth,#dbdbdba6,#f5f5f5a6,#acacaca6,#e9e9e9a6,#b8b8b8a6,#b8b8b8
+Separator:0:2|color|R Stripes||
+Separator:0:2|color|R Stripes 1||
+Separator:0:2|color|R Stripes 1_Tint||
+Separator:0:2|color|R Stripes_Tint||
+Separator:0:2|color|R USA - Skin||
+Separator:0:2|color|R USA 0||
+Separator:0:2|color|Color_Black|Color_Black/Interstage Full/Smooth|
+Separator:0:2|color|Color_Gray|Color_Gray/Interstage Full/Smooth|
+Separator:0:2|color|Color_Orange|Color_Orange/Interstage Full/Smooth|
+Separator:0:2|color|Color_Orange_Tint||
+Separator:0:2|color|Color_White|Color_White/Interstage Full/Smooth|
+Separator:0:2|color|Color_White_Tint||
+Separator:0:2|color|Metal|Metal/Interstage Full/Smooth|
+Separator:0:2|color|Pattern_Bars|Pattern_Bars/Interstage Full/Smooth|
+Separator:0:2|color|Pattern_Bars_Band|Pattern_Bars_Band/Interstage Full/Smooth|
+Separator:0:2|color|Pattern_Bars_Band_Tint||
+Separator:0:2|color|Pattern_Bars_Half|Pattern_Bars_Half/Interstage Full/Smooth|
+Separator:0:2|color|Pattern_Bars_Half_Tint||
+Separator:0:2|color|Pattern_Bars_Tint||
+Separator:0:2|color|Pattern_Squares|Pattern_Squares/Interstage Full/Smooth|
+Separator:0:2|color|Pattern_Squares_Tint||
+Separator New:0:2|original|||
+Separator New:0:2|sleeve||Color_White/Interstage Full/Smooth|Color_White/Interstage/Smooth,#dbdbdba6,#f5f5f5a6,#acacaca6,#e9e9e9a6,#b8b8b8a6,#b8b8b8
+Separator New:0:2|color|R Stripes||
+Separator New:0:2|color|R Stripes 1||
+Separator New:0:2|color|R Stripes 1_Tint||
+Separator New:0:2|color|R Stripes_Tint||
+Separator New:0:2|color|R USA - Skin||
+Separator New:0:2|color|R USA 0||
+Separator New:0:2|color|Color_Black|Color_Black/Interstage Full/Smooth|
+Separator New:0:2|color|Color_Gray|Color_Gray/Interstage Full/Smooth|
+Separator New:0:2|color|Color_Orange|Color_Orange/Interstage Full/Smooth|
+Separator New:0:2|color|Color_Orange_Tint||
+Separator New:0:2|color|Color_White|Color_White/Interstage Full/Smooth|
+Separator New:0:2|color|Color_White_Tint||
+Separator New:0:2|color|Metal|Metal/Interstage Full/Smooth|
+Separator New:0:2|color|Pattern_Bars|Pattern_Bars/Interstage Full/Smooth|
+Separator New:0:2|color|Pattern_Bars_Band|Pattern_Bars_Band/Interstage Full/Smooth|
+Separator New:0:2|color|Pattern_Bars_Band_Tint||
+Separator New:0:2|color|Pattern_Bars_Half|Pattern_Bars_Half/Interstage Full/Smooth|
+Separator New:0:2|color|Pattern_Bars_Half_Tint||
+Separator New:0:2|color|Pattern_Bars_Tint||
+Separator New:0:2|color|Pattern_Squares|Pattern_Squares/Interstage Full/Smooth|
+Separator New:0:2|color|Pattern_Squares_Tint||
+Base:0:1|original|||
+Base:0:1|color|R Stripes||
+Base:0:1|color|R Stripes 1||
+Base:0:1|color|R Stripes 1_Tint||
+Base:0:1|color|R Stripes_Tint||
+Base:0:1|color|R USA - Skin||
+Base:0:1|color|R USA 0||
+Base:0:1|color|Color_Black|Color_Black/Edges Faces/Smooth,Color_Black/Edges Faces/Smooth,Color_Black/Edges Faces/Smooth,Color_Black/Edges Faces/Smooth|
+Base:0:1|color|Color_Gray|Color_Gray/Edges Faces/Smooth,Color_Gray/Edges Faces/Smooth,Color_Gray/Edges Faces/Smooth,Color_Gray/Edges Faces/Smooth|
+Base:0:1|color|Color_Orange|Color_Orange/Edges Faces/Smooth,Color_Orange/Edges Faces/Smooth,Color_Orange/Edges Faces/Smooth,Color_Orange/Edges Faces/Smooth|
+Base:0:1|color|Color_Orange_Tint||
+Base:0:1|color|Color_White|Color_White/Edges Faces/Smooth,Color_White/Edges Faces/Smooth,Color_White/Edges Faces/Smooth,Color_White/Edges Faces/Smooth|
+Base:0:1|color|Color_White_Tint||
+Base:0:1|color|Metal|Metal/Edges Faces/Smooth,Metal/Edges Faces/Smooth,Metal/Edges Faces/Smooth,Metal/Edges Faces/Smooth|
+Base:0:1|color|Pattern_Bars|Pattern_Bars/Edges Faces/Smooth,Pattern_Bars/Edges Faces/Smooth,Pattern_Bars/Edges Faces/Smooth,Pattern_Bars/Edges Faces/Smooth|
+Base:0:1|color|Pattern_Bars_Band|Pattern_Bars_Band/Edges Faces/Smooth,Pattern_Bars_Band/Edges Faces/Smooth,Pattern_Bars_Band/Edges Faces/Smooth,Pattern_Bars_Band/Edges Faces/Smooth|
+Base:0:1|color|Pattern_Bars_Band_Tint||
+Base:0:1|color|Pattern_Bars_Half|Pattern_Bars_Half/Edges Faces/Smooth,Pattern_Bars_Half/Edges Faces/Smooth,Pattern_Bars_Half/Edges Faces/Smooth,Pattern_Bars_Half/Edges Faces/Smooth|
+Base:0:1|color|Pattern_Bars_Half_Tint||
+Base:0:1|color|Pattern_Bars_Tint||
+Base:0:1|color|Pattern_Squares|Pattern_Squares/Edges Faces/Smooth,Pattern_Squares/Edges Faces/Smooth,Pattern_Squares/Edges Faces/Smooth,Pattern_Squares/Edges Faces/Smooth|
+Base:0:1|color|Pattern_Squares_Tint||
+Base:0:1|shape|Edges Faces|Color_White/Edges Faces/Smooth,Color_White/Edges Faces/Smooth,Color_White/Edges Faces/Smooth,Color_White/Edges Faces/Smooth|
+Base:0:1|shape|Half Rivets|Color_White/Half Rivets/Smooth,Color_White/Half Rivets/Smooth,Color_White/Half Rivets/Smooth,Color_White/Half Rivets/Smooth|
+Base:0:1|shape|Rivets|Color_White/Rivets/Smooth,Color_White/Rivets/Smooth,Color_White/Rivets/Smooth,Color_White/Rivets/Smooth|
+Fuel Tank:3:0|original|||
+Fuel Tank:3:0|color|R Stripes||
+Fuel Tank:3:0|color|R Stripes 1||
+Fuel Tank:3:0|color|R Stripes 1_Tint||
+Fuel Tank:3:0|color|R Stripes_Tint||
+Fuel Tank:3:0|color|R USA - Skin||
+Fuel Tank:3:0|color|R USA 0||
+Fuel Tank:3:0|color|Color_Black|Color_Black/Edges Faces/Smooth|
+Fuel Tank:3:0|color|Color_Gray|Color_Gray/Edges Faces/Smooth|
+Fuel Tank:3:0|color|Color_Orange|Color_Orange/Edges Faces/Smooth|
+Fuel Tank:3:0|color|Color_Orange_Tint||
+Fuel Tank:3:0|color|Color_White|Color_White/Edges Faces/Smooth|
+Fuel Tank:3:0|color|Color_White_Tint||
+Fuel Tank:3:0|color|Metal|Metal/Edges Faces/Smooth|
+Fuel Tank:3:0|color|Pattern_Bars|Pattern_Bars/Edges Faces/Smooth|
+Fuel Tank:3:0|color|Pattern_Bars_Band|Pattern_Bars_Band/Edges Faces/Smooth|
+Fuel Tank:3:0|color|Pattern_Bars_Band_Tint||
+Fuel Tank:3:0|color|Pattern_Bars_Half|Pattern_Bars_Half/Edges Faces/Smooth|
+Fuel Tank:3:0|color|Pattern_Bars_Half_Tint||
+Fuel Tank:3:0|color|Pattern_Bars_Tint||
+Fuel Tank:3:0|color|Pattern_Squares|Pattern_Squares/Edges Faces/Smooth|
+Fuel Tank:3:0|color|Pattern_Squares_Tint||
+Fuel Tank:3:0|shape|Edges Faces|Color_White/Edges Faces/Smooth|
+Fuel Tank:3:0|shape|Half Rivets|Color_White/Half Rivets/Smooth|
+Fuel Tank:3:0|shape|Rivets|Color_White/Rivets/Smooth|
+Fuel Tank:3:1|original|||
+Fuel Tank:3:1|color|R Stripes||
+Fuel Tank:3:1|color|R Stripes 1||
+Fuel Tank:3:1|color|R Stripes 1_Tint||
+Fuel Tank:3:1|color|R Stripes_Tint||
+Fuel Tank:3:1|color|R USA - Skin||
+Fuel Tank:3:1|color|R USA 0||
+Fuel Tank:3:1|color|Color_Black|Color_Black/Edges Faces/Smooth|
+Fuel Tank:3:1|color|Color_Gray|Color_Gray/Edges Faces/Smooth|
+Fuel Tank:3:1|color|Color_Orange|Color_Orange/Edges Faces/Smooth|
+Fuel Tank:3:1|color|Color_Orange_Tint||
+Fuel Tank:3:1|color|Color_White|Color_White/Edges Faces/Smooth|
+Fuel Tank:3:1|color|Color_White_Tint||
+Fuel Tank:3:1|color|Metal|Metal/Edges Faces/Smooth|
+Fuel Tank:3:1|color|Pattern_Bars|Pattern_Bars/Edges Faces/Smooth|
+Fuel Tank:3:1|color|Pattern_Bars_Band|Pattern_Bars_Band/Edges Faces/Smooth|
+Fuel Tank:3:1|color|Pattern_Bars_Band_Tint||
+Fuel Tank:3:1|color|Pattern_Bars_Half|Pattern_Bars_Half/Edges Faces/Smooth|
+Fuel Tank:3:1|color|Pattern_Bars_Half_Tint||
+Fuel Tank:3:1|color|Pattern_Bars_Tint||
+Fuel Tank:3:1|color|Pattern_Squares|Pattern_Squares/Edges Faces/Smooth|
+Fuel Tank:3:1|color|Pattern_Squares_Tint||
+Fuel Tank:3:1|shape|Edges Faces|Color_White/Edges Faces/Smooth|
+Fuel Tank:3:1|shape|Half Rivets|Color_White/Half Rivets/Smooth|
+Fuel Tank:3:1|shape|Rivets|Color_White/Rivets/Smooth|
+Fuel Tank:3:2|original|||
+Fuel Tank:3:2|color|R Stripes||
+Fuel Tank:3:2|color|R Stripes 1||
+Fuel Tank:3:2|color|R Stripes 1_Tint||
+Fuel Tank:3:2|color|R Stripes_Tint||
+Fuel Tank:3:2|color|R USA - Skin||
+Fuel Tank:3:2|color|R USA 0||
+Fuel Tank:3:2|color|Color_Black|Color_Black/Edges Faces/Smooth|
+Fuel Tank:3:2|color|Color_Gray|Color_Gray/Edges Faces/Smooth|
+Fuel Tank:3:2|color|Color_Orange|Color_Orange/Edges Faces/Smooth|
+Fuel Tank:3:2|color|Color_Orange_Tint||
+Fuel Tank:3:2|color|Color_White|Color_White/Edges Faces/Smooth|
+Fuel Tank:3:2|color|Color_White_Tint||
+Fuel Tank:3:2|color|Metal|Metal/Edges Faces/Smooth|
+Fuel Tank:3:2|color|Pattern_Bars|Pattern_Bars/Edges Faces/Smooth|
+Fuel Tank:3:2|color|Pattern_Bars_Band|Pattern_Bars_Band/Edges Faces/Smooth|
+Fuel Tank:3:2|color|Pattern_Bars_Band_Tint||
+Fuel Tank:3:2|color|Pattern_Bars_Half|Pattern_Bars_Half/Edges Faces/Smooth|
+Fuel Tank:3:2|color|Pattern_Bars_Half_Tint||
+Fuel Tank:3:2|color|Pattern_Bars_Tint||
+Fuel Tank:3:2|color|Pattern_Squares|Pattern_Squares/Edges Faces/Smooth|
+Fuel Tank:3:2|color|Pattern_Squares_Tint||
+Fuel Tank:3:2|shape|Edges Faces|Color_White/Edges Faces/Smooth|
+Fuel Tank:3:2|shape|Half Rivets|Color_White/Half Rivets/Smooth|
+Fuel Tank:3:2|shape|Rivets|Color_White/Rivets/Smooth|
+Fuel Tank:3:3|original|||
+Fuel Tank:3:3|color|R Stripes||
+Fuel Tank:3:3|color|R Stripes 1||
+Fuel Tank:3:3|color|R Stripes 1_Tint||
+Fuel Tank:3:3|color|R Stripes_Tint||
+Fuel Tank:3:3|color|R USA - Skin||
+Fuel Tank:3:3|color|R USA 0||
+Fuel Tank:3:3|color|Color_Black|Color_Black/Edges Faces/Smooth|
+Fuel Tank:3:3|color|Color_Gray|Color_Gray/Edges Faces/Smooth|
+Fuel Tank:3:3|color|Color_Orange|Color_Orange/Edges Faces/Smooth|
+Fuel Tank:3:3|color|Color_Orange_Tint||
+Fuel Tank:3:3|color|Color_White|Color_White/Edges Faces/Smooth|
+Fuel Tank:3:3|color|Color_White_Tint||
+Fuel Tank:3:3|color|Metal|Metal/Edges Faces/Smooth|
+Fuel Tank:3:3|color|Pattern_Bars|Pattern_Bars/Edges Faces/Smooth|
+Fuel Tank:3:3|color|Pattern_Bars_Band|Pattern_Bars_Band/Edges Faces/Smooth|
+Fuel Tank:3:3|color|Pattern_Bars_Band_Tint||
+Fuel Tank:3:3|color|Pattern_Bars_Half|Pattern_Bars_Half/Edges Faces/Smooth|
+Fuel Tank:3:3|color|Pattern_Bars_Half_Tint||
+Fuel Tank:3:3|color|Pattern_Bars_Tint||
+Fuel Tank:3:3|color|Pattern_Squares|Pattern_Squares/Edges Faces/Smooth|
+Fuel Tank:3:3|color|Pattern_Squares_Tint||
+Fuel Tank:3:3|shape|Edges Faces|Color_White/Edges Faces/Smooth|
+Fuel Tank:3:3|shape|Half Rivets|Color_White/Half Rivets/Smooth|
+Fuel Tank:3:3|shape|Rivets|Color_White/Rivets/Smooth|
+Fuel Tank:3:4|original|||
+Fuel Tank:3:4|color|R Stripes||
+Fuel Tank:3:4|color|R Stripes 1||
+Fuel Tank:3:4|color|R Stripes 1_Tint||
+Fuel Tank:3:4|color|R Stripes_Tint||
+Fuel Tank:3:4|color|R USA - Skin||
+Fuel Tank:3:4|color|R USA 0||
+Fuel Tank:3:4|color|Color_Black|Color_Black/Edges Faces/Smooth|
+Fuel Tank:3:4|color|Color_Gray|Color_Gray/Edges Faces/Smooth|
+Fuel Tank:3:4|color|Color_Orange|Color_Orange/Edges Faces/Smooth|
+Fuel Tank:3:4|color|Color_Orange_Tint||
+Fuel Tank:3:4|color|Color_White|Color_White/Edges Faces/Smooth|
+Fuel Tank:3:4|color|Color_White_Tint||
+Fuel Tank:3:4|color|Metal|Metal/Edges Faces/Smooth|
+Fuel Tank:3:4|color|Pattern_Bars|Pattern_Bars/Edges Faces/Smooth|
+Fuel Tank:3:4|color|Pattern_Bars_Band|Pattern_Bars_Band/Edges Faces/Smooth|
+Fuel Tank:3:4|color|Pattern_Bars_Band_Tint||
+Fuel Tank:3:4|color|Pattern_Bars_Half|Pattern_Bars_Half/Edges Faces/Smooth|
+Fuel Tank:3:4|color|Pattern_Bars_Half_Tint||
+Fuel Tank:3:4|color|Pattern_Bars_Tint||
+Fuel Tank:3:4|color|Pattern_Squares|Pattern_Squares/Edges Faces/Smooth|
+Fuel Tank:3:4|color|Pattern_Squares_Tint||
+Fuel Tank:3:4|shape|Edges Faces|Color_White/Edges Faces/Smooth|
+Fuel Tank:3:4|shape|Half Rivets|Color_White/Half Rivets/Smooth|
+Fuel Tank:3:4|shape|Rivets|Color_White/Rivets/Smooth|
+Separator:0:3|original|||
+Separator:0:3|sleeve||Color_White/Interstage Full/Smooth|Color_White/Interstage/Smooth,#dbdbdba6,#f5f5f5a6,#acacaca6,#e9e9e9a6,#b8b8b8a6,#b8b8b8
+Separator:0:3|color|R Stripes||
+Separator:0:3|color|R Stripes 1||
+Separator:0:3|color|R Stripes 1_Tint||
+Separator:0:3|color|R Stripes_Tint||
+Separator:0:3|color|R USA - Skin||
+Separator:0:3|color|R USA 0||
+Separator:0:3|color|Color_Black|Color_Black/Interstage Full/Smooth|
+Separator:0:3|color|Color_Gray|Color_Gray/Interstage Full/Smooth|
+Separator:0:3|color|Color_Orange|Color_Orange/Interstage Full/Smooth|
+Separator:0:3|color|Color_Orange_Tint||
+Separator:0:3|color|Color_White|Color_White/Interstage Full/Smooth|
+Separator:0:3|color|Color_White_Tint||
+Separator:0:3|color|Metal|Metal/Interstage Full/Smooth|
+Separator:0:3|color|Pattern_Bars|Pattern_Bars/Interstage Full/Smooth|
+Separator:0:3|color|Pattern_Bars_Band|Pattern_Bars_Band/Interstage Full/Smooth|
+Separator:0:3|color|Pattern_Bars_Band_Tint||
+Separator:0:3|color|Pattern_Bars_Half|Pattern_Bars_Half/Interstage Full/Smooth|
+Separator:0:3|color|Pattern_Bars_Half_Tint||
+Separator:0:3|color|Pattern_Bars_Tint||
+Separator:0:3|color|Pattern_Squares|Pattern_Squares/Interstage Full/Smooth|
+Separator:0:3|color|Pattern_Squares_Tint||
+Separator New:0:3|original|||
+Separator New:0:3|sleeve||Color_White/Interstage Full/Smooth|Color_White/Interstage/Smooth,#dbdbdba6,#f5f5f5a6,#acacaca6,#e9e9e9a6,#b8b8b8a6,#b8b8b8
+Separator New:0:3|color|R Stripes||
+Separator New:0:3|color|R Stripes 1||
+Separator New:0:3|color|R Stripes 1_Tint||
+Separator New:0:3|color|R Stripes_Tint||
+Separator New:0:3|color|R USA - Skin||
+Separator New:0:3|color|R USA 0||
+Separator New:0:3|color|Color_Black|Color_Black/Interstage Full/Smooth|
+Separator New:0:3|color|Color_Gray|Color_Gray/Interstage Full/Smooth|
+Separator New:0:3|color|Color_Orange|Color_Orange/Interstage Full/Smooth|
+Separator New:0:3|color|Color_Orange_Tint||
+Separator New:0:3|color|Color_White|Color_White/Interstage Full/Smooth|
+Separator New:0:3|color|Color_White_Tint||
+Separator New:0:3|color|Metal|Metal/Interstage Full/Smooth|
+Separator New:0:3|color|Pattern_Bars|Pattern_Bars/Interstage Full/Smooth|
+Separator New:0:3|color|Pattern_Bars_Band|Pattern_Bars_Band/Interstage Full/Smooth|
+Separator New:0:3|color|Pattern_Bars_Band_Tint||
+Separator New:0:3|color|Pattern_Bars_Half|Pattern_Bars_Half/Interstage Full/Smooth|
+Separator New:0:3|color|Pattern_Bars_Half_Tint||
+Separator New:0:3|color|Pattern_Bars_Tint||
+Separator New:0:3|color|Pattern_Squares|Pattern_Squares/Interstage Full/Smooth|
+Separator New:0:3|color|Pattern_Squares_Tint||
+Base:0:2|original|||
+Base:0:2|color|R Stripes||
+Base:0:2|color|R Stripes 1||
+Base:0:2|color|R Stripes 1_Tint||
+Base:0:2|color|R Stripes_Tint||
+Base:0:2|color|R USA - Skin||
+Base:0:2|color|R USA 0||
+Base:0:2|color|Color_Black|Color_Black/Edges Faces/Smooth,Color_Black/Edges Faces/Smooth,Color_Black/Edges Faces/Smooth,Color_Black/Edges Faces/Smooth|
+Base:0:2|color|Color_Gray|Color_Gray/Edges Faces/Smooth,Color_Gray/Edges Faces/Smooth,Color_Gray/Edges Faces/Smooth,Color_Gray/Edges Faces/Smooth|
+Base:0:2|color|Color_Orange|Color_Orange/Edges Faces/Smooth,Color_Orange/Edges Faces/Smooth,Color_Orange/Edges Faces/Smooth,Color_Orange/Edges Faces/Smooth|
+Base:0:2|color|Color_Orange_Tint||
+Base:0:2|color|Color_White|Color_White/Edges Faces/Smooth,Color_White/Edges Faces/Smooth,Color_White/Edges Faces/Smooth,Color_White/Edges Faces/Smooth|
+Base:0:2|color|Color_White_Tint||
+Base:0:2|color|Metal|Metal/Edges Faces/Smooth,Metal/Edges Faces/Smooth,Metal/Edges Faces/Smooth,Metal/Edges Faces/Smooth|
+Base:0:2|color|Pattern_Bars|Pattern_Bars/Edges Faces/Smooth,Pattern_Bars/Edges Faces/Smooth,Pattern_Bars/Edges Faces/Smooth,Pattern_Bars/Edges Faces/Smooth|
+Base:0:2|color|Pattern_Bars_Band|Pattern_Bars_Band/Edges Faces/Smooth,Pattern_Bars_Band/Edges Faces/Smooth,Pattern_Bars_Band/Edges Faces/Smooth,Pattern_Bars_Band/Edges Faces/Smooth|
+Base:0:2|color|Pattern_Bars_Band_Tint||
+Base:0:2|color|Pattern_Bars_Half|Pattern_Bars_Half/Edges Faces/Smooth,Pattern_Bars_Half/Edges Faces/Smooth,Pattern_Bars_Half/Edges Faces/Smooth,Pattern_Bars_Half/Edges Faces/Smooth|
+Base:0:2|color|Pattern_Bars_Half_Tint||
+Base:0:2|color|Pattern_Bars_Tint||
+Base:0:2|color|Pattern_Squares|Pattern_Squares/Edges Faces/Smooth,Pattern_Squares/Edges Faces/Smooth,Pattern_Squares/Edges Faces/Smooth,Pattern_Squares/Edges Faces/Smooth|
+Base:0:2|color|Pattern_Squares_Tint||
+Base:0:2|shape|Edges Faces|Color_White/Edges Faces/Smooth,Color_White/Edges Faces/Smooth,Color_White/Edges Faces/Smooth,Color_White/Edges Faces/Smooth|
+Base:0:2|shape|Half Rivets|Color_White/Half Rivets/Smooth,Color_White/Half Rivets/Smooth,Color_White/Half Rivets/Smooth,Color_White/Half Rivets/Smooth|
+Base:0:2|shape|Rivets|Color_White/Rivets/Smooth,Color_White/Rivets/Smooth,Color_White/Rivets/Smooth,Color_White/Rivets/Smooth|
+Fuel Tank:4:0|original|||
+Fuel Tank:4:0|color|R Stripes||
+Fuel Tank:4:0|color|R Stripes 1||
+Fuel Tank:4:0|color|R Stripes 1_Tint||
+Fuel Tank:4:0|color|R Stripes_Tint||
+Fuel Tank:4:0|color|R USA - Skin||
+Fuel Tank:4:0|color|R USA 0||
+Fuel Tank:4:0|color|Color_Black|Color_Black/Edges Faces/Smooth|
+Fuel Tank:4:0|color|Color_Gray|Color_Gray/Edges Faces/Smooth|
+Fuel Tank:4:0|color|Color_Orange|Color_Orange/Edges Faces/Smooth|
+Fuel Tank:4:0|color|Color_Orange_Tint||
+Fuel Tank:4:0|color|Color_White|Color_White/Edges Faces/Smooth|
+Fuel Tank:4:0|color|Color_White_Tint||
+Fuel Tank:4:0|color|Metal|Metal/Edges Faces/Smooth|
+Fuel Tank:4:0|color|Pattern_Bars|Pattern_Bars/Edges Faces/Smooth|
+Fuel Tank:4:0|color|Pattern_Bars_Band|Pattern_Bars_Band/Edges Faces/Smooth|
+Fuel Tank:4:0|color|Pattern_Bars_Band_Tint||
+Fuel Tank:4:0|color|Pattern_Bars_Half|Pattern_Bars_Half/Edges Faces/Smooth|
+Fuel Tank:4:0|color|Pattern_Bars_Half_Tint||
+Fuel Tank:4:0|color|Pattern_Bars_Tint||
+Fuel Tank:4:0|color|Pattern_Squares|Pattern_Squares/Edges Faces/Smooth|
+Fuel Tank:4:0|color|Pattern_Squares_Tint||
+Fuel Tank:4:0|shape|Edges Faces|Color_White/Edges Faces/Smooth|
+Fuel Tank:4:0|shape|Half Rivets|Color_White/Half Rivets/Smooth|
+Fuel Tank:4:0|shape|Rivets|Color_White/Rivets/Smooth|
+Fuel Tank:4:1|original|||
+Fuel Tank:4:1|color|R Stripes||
+Fuel Tank:4:1|color|R Stripes 1||
+Fuel Tank:4:1|color|R Stripes 1_Tint||
+Fuel Tank:4:1|color|R Stripes_Tint||
+Fuel Tank:4:1|color|R USA - Skin||
+Fuel Tank:4:1|color|R USA 0||
+Fuel Tank:4:1|color|Color_Black|Color_Black/Edges Faces/Smooth|
+Fuel Tank:4:1|color|Color_Gray|Color_Gray/Edges Faces/Smooth|
+Fuel Tank:4:1|color|Color_Orange|Color_Orange/Edges Faces/Smooth|
+Fuel Tank:4:1|color|Color_Orange_Tint||
+Fuel Tank:4:1|color|Color_White|Color_White/Edges Faces/Smooth|
+Fuel Tank:4:1|color|Color_White_Tint||
+Fuel Tank:4:1|color|Metal|Metal/Edges Faces/Smooth|
+Fuel Tank:4:1|color|Pattern_Bars|Pattern_Bars/Edges Faces/Smooth|
+Fuel Tank:4:1|color|Pattern_Bars_Band|Pattern_Bars_Band/Edges Faces/Smooth|
+Fuel Tank:4:1|color|Pattern_Bars_Band_Tint||
+Fuel Tank:4:1|color|Pattern_Bars_Half|Pattern_Bars_Half/Edges Faces/Smooth|
+Fuel Tank:4:1|color|Pattern_Bars_Half_Tint||
+Fuel Tank:4:1|color|Pattern_Bars_Tint||
+Fuel Tank:4:1|color|Pattern_Squares|Pattern_Squares/Edges Faces/Smooth|
+Fuel Tank:4:1|color|Pattern_Squares_Tint||
+Fuel Tank:4:1|shape|Edges Faces|Color_White/Edges Faces/Smooth|
+Fuel Tank:4:1|shape|Half Rivets|Color_White/Half Rivets/Smooth|
+Fuel Tank:4:1|shape|Rivets|Color_White/Rivets/Smooth|
+Fuel Tank:4:2|original|||
+Fuel Tank:4:2|color|R Stripes||
+Fuel Tank:4:2|color|R Stripes 1||
+Fuel Tank:4:2|color|R Stripes 1_Tint||
+Fuel Tank:4:2|color|R Stripes_Tint||
+Fuel Tank:4:2|color|R USA - Skin||
+Fuel Tank:4:2|color|R USA 0||
+Fuel Tank:4:2|color|Color_Black|Color_Black/Edges Faces/Smooth|
+Fuel Tank:4:2|color|Color_Gray|Color_Gray/Edges Faces/Smooth|
+Fuel Tank:4:2|color|Color_Orange|Color_Orange/Edges Faces/Smooth|
+Fuel Tank:4:2|color|Color_Orange_Tint||
+Fuel Tank:4:2|color|Color_White|Color_White/Edges Faces/Smooth|
+Fuel Tank:4:2|color|Color_White_Tint||
+Fuel Tank:4:2|color|Metal|Metal/Edges Faces/Smooth|
+Fuel Tank:4:2|color|Pattern_Bars|Pattern_Bars/Edges Faces/Smooth|
+Fuel Tank:4:2|color|Pattern_Bars_Band|Pattern_Bars_Band/Edges Faces/Smooth|
+Fuel Tank:4:2|color|Pattern_Bars_Band_Tint||
+Fuel Tank:4:2|color|Pattern_Bars_Half|Pattern_Bars_Half/Edges Faces/Smooth|
+Fuel Tank:4:2|color|Pattern_Bars_Half_Tint||
+Fuel Tank:4:2|color|Pattern_Bars_Tint||
+Fuel Tank:4:2|color|Pattern_Squares|Pattern_Squares/Edges Faces/Smooth|
+Fuel Tank:4:2|color|Pattern_Squares_Tint||
+Fuel Tank:4:2|shape|Edges Faces|Color_White/Edges Faces/Smooth|
+Fuel Tank:4:2|shape|Half Rivets|Color_White/Half Rivets/Smooth|
+Fuel Tank:4:2|shape|Rivets|Color_White/Rivets/Smooth|
+Fuel Tank:4:3|original|||
+Fuel Tank:4:3|color|R Stripes||
+Fuel Tank:4:3|color|R Stripes 1||
+Fuel Tank:4:3|color|R Stripes 1_Tint||
+Fuel Tank:4:3|color|R Stripes_Tint||
+Fuel Tank:4:3|color|R USA - Skin||
+Fuel Tank:4:3|color|R USA 0||
+Fuel Tank:4:3|color|Color_Black|Color_Black/Edges Faces/Smooth|
+Fuel Tank:4:3|color|Color_Gray|Color_Gray/Edges Faces/Smooth|
+Fuel Tank:4:3|color|Color_Orange|Color_Orange/Edges Faces/Smooth|
+Fuel Tank:4:3|color|Color_Orange_Tint||
+Fuel Tank:4:3|color|Color_White|Color_White/Edges Faces/Smooth|
+Fuel Tank:4:3|color|Color_White_Tint||
+Fuel Tank:4:3|color|Metal|Metal/Edges Faces/Smooth|
+Fuel Tank:4:3|color|Pattern_Bars|Pattern_Bars/Edges Faces/Smooth|
+Fuel Tank:4:3|color|Pattern_Bars_Band|Pattern_Bars_Band/Edges Faces/Smooth|
+Fuel Tank:4:3|color|Pattern_Bars_Band_Tint||
+Fuel Tank:4:3|color|Pattern_Bars_Half|Pattern_Bars_Half/Edges Faces/Smooth|
+Fuel Tank:4:3|color|Pattern_Bars_Half_Tint||
+Fuel Tank:4:3|color|Pattern_Bars_Tint||
+Fuel Tank:4:3|color|Pattern_Squares|Pattern_Squares/Edges Faces/Smooth|
+Fuel Tank:4:3|color|Pattern_Squares_Tint||
+Fuel Tank:4:3|shape|Edges Faces|Color_White/Edges Faces/Smooth|
+Fuel Tank:4:3|shape|Half Rivets|Color_White/Half Rivets/Smooth|
+Fuel Tank:4:3|shape|Rivets|Color_White/Rivets/Smooth|
+Fuel Tank:4:4|original|||
+Fuel Tank:4:4|color|R Stripes||
+Fuel Tank:4:4|color|R Stripes 1||
+Fuel Tank:4:4|color|R Stripes 1_Tint||
+Fuel Tank:4:4|color|R Stripes_Tint||
+Fuel Tank:4:4|color|R USA - Skin||
+Fuel Tank:4:4|color|R USA 0||
+Fuel Tank:4:4|color|Color_Black|Color_Black/Edges Faces/Smooth|
+Fuel Tank:4:4|color|Color_Gray|Color_Gray/Edges Faces/Smooth|
+Fuel Tank:4:4|color|Color_Orange|Color_Orange/Edges Faces/Smooth|
+Fuel Tank:4:4|color|Color_Orange_Tint||
+Fuel Tank:4:4|color|Color_White|Color_White/Edges Faces/Smooth|
+Fuel Tank:4:4|color|Color_White_Tint||
+Fuel Tank:4:4|color|Metal|Metal/Edges Faces/Smooth|
+Fuel Tank:4:4|color|Pattern_Bars|Pattern_Bars/Edges Faces/Smooth|
+Fuel Tank:4:4|color|Pattern_Bars_Band|Pattern_Bars_Band/Edges Faces/Smooth|
+Fuel Tank:4:4|color|Pattern_Bars_Band_Tint||
+Fuel Tank:4:4|color|Pattern_Bars_Half|Pattern_Bars_Half/Edges Faces/Smooth|
+Fuel Tank:4:4|color|Pattern_Bars_Half_Tint||
+Fuel Tank:4:4|color|Pattern_Bars_Tint||
+Fuel Tank:4:4|color|Pattern_Squares|Pattern_Squares/Edges Faces/Smooth|
+Fuel Tank:4:4|color|Pattern_Squares_Tint||
+Fuel Tank:4:4|shape|Edges Faces|Color_White/Edges Faces/Smooth|
+Fuel Tank:4:4|shape|Half Rivets|Color_White/Half Rivets/Smooth|
+Fuel Tank:4:4|shape|Rivets|Color_White/Rivets/Smooth|
+Separator:0:4|original|||
+Separator:0:4|sleeve||Color_White/Interstage Full/Smooth|Color_White/Interstage/Smooth,#dbdbdba6,#f5f5f5a6,#acacaca6,#e9e9e9a6,#b8b8b8a6,#b8b8b8
+Separator:0:4|color|R Stripes||
+Separator:0:4|color|R Stripes 1||
+Separator:0:4|color|R Stripes 1_Tint||
+Separator:0:4|color|R Stripes_Tint||
+Separator:0:4|color|R USA - Skin||
+Separator:0:4|color|R USA 0||
+Separator:0:4|color|Color_Black|Color_Black/Interstage Full/Smooth|
+Separator:0:4|color|Color_Gray|Color_Gray/Interstage Full/Smooth|
+Separator:0:4|color|Color_Orange|Color_Orange/Interstage Full/Smooth|
+Separator:0:4|color|Color_Orange_Tint||
+Separator:0:4|color|Color_White|Color_White/Interstage Full/Smooth|
+Separator:0:4|color|Color_White_Tint||
+Separator:0:4|color|Metal|Metal/Interstage Full/Smooth|
+Separator:0:4|color|Pattern_Bars|Pattern_Bars/Interstage Full/Smooth|
+Separator:0:4|color|Pattern_Bars_Band|Pattern_Bars_Band/Interstage Full/Smooth|
+Separator:0:4|color|Pattern_Bars_Band_Tint||
+Separator:0:4|color|Pattern_Bars_Half|Pattern_Bars_Half/Interstage Full/Smooth|
+Separator:0:4|color|Pattern_Bars_Half_Tint||
+Separator:0:4|color|Pattern_Bars_Tint||
+Separator:0:4|color|Pattern_Squares|Pattern_Squares/Interstage Full/Smooth|
+Separator:0:4|color|Pattern_Squares_Tint||
+Separator New:0:4|original|||
+Separator New:0:4|sleeve||Color_White/Interstage Full/Smooth|Color_White/Interstage/Smooth,#dbdbdba6,#f5f5f5a6,#acacaca6,#e9e9e9a6,#b8b8b8a6,#b8b8b8
+Separator New:0:4|color|R Stripes||
+Separator New:0:4|color|R Stripes 1||
+Separator New:0:4|color|R Stripes 1_Tint||
+Separator New:0:4|color|R Stripes_Tint||
+Separator New:0:4|color|R USA - Skin||
+Separator New:0:4|color|R USA 0||
+Separator New:0:4|color|Color_Black|Color_Black/Interstage Full/Smooth|
+Separator New:0:4|color|Color_Gray|Color_Gray/Interstage Full/Smooth|
+Separator New:0:4|color|Color_Orange|Color_Orange/Interstage Full/Smooth|
+Separator New:0:4|color|Color_Orange_Tint||
+Separator New:0:4|color|Color_White|Color_White/Interstage Full/Smooth|
+Separator New:0:4|color|Color_White_Tint||
+Separator New:0:4|color|Metal|Metal/Interstage Full/Smooth|
+Separator New:0:4|color|Pattern_Bars|Pattern_Bars/Interstage Full/Smooth|
+Separator New:0:4|color|Pattern_Bars_Band|Pattern_Bars_Band/Interstage Full/Smooth|
+Separator New:0:4|color|Pattern_Bars_Band_Tint||
+Separator New:0:4|color|Pattern_Bars_Half|Pattern_Bars_Half/Interstage Full/Smooth|
+Separator New:0:4|color|Pattern_Bars_Half_Tint||
+Separator New:0:4|color|Pattern_Bars_Tint||
+Separator New:0:4|color|Pattern_Squares|Pattern_Squares/Interstage Full/Smooth|
+Separator New:0:4|color|Pattern_Squares_Tint||
