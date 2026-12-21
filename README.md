@@ -17,9 +17,17 @@ git worktree add --detach ../SFS_Part_Editor_12.15.10_source v12.15.10
 
 用 Qt Creator 打开新目录下的 `untitled5.pro`，为旧版指定独立构建目录。启动旧版需要 Microsoft Edge WebView2 Runtime。
 
-## AI 辅助编辑预研
+## AI 识图放置零件
 
-[MCP 接入方案与原型验证](docs/mcp-integration.md) 介绍了如何让 AI 读取选区、预演修改，并由 Qt 检查联动影响、展示差异和管理撤销。独立只读原型已通过验证，正式编辑器尚未接入 MCP。
+在「MOD 制作」点击「底图」，导入正视图，校准底图的实际宽高、位置和角度。打开「AI 识图放置零件…」选择识别方式。
+
+- **视觉 AI**　按[接入说明](tools/reference-mcp/README.md)配置支持图片的 MCP 客户端。在 Qt 授权当前底图，复制提示词发给 AI，候选零件会出现在预览中。
+- **手动传图**　无需配置 MCP。先复制底图到视觉 AI，再复制提示词，拿到 JSON 数组后在编辑器点击「粘贴识别结果」。
+- **本地轮廓识别**　适合纯色或透明背景的清晰正视图，使用几何和色差估计，全程离线。
+
+对照编号勾选零件，切换「只看生成的零件」核对尺寸和颜色。确认后放入新装配，可用 Ctrl+Z 一次撤销。每次最多 10 件，支持油箱、直管、面片和整流罩。只生成几何与可选的材质取色，连接、贴花和游戏功能仍需自行设置。
+
+[MCP 预研与已实现范围](docs/mcp-integration.md)记录了当前 MOD 工具与早期蓝图原型的区别。
 
 ## 工程文件
 
@@ -36,6 +44,10 @@ Start-Process -FilePath .\build\native\bin\SFS-Texture-Editor-Native.exe -Argume
 使用 `--unregister-project-files` 移除该程序的注册。
 
 ## MOD 制作
+
+主工作区采用 12.15.10 的双排工具栏和分栏布局。左栏同时显示装配零件和油箱层级，拖动中间的短横条可调整高度。点击「本组」可以只看当前装配的直属图层。点击右栏标题可展开属性、装配连接、游戏功能和动作组等面板。
+
+点击「保存零件 JSON」导出当前装配零件。保存整个工程请用「保存装配图」或 Ctrl+S。「导出 .pack」右侧的下拉菜单包含选区导出和安装 MOD 到手机。第二排最右侧的「⋯」菜单可打开复制、粘贴、编组、铰链动画和回收装置。
 
 使用装配树管理油箱、管路、面片、整流罩及它们的镜像和分组。可编辑截面、材质、贴花、参考底图、连接边、吸附点和游戏模块。铰链与动作组可预览运动并导出动画包，回收装置可设置船体、抓钩与拦阻索参数。整张装配图、单独图形和所选装配可分别导出。侧栏宽度及折叠状态保存在本机，草稿与已保存工程分开存储。
 
@@ -55,7 +67,7 @@ Start-Process -FilePath .\build\native\bin\SFS-Texture-Editor-Native.exe -Argume
 
 在 Qt Creator 打开 `untitled5.pro`，默认生成 `SFS-Texture-Editor.exe`。兼容入口 `native-editor.pro` 生成 `SFS-Texture-Editor-Native.exe`。两者使用同一份 `native-app.pri`，界面、图形和编辑命令均在 Qt Widgets 与 C++ 中运行。工程文件图标仍为 Windows 资源 ID 102。
 
-在 Windows x64 使用同一套 Qt 6 MinGW 64 位工具链的 `qmake`、`mingw32-make` 和 `windeployqt`。发布后导入 WebP 需要 Qt Image Formats 中的 qwebp 插件。Qt 6.9.3 发布套件已包含该插件。
+构建工具栏图标需要 Qt SVG 模块。在 Windows x64 使用同一套 Qt 6 MinGW 64 位工具链的 `qmake`、`mingw32-make` 和 `windeployqt`。发布后导入 WebP 需要 Qt Image Formats 中的 qwebp 插件。Qt 6.9.3 发布套件已包含该插件。
 
 ### 可选的 Android 工具
 

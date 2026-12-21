@@ -764,6 +764,60 @@ private slots:
         QCOMPARE(editor.project().value("parts").toArray().size(), 2);
     }
 
+    void openingLargeProjectBatchesPartViewUpdates()
+    {
+        NativePartEditor editor;
+        auto *list = editor.findChild<QListWidget *>("partList");
+        auto *tree = editor.findChild<QTreeWidget *>("assemblyTree");
+        QVERIFY(list && tree);
+        QSignalSpy listInserted(list->model(), &QAbstractItemModel::rowsInserted);
+        QSignalSpy treeInserted(tree->model(), &QAbstractItemModel::rowsInserted);
+
+        QTemporaryDir temp;
+        QVERIFY(temp.isValid());
+        auto project = NativePartProject::makeDefault();
+        const auto prototype = project.value("parts").toArray().first().toObject();
+        QJsonArray parts, members;
+        for (int number = 1; number <= 96; ++number) {
+            auto part = prototype;
+            const auto id = QStringLiteral("test-part-%1").arg(number);
+            part["id"] = id;
+            part["name"] = id;
+            parts.append(part);
+            members.append(id);
+        }
+        project["parts"] = parts;
+        project["components"] = QJsonArray{
+            QJsonObject{{"id", "test-assembly"}, {"name", "Assembly"}, {"memberIds", members},
+                        {"x", 0}, {"y", 0}, {"rotation", 0}, {"folderId", "test-folder"}}};
+        project["assemblyFolders"] = QJsonArray{
+            QJsonObject{{"id", "test-folder"}, {"name", "Folder"}, {"collapsed", true}}};
+        QFile file(temp.filePath("large-project.json"));
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        const auto bytes = QJsonDocument(project).toJson();
+        QCOMPARE(file.write(bytes), bytes.size());
+        file.close();
+
+        QString error;
+        QVERIFY2(editor.openProject(file.fileName(), &error), qPrintable(error));
+        QCOMPARE(listInserted.count(), 1);
+        QCOMPARE(treeInserted.count(), 1);
+        QCOMPARE(list->count(), parts.size());
+        QCOMPARE(list->item(95)->text(), QStringLiteral("test-part-96"));
+        QCOMPARE(tree->topLevelItemCount(), 1);
+        auto *folder = tree->topLevelItem(0);
+        QVERIFY(!folder->isExpanded());
+        QCOMPARE(folder->childCount(), 1);
+        QCOMPARE(folder->child(0)->childCount(), parts.size());
+
+        QSignalSpy listRemoved(list->model(), &QAbstractItemModel::rowsRemoved);
+        QVERIFY2(editor.openProject(QFINDTESTDATA("reference/mod/legacy-v2.sfs-texture.json"), &error),
+                 qPrintable(error));
+        QCOMPARE(listRemoved.count(), 1);
+        QCOMPARE(list->count(), 1);
+        QCOMPARE(list->item(0)->text(), QStringLiteral("主油箱"));
+    }
+
     void newProjectResetsHistoryAndStartsWithTankTemplate()
     {
         NativePartEditor editor;

@@ -1,6 +1,7 @@
 #include "nativeparttools.h"
 #include "nativepartproject.h"
 #include "nativepartrenderer.h"
+#include "nativeui.h"
 #include <QApplication>
 #include <QBoxLayout>
 #include <QClipboard>
@@ -23,11 +24,13 @@
 #include <QListWidget>
 #include <QMenu>
 #include <QMessageBox>
+#include <QMouseEvent>
+#include <QPainter>
 #include <QPushButton>
 #include <QShortcut>
 #include <QSignalBlocker>
+#include <QStyledItemDelegate>
 #include <QTableWidget>
-#include <QTabWidget>
 #include <QTimer>
 #include <QToolButton>
 #include <QTreeWidget>
@@ -153,6 +156,98 @@ QDoubleSpinBox *number(QWidget *w, const QString &name, double low = -200, doubl
     s->setKeyboardTracking(false);
     return s;
 }
+// Draw row details on demand instead of creating widgets for thousands of layers.
+class LayerRow final : public QStyledItemDelegate {
+public:
+    LayerRow(QListWidget *list, NativePartEditor *owner) : QStyledItemDelegate(list), editor(owner) {}
+    void paint(QPainter *painter, const QStyleOptionViewItem &option, const QModelIndex &index) const override
+    {
+        const auto part = editor->project().value("parts").toArray().at(index.row()).toObject();
+        QStringList hints;
+        if (part.value("front").toBool())
+            hints << tr("前景");
+        if (part.value("mirror").toBool())
+            hints << tr("镜像");
+        const auto kind = part.value("kind");
+        if (kind == "pipe")
+            hints << tr("管路");
+        else if (kind == "panel")
+            hints << tr("面片");
+        else if (kind == "fairing")
+            hints << tr("整流罩");
+        hints << QString::number(part.value("rotation").toDouble(), 'g', 4) + "°";
+        auto small = option.font;
+        small.setPixelSize(10);
+        const QFontMetrics fm(small);
+        const auto caption = fm.elidedText(hints.join(" · "), Qt::ElideLeft, qMax(0, option.rect.width() - 76));
+        auto name = option;
+        name.rect.adjust(0, 0, -fm.horizontalAdvance(caption) - 9, 0);
+        QStyledItemDelegate::paint(painter, name, index);
+        painter->save();
+        painter->setFont(small);
+        painter->setPen(QColor("#869eaf"));
+        painter->drawText(option.rect.adjusted(0, 0, -4, 0), Qt::AlignVCenter | Qt::AlignRight, caption);
+        painter->restore();
+    }
+private:
+    NativePartEditor *editor;
+};
+
+class AssemblyRow final : public QStyledItemDelegate {
+public:
+    explicit AssemblyRow(QTreeWidget *tree) : QStyledItemDelegate(tree) {}
+
+    void paint(QPainter *painter, const QStyleOptionViewItem &option, const QModelIndex &index) const override
+    {
+        if (!(index.flags() & Qt::ItemIsUserCheckable)) {
+            QStyledItemDelegate::paint(painter, option, index);
+            return;
+        }
+        const auto count = index.data(Qt::UserRole + 2).toString();
+        const bool visible = index.data(Qt::CheckStateRole).toInt() == Qt::Checked;
+        auto row = option;
+        initStyleOption(&row, index);
+        row.features &= ~QStyleOptionViewItem::HasCheckIndicator;
+        auto small = row.font;
+        small.setPixelSize(10);
+        const int countWidth = QFontMetrics(small).horizontalAdvance(count);
+        const auto eye = eyeRect(option.rect);
+        row.rect.setRight(qMax(row.rect.left(), eye.left() - countWidth - 6));
+        const auto *style = row.widget ? row.widget->style() : QApplication::style();
+        style->drawControl(QStyle::CE_ItemViewItem, &row, painter, row.widget);
+        painter->save();
+        painter->setFont(small);
+        painter->setPen(QColor("#869eaf"));
+        painter->drawText(option.rect.adjusted(0, 0, -eye.width() - 3, 0),
+                          Qt::AlignRight | Qt::AlignVCenter, count);
+        (visible ? shown : hidden).paint(painter, eye.left() + 4, eye.center().y() - 7, 15, 15);
+        painter->restore();
+    }
+
+    bool editorEvent(QEvent *event, QAbstractItemModel *model, const QStyleOptionViewItem &option,
+                     const QModelIndex &index) override
+    {
+        if (event->type() == QEvent::MouseButtonPress || event->type() == QEvent::MouseButtonRelease ||
+            event->type() == QEvent::MouseButtonDblClick) {
+            const auto *mouse = static_cast<QMouseEvent *>(event);
+            if (!(index.flags() & Qt::ItemIsUserCheckable) || mouse->button() != Qt::LeftButton ||
+                !eyeRect(option.rect).contains(mouse->position().toPoint()))
+                return false;
+            if (event->type() == QEvent::MouseButtonRelease) {
+                const bool visible = index.data(Qt::CheckStateRole).toInt() == Qt::Checked;
+                model->setData(index, visible ? Qt::Unchecked : Qt::Checked, Qt::CheckStateRole);
+            }
+            return true;
+        }
+        return QStyledItemDelegate::editorEvent(event, model, option, index);
+    }
+
+private:
+    static QRect eyeRect(const QRect &row) { return {row.right() - 22, row.top(), 23, row.height()}; }
+    const QIcon shown = NativeUi::icon("eye", QColor("#869eaf"));
+    const QIcon hidden = NativeUi::icon("eye-off", QColor("#869eaf"));
+};
+
 class AssemblyTree final : public QTreeWidget {
 public:
     using QTreeWidget::QTreeWidget;
@@ -192,14 +287,29 @@ NativePartTools::NativePartTools(NativePartEditor *editor, QVBoxLayout *parts, Q
                                  QHBoxLayout *viewBar)
     : e(editor)
 {
-    auto action = [this](QBoxLayout *layout, const QString &label, const QString &name, auto fn,
+    auto *editCommands = new QToolButton;
+    editCommands->setObjectName("editCommands");
+    editCommands->setText(tr("编辑"));
+    editCommands->setToolTip(tr("复制、粘贴和编组"));
+    editCommands->setPopupMode(QToolButton::InstantPopup);
+    auto *editMenu = new QMenu(editCommands);
+    editCommands->setMenu(editMenu);
+    viewBar->addWidget(editCommands);
+    auto action = [this, editMenu](QBoxLayout *layout, const QString &label, const QString &name, auto fn,
                          QKeySequence key = {}) {
-        auto *b = new QToolButton;
+        auto *b = new QToolButton(e);
         b->setText(label);
         b->setObjectName(name);
         b->setToolTip(label +
                       (key.isEmpty() ? QString() : QString(" (%1)").arg(key.toString(QKeySequence::NativeText))));
-        layout->addWidget(b);
+        if (layout) {
+            layout->addWidget(b);
+        } else {
+            b->hide();
+            auto *entry = editMenu->addAction(label, b, &QToolButton::click);
+            if (!key.isEmpty())
+                entry->setText(label + '\t' + key.toString(QKeySequence::NativeText));
+        }
         connect(b, &QToolButton::clicked, this, fn);
         if (!key.isEmpty()) {
             auto *sc = new QShortcut(key, e);
@@ -209,7 +319,7 @@ NativePartTools::NativePartTools(NativePartEditor *editor, QVBoxLayout *parts, Q
         return b;
     };
     action(
-        viewBar, tr("复制"), "copyPart",
+        nullptr, tr("复制"), "copyPart",
         [this] {
             const auto data = copy();
             if (data.isEmpty())
@@ -220,58 +330,117 @@ NativePartTools::NativePartTools(NativePartEditor *editor, QVBoxLayout *parts, Q
         },
         QKeySequence::Copy);
     action(
-        viewBar, tr("粘贴"), "pastePart", [this] { paste(QApplication::clipboard()->text().toUtf8()); },
+        nullptr, tr("粘贴"), "pastePart", [this] { paste(QApplication::clipboard()->text().toUtf8()); },
         QKeySequence::Paste);
     action(
-        viewBar, tr("副本"), "duplicatePart",
+        nullptr, tr("创建副本"), "duplicatePart",
         [this] {
             clearPaste();
             paste(copy());
         },
         QKeySequence(Qt::CTRL | Qt::Key_D));
-    action(viewBar, tr("编组"), "groupParts", [this] { group(false); }, QKeySequence(Qt::CTRL | Qt::Key_G));
+    editMenu->addSeparator();
+    action(nullptr, tr("编组"), "groupParts", [this] { group(false); }, QKeySequence(Qt::CTRL | Qt::Key_G));
     action(
-        viewBar, tr("解组"), "ungroupParts", [this] { group(true); },
+        nullptr, tr("解组"), "ungroupParts", [this] { group(true); },
         QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_G));
 
+    const auto headerActions = [](QVBoxLayout *section, const QString &name) {
+        auto *header = new QWidget;
+        header->setObjectName(name);
+        auto *row = new QHBoxLayout(header);
+        row->setContentsMargins(0, 0, 0, 0);
+        row->setSpacing(0);
+        section->addWidget(header);
+        return row;
+    };
+    const auto iconAction = [](QToolButton *button, const QString &icon) {
+        button->setAccessibleName(button->text());
+        button->setIcon(NativeUi::icon(icon));
+        button->setIconSize({14, 14});
+        button->setFixedWidth(24);
+        button->setToolButtonStyle(Qt::ToolButtonIconOnly);
+    };
+    const auto command = [](QToolButton *button, const QString &icon = {}) {
+        button->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+        if (!icon.isEmpty()) {
+            button->setIcon(NativeUi::icon(icon));
+            button->setIconSize({14, 14});
+            button->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+        }
+    };
     auto *create = new QHBoxLayout;
+    auto *surfaces = new QHBoxLayout;
     create->setSpacing(3);
+    surfaces->setSpacing(3);
     parts->insertLayout(0, create);
-    action(create, tr("油箱"), "addTank", [this] { add("tank"); });
-    action(create, tr("管路"), "addPipe", [this] { add("pipe"); });
-    action(create, tr("面片"), "addPanel", [this] { add("panel"); });
-    action(create, tr("整流罩"), "addFairing", [this] { add("fairing"); });
-    auto *tabs = new QTabWidget;
-    tabs->setObjectName("assemblyTabs");
-    auto *list = e->findChild<QListWidget *>("partList");
-    parts->removeWidget(list);
-    parts->addWidget(tabs, 1);
-    tabs->addTab(list, tr("零件图层"));
-    auto *box = new QWidget;
-    auto *assembly = new QVBoxLayout(box);
-    assembly->setContentsMargins(0, 2, 0, 0);
+    parts->insertLayout(1, surfaces);
+    command(action(create, tr("添加油箱"), "addTank", [this] { add("tank"); }), "plus");
+    command(action(create, tr("添加管路"), "addPipe", [this] { add("pipe"); }), "plus");
+    command(action(surfaces, tr("添加面片"), "addPanel", [this] { add("panel"); }), "plus");
+    command(action(surfaces, tr("添加整流罩"), "addFairing", [this] { add("fairing"); }), "plus");
+    layers = e->findChild<QListWidget *>("partList");
+    layers->setItemDelegate(new LayerRow(layers, e));
+    layers->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    auto *assembly = static_cast<QVBoxLayout *>(e->findChild<QGroupBox *>("assemblySection")->layout());
+    auto *header = headerActions(assembly, "assemblyHeaderActions");
+    auto *multi = new QToolButton;
+    multi->setObjectName("multiComponents");
+    multi->setText(tr("多选"));
+    multi->setToolTip(tr("多选装配零件（也可按住 Ctrl 或 Shift 选择）"));
+    multi->setCheckable(true);
+    multi->setFixedWidth(36);
+    header->addWidget(multi);
+    renameComponent = action(header, tr("重命名装配或文件夹"), "renameComponent", [this] { rename(); });
+    iconAction(renameComponent, "pencil");
+    removeComponent = action(header, tr("删除装配或文件夹"), "deleteComponent", [this] {
+        removeSelection();
+    });
+    iconAction(removeComponent, "delete");
     auto *top = new QHBoxLayout;
+    top->setSpacing(3);
     assembly->addLayout(top);
-    action(top, tr("新建零件"), "addComponent", [this] { add("component"); });
-    action(top, tr("新建文件夹"), "addFolder", [this] { add("folder"); });
-    action(top, tr("导入"), "importComponents", [this] {
+    command(action(top, tr("新建零件"), "addComponent", [this] { add("component"); }));
+    command(action(top, tr("导入零件"), "importComponents", [this] {
         auto files = QFileDialog::getOpenFileNames(
             e, tr("导入装配零件"), {}, tr("SFS 工程文件 (*.sfsproj *.sfs-texture.json *.json);;所有文件 (*)"));
         QString error;
         if (!files.isEmpty() && !e->importComponents(files, &error))
             e->setStatus(tr("无法导入零件。%1").arg(error));
-    });
+    }));
+    auto *features = new QHBoxLayout;
+    features->setSpacing(3);
+    assembly->addLayout(features);
+    auto *modules = new QToolButton;
+    modules->setObjectName("componentModules");
+    modules->setText(tr("添加属性"));
+    command(modules, "plus");
+    features->addWidget(modules);
+    auto *edges = new QToolButton;
+    edges->setObjectName("componentEdges");
+    edges->setText(tr("连接点与边"));
+    command(edges, "line");
+    features->addWidget(edges);
+    command(action(assembly, tr("新建文件夹"), "addFolder", [this] { add("folder"); }), "folder");
     auto *t = new AssemblyTree;
     tree = t;
     t->setHeaderHidden(true);
     t->setIndentation(14);
+    t->setIconSize({14, 14});
+    t->setItemDelegate(new AssemblyRow(t));
+    t->setUniformRowHeights(true);
+    t->setMinimumHeight(152);
+    t->setVerticalScrollMode(QAbstractItemView::ScrollPerPixel);
+    t->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     t->setObjectName("assemblyTree");
     t->setDragDropMode(QAbstractItemView::InternalMove);
     t->setSelectionMode(QAbstractItemView::ExtendedSelection);
     t->setToolTip(tr("拖动零件到装配中，拖动装配到另一装配或文件夹中。拖到空白处可移回顶层。"));
     t->transfer = [this](const auto &a, const auto &b, const auto &c, const auto &d) { drop(a, b, c, d); };
-    assembly->addWidget(t);
-    tabs->addTab(box, tr("装配树"));
+    assembly->addWidget(t, 1);
+    connect(multi, &QToolButton::toggled, t, [t](bool on) {
+        t->setSelectionMode(on ? QAbstractItemView::MultiSelection : QAbstractItemView::ExtendedSelection);
+    });
     connect(t, &QTreeWidget::itemSelectionChanged, this, [this] {
         auto *item = tree->currentItem();
         if (!item)
@@ -292,6 +461,11 @@ NativePartTools::NativePartTools(NativePartEditor *editor, QVBoxLayout *parts, Q
                     ids.unite(members(groups.at(findId(groups, key)).toObject()));
                 }
             }
+            if (!components.isEmpty() && rows.size() != components.size()) {
+                e->setStatus(tr("请分别多选装配或图层。"));
+                syncTree();
+                return;
+            }
             auto included = QSet<QString>(components.cbegin(), components.cend());
             for (int n = -1; n != included.size();) {
                 n = included.size();
@@ -311,8 +485,10 @@ NativePartTools::NativePartTools(NativePartEditor *editor, QVBoxLayout *parts, Q
         }
         if (!rows.isEmpty())
             item = rows.front();
-        if (!item->isSelected())
+        if (!item->isSelected()) {
+            e->select({});
             return;
+        }
         auto key = item->data(0, Qt::UserRole + 1).toString();
         auto type = item->data(0, Qt::UserRole).toString();
         if (type == "parts") {
@@ -352,20 +528,29 @@ NativePartTools::NativePartTools(NativePartEditor *editor, QVBoxLayout *parts, Q
     };
     connect(t, &QTreeWidget::itemExpanded, this, [collapse](auto *item) { collapse(item, false); });
     connect(t, &QTreeWidget::itemCollapsed, this, [collapse](auto *item) { collapse(item, true); });
-    auto *edit = new QHBoxLayout;
-    parts->addLayout(edit);
-    action(edit, tr("改名"), "renamePart", [this] { rename(); });
+    auto *edit = headerActions(parts, "layerHeaderActions");
+    scopeLayers = new QToolButton;
+    scopeLayers->setObjectName("scopeLayers");
+    scopeLayers->setText(tr("本组"));
+    scopeLayers->setToolTip(tr("选中一个装配时，只显示它的直属图层"));
+    scopeLayers->setCheckable(true);
+    scopeLayers->setFixedWidth(36);
+    edit->addWidget(scopeLayers);
+    connect(scopeLayers, &QToolButton::toggled, this, [this] { syncLayerScope(); });
+    iconAction(action(edit, tr("重命名"), "renamePart", [this] { rename(); }), "pencil");
     auto *renameAssembly = new QShortcut(QKeySequence(Qt::Key_F2), e);
     renameAssembly->setContext(Qt::WidgetWithChildrenShortcut);
     connect(renameAssembly, &QShortcut::activated, this, [this] { rename(true); });
-    action(edit, tr("上移"), "raisePart", [this] { layer(1); });
-    action(edit, tr("下移"), "lowerPart", [this] { layer(-1); });
-    action(edit, tr("删除"), "deletePart", [this] { removeSelection(); });
+    iconAction(action(edit, tr("删除所选对象"), "deletePart", [this] { removeSelection(); }), "delete");
     auto *layerActions = new QHBoxLayout;
+    layerActions->setSpacing(2);
     parts->addLayout(layerActions);
-    action(layerActions, tr("置顶"), "frontPart", [this] { layer(2); });
-    action(layerActions, tr("置底"), "backPart", [this] { layer(-2); });
-    action(layerActions, tr("工程名"), "renameProject", [this] {
+    iconAction(action(layerActions, tr("上移"), "raisePart", [this] { layer(1); }), "up");
+    iconAction(action(layerActions, tr("下移"), "lowerPart", [this] { layer(-1); }), "down");
+    command(action(layerActions, tr("置顶"), "frontPart", [this] { layer(2); }));
+    command(action(layerActions, tr("置底"), "backPart", [this] { layer(-2); }));
+    editMenu->addSeparator();
+    action(nullptr, tr("重命名工程"), "renameProject", [this] {
         auto p = e->m_project;
         bool ok = false;
         const auto name = QInputDialog::getText(e, tr("重命名工程"), tr("工程名称"), QLineEdit::Normal,
@@ -378,21 +563,34 @@ NativePartTools::NativePartTools(NativePartEditor *editor, QVBoxLayout *parts, Q
         }
     });
     auto *pose = new QHBoxLayout;
-    inspector->insertLayout(0, pose);
-    action(pose, tr("−90°"), "rotateBack", [this] { rotate(-90); });
-    action(pose, tr("+90°"), "rotateForward", [this] { rotate(90); });
+    pose->setSpacing(1);
+    auto *properties = e->findChild<QGroupBox *>("propertiesSection");
+    static_cast<QFormLayout *>(properties->layout())->addRow(pose);
+    command(action(pose, tr("−90°"), "rotateBack", [this] { rotate(-90); }));
+    command(action(pose, tr("+90°"), "rotateForward", [this] { rotate(90); }));
     mirror = action(pose, tr("镜像"), "mirrorPart", [this] { flag("mirror"); });
     front = action(pose, tr("前景"), "pinPart", [this] { flag("front"); });
+    command(mirror);
+    command(front);
     mirror->setCheckable(true);
     front->setCheckable(true);
-    auto *material = new QHBoxLayout;
-    inspector->addLayout(material);
-    action(material, tr("材质"), "editMaterial", [this] { editMaterial(); });
-    autoMirror = action(material, tr("自动镜像"), "autoMirror", [this] { flag("autoMirror"); });
+    auto *material = new QGroupBox(tr("材质"));
+    material->setObjectName("materialSection");
+    inspector->addWidget(material);
+    command(action(new QVBoxLayout(material), tr("编辑材质"), "editMaterial", [this] { editMaterial(); }), "material");
+    auto *symmetry = new QGroupBox(tr("左右对称"));
+    symmetry->setObjectName("symmetrySection");
+    inspector->addWidget(symmetry);
+    auto *symmetryLayout = new QVBoxLayout(symmetry);
+    auto *symmetryActions = new QHBoxLayout;
+    symmetryLayout->addLayout(symmetryActions);
+    autoMirror = action(symmetryActions, tr("自动镜像"), "autoMirror", [this] { flag("autoMirror"); });
+    command(autoMirror);
     autoMirror->setCheckable(true);
-    action(material, tr("镜像轴"), "symmetryAxis", [this] { flag("axisX"); });
+    command(action(symmetryActions, tr("镜像轴"), "symmetryAxis", [this] { flag("axisX"); }));
 
     shape = new QGroupBox(tr("轮廓"));
+    shape->setObjectName("profileSection");
     auto *form = new QFormLayout(shape);
     point = new QComboBox;
     point->setObjectName("profileStation");
@@ -450,7 +648,7 @@ NativePartTools::NativePartTools(NativePartEditor *editor, QVBoxLayout *parts, Q
         commitPart(o, tr("修改端头直径"));
     });
     connect(e, &NativePartEditor::projectChanged, this, [this] { rebuildTree(); });
-    connect(list, &QListWidget::itemDoubleClicked, this, [this] { rename(); });
+    connect(layers, &QListWidget::itemDoubleClicked, this, [this] { rename(); });
 }
 
 Obj NativePartTools::current() const
@@ -472,10 +670,10 @@ void NativePartTools::expandGroup(Selection &s) const
 void NativePartTools::rebuildTree()
 {
     QSignalBlocker guard(tree);
-    QSet<QString> collapsed;
+    QHash<QString, bool> expanded;
     for (QTreeWidgetItemIterator it(tree); *it; ++it)
-        if ((*it)->childCount() && !(*it)->isExpanded())
-            collapsed.insert((*it)->data(0, Qt::UserRole + 1).toString());
+        if ((*it)->childCount())
+            expanded.insert((*it)->data(0, Qt::UserRole + 1).toString(), (*it)->isExpanded());
     tree->clear();
     QHash<QString, QTreeWidgetItem *> nodes;
     QHash<QString, QString> parents, grouped, owned;
@@ -493,15 +691,19 @@ void NativePartTools::rebuildTree()
             if (kind == "components" || kind == "assemblyFolders") {
                 row->setFlags(row->flags() | Qt::ItemIsUserCheckable);
                 row->setCheckState(0, item.value("hidden").toBool() ? Qt::Unchecked : Qt::Checked);
+                row->setToolTip(0, item.value("name").toString());
+                if (item.value("hidden").toBool())
+                    row->setForeground(0, QColor("#8096a9"));
             }
             QString parent;
             if (kind == "assemblyFolders") {
-                if (item.value("collapsed").toBool())
-                    collapsed.insert(key);
-                else
-                    collapsed.remove(key);
+                row->setIcon(0, NativeUi::icon("folder"));
+                expanded[key] = !item.value("collapsed").toBool();
             } else if (kind == "components") {
                 parent = item.value("parentId").toString(item.value("folderId").toString());
+                if (!parent.isEmpty() && !expanded.contains(parent))
+                    expanded.insert(parent, true);
+                row->setData(0, Qt::UserRole + 2, tr("%1 个油箱").arg(item.value("memberIds").toArray().size()));
                 for (const auto &m : item.value("memberIds").toArray())
                     owned[m.toString()] = key;
             } else if (kind == "groups") {
@@ -515,16 +717,26 @@ void NativePartTools::rebuildTree()
             nodes[key] = row;
         }
     }
+    // Attach the complete hierarchy in one model update, after assembling detached rows.
+    QList<QTreeWidgetItem *> roots;
     for (const auto *type : {"assemblyFolders", "components", "groups", "parts"})
         for (const auto &v : e->m_project.value(type).toArray()) {
             const auto key = id(v.toObject());
-            auto *parent = nodes.value(parents.value(key), tree->invisibleRootItem());
-            parent->addChild(nodes.value(key));
+            auto *row = nodes.value(key);
+            if (auto *parent = nodes.value(parents.value(key)))
+                parent->addChild(row);
+            else
+                roots.append(row);
         }
-    tree->expandAll();
-    for (const auto &key : collapsed)
-        if (nodes.contains(key))
-            nodes.value(key)->setExpanded(false);
+    for (const auto &v : e->m_project.value("assemblyFolders").toArray()) {
+        auto *folder = nodes.value(id(v.toObject()));
+        folder->setData(0, Qt::UserRole + 2, QString::number(folder->childCount()));
+    }
+    tree->addTopLevelItems(roots);
+    // Show subassemblies by default. Individual tank layers already have their own pane.
+    for (auto it = expanded.cbegin(); it != expanded.cend(); ++it)
+        if (it.value() && nodes.contains(it.key()))
+            nodes.value(it.key())->setExpanded(true);
     syncTree();
 }
 
@@ -533,6 +745,11 @@ void NativePartTools::syncTree()
     QSignalBlocker guard(tree);
     tree->clearSelection();
     const auto &s = e->m_selection;
+    const bool assembly = !s.node.isEmpty() &&
+        (findId(e->m_project.value("components").toArray(), s.node) >= 0 ||
+         findId(e->m_project.value("assemblyFolders").toArray(), s.node) >= 0);
+    renameComponent->setEnabled(assembly);
+    removeComponent->setEnabled(assembly);
     QString key = s.node.isEmpty() ? id(current()) : s.node;
     const auto selected = chosen(e->m_project, s.parts);
     for (QTreeWidgetItemIterator it(tree); *it; ++it) {
@@ -544,15 +761,44 @@ void NativePartTools::syncTree()
             if (selected.contains(row))
                 (*it)->setSelected(true);
         } else if (row == key) {
-            tree->setCurrentItem(*it, QItemSelectionModel::ClearAndSelect);
+            // Do not let setCurrentItem auto-expand a closed folder on a canvas selection.
+            auto *parent = (*it)->parent();
+            while (parent && parent->isExpanded())
+                parent = parent->parent();
+            if (parent)
+                (*it)->setSelected(true);
+            else
+                tree->setCurrentItem(*it, 0, QItemSelectionModel::ClearAndSelect);
             break;
         }
     }
 }
 
+void NativePartTools::syncLayerScope()
+{
+    if (!scopeLayers->isChecked() && !filteredLayers)
+        return;
+    QSignalBlocker guard(layers);
+    auto ids = scopeLayers->isChecked() ? e->selectedComponentIds() : QStringList();
+    const auto components = e->m_project.value("components").toArray();
+    const int row = ids.size() == 1 ? findId(components, ids.front()) : -1;
+    const auto included = members(components.at(row).toObject());
+    const auto parts = e->m_project.value("parts").toArray();
+    // Preserve the model indices used for canvas selection, shortcuts, and drag/drop.
+    for (int i = 0; i < layers->count(); ++i) {
+        bool hidden = row >= 0 && !included.contains(id(parts.at(i).toObject()));
+        if (layers->isRowHidden(i) != hidden)
+            layers->setRowHidden(i, hidden);
+    }
+    filteredLayers = row >= 0;
+    if (layers->currentItem() && !layers->currentItem()->isHidden())
+        layers->scrollToItem(layers->currentItem());
+}
+
 void NativePartTools::refresh()
 {
     syncTree();
+    syncLayerScope();
     const auto part = current();
     const bool single = e->m_selection.parts.size() == 1 && e->m_selection.decal < 0;
     shape->setVisible(single);
@@ -1420,6 +1666,8 @@ static void clearMotion(Obj &p, const QSet<QString> &removed)
 void NativePartTools::removeSelection()
 {
     auto s = e->m_selection;
+    if (!s.components.isEmpty())
+        return e->setStatus(tr("要删除装配，请单独选择一个装配并确认删除。"));
     if (s.decal >= 0)
         return e->changeDecal(0);
     auto p = e->m_project;
@@ -1503,7 +1751,22 @@ void NativePartTools::setHidden(const QString &type, const QString &key, bool hi
     setFlag(o, "hidden", hidden);
     a[i] = o;
     p[type] = a;
-    e->commitProject(p, e->m_selection, hidden ? tr("隐藏装配") : tr("显示装配"));
+    auto selection = e->m_selection;
+    if (hidden) {
+        const auto nowHidden = NativePartRenderer::hiddenComponentIds(p);
+        const auto selected = chosen(p, selection.parts);
+        for (const auto &value : p.value("components").toArray()) {
+            const auto component = value.toObject();
+            if (nowHidden.contains(id(component)) &&
+                (members(component).intersects(selected) || id(component) == selection.node)) {
+                selection = {};
+                break;
+            }
+        }
+        if (selection.node == key)
+            selection = {};
+    }
+    e->commitProject(p, selection, hidden ? tr("隐藏装配") : tr("显示装配"));
 }
 
 void NativePartTools::setCollapsed(const QString &key, bool collapsed)
@@ -1883,16 +2146,17 @@ void NativePartTools::addStation(const QPointF *local)
         selectStation(top);
 }
 
-void NativePartTools::removeStation()
+bool NativePartTools::removeStation()
 {
     auto part = current();
-    auto key = pointKey(part);
-    auto a = part.value(key).toArray();
-    if (station() < 0 || a.size() <= (key == "vertices" ? 3 : 2))
-        return;
-    a.removeAt(station());
-    part[key] = a;
+    const auto key = pointKey(part);
+    auto points = part.value(key).toArray();
+    if (station() < 0 || station() >= points.size() || points.size() <= (key == "vertices" ? 3 : 2))
+        return false;
+    points.removeAt(station());
+    part[key] = points;
     commitPart(part, tr("删除轮廓点"));
+    return current().value(key).toArray().size() == points.size();
 }
 
 void NativePartTools::editMasks()

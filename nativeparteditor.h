@@ -40,6 +40,7 @@ signals:
 private:
     friend class NativePartCanvas;
     friend class NativePartTools;
+    friend class ReferenceAssistant;
     struct Controls;
     struct Selection
     {
@@ -50,6 +51,7 @@ private:
         QStringList components = {};
     };
 
+    void resizeEvent(QResizeEvent *event) override;
     void buildControls();
     void refreshLists();
     void refreshProperties();

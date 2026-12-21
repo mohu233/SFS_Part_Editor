@@ -6,6 +6,10 @@
 #include "nativeconnections.h"
 #include "nativepack.h"
 #include "nativeparteditor.h"
+#include "nativerightpanels.h"
+#include "referenceassistant.h"
+#include "nativeui.h"
+#include <QTabBar>
 #include "nativepartrenderer.h"
 #include <QAction>
 #include <QApplication>
@@ -194,7 +198,7 @@ void blueprintDock(QMainWindow *window, QTabWidget *tabs, NativeBlueprintEditor 
     });
 }
 
-void assemblyDock(QMainWindow *window, QTabWidget *tabs, NativePartEditor *editor, QToolBar *bar)
+QAction *assemblyDock(QMainWindow *window, QTabWidget *tabs, NativePartEditor *editor)
 {
     auto *dock = new QDockWidget("装配连接诊断", window);
     dock->setObjectName("modConnectionDock");
@@ -233,7 +237,8 @@ void assemblyDock(QMainWindow *window, QTabWidget *tabs, NativePartEditor *edito
     dock->hide();
     auto *action = dock->toggleViewAction();
     action->setObjectName("modConnections");
-    bar->addAction(action);
+    action->setIcon(NativeUi::icon("connect"));
+    action->setText("连接诊断");
     auto compare = [=] {
         if (!dock->isVisible())
             return;
@@ -359,6 +364,7 @@ void assemblyDock(QMainWindow *window, QTabWidget *tabs, NativePartEditor *edito
         if (tabs->currentWidget() != editor)
             dock->hide();
     });
+    return action;
 }
 
 // Keep collapsed panels and user widths separate from the undoable project.
@@ -367,36 +373,20 @@ void installPanelPreferences(NativePartEditor *editor)
     auto *settings = new QSettings(QSettings::IniFormat, QSettings::UserScope, "SFS",
                                    QCoreApplication::applicationName(), editor);
     settings->beginGroup("mod-workspace");
-    if (auto *splitter = editor->findChild<QSplitter *>()) {
-        const auto state = settings->value("splitter").toByteArray();
+    for (const auto *name : {"partSplitter", "layersSplitter"}) {
+        auto *splitter = editor->findChild<QSplitter *>(name);
+        const auto key = "sizes/" + splitter->objectName();
+        const auto state = settings->value(key).toByteArray();
         if (!state.isEmpty())
             splitter->restoreState(state);
         QObject::connect(splitter, &QSplitter::splitterMoved, settings,
-                         [=] { settings->setValue("splitter", splitter->saveState()); });
+                         [=] { settings->setValue(key, splitter->saveState()); });
     }
     const auto sections = editor->findChildren<QGroupBox *>();
     for (auto *section : sections) {
         if (!section->layout() || section->isCheckable())
             continue;
-        const auto key = "sections/" + section->title();
-        auto *content = new QWidget(section);
-        content->setLayout(section->layout());
-        auto *layout = new QVBoxLayout(section);
-        layout->setContentsMargins(0, 0, 0, 0);
-        layout->addWidget(content);
-        section->setCheckable(true);
-        auto fold = [=](bool open) {
-            if (!open && content->isAncestorOf(QApplication::focusWidget()))
-                section->setFocus();
-            content->setVisible(open);
-            section->setMaximumHeight(open ? QWIDGETSIZE_MAX : section->minimumSizeHint().height());
-        };
-        section->setChecked(settings->value(key, true).toBool());
-        fold(section->isChecked());
-        QObject::connect(section, &QGroupBox::toggled, settings, [=](bool open) {
-            fold(open);
-            settings->setValue(key, open);
-        });
+        NativeUi::installSection(section, settings);
     }
 }
 
@@ -411,10 +401,12 @@ QString savePath(QWidget *parent, const QString &title, const QString &name, con
         return {};
     return dialog.selectedFiles().value(0);
 }
-enum class SelectionExport { PartPng, ComponentPng, ComponentProject };
+enum class SelectionExport { PartPng, ComponentPng, ComponentProject, ComponentJson };
 void saveSelection(NativePartEditor *editor, SelectionExport mode)
 {
-    const bool project = mode == SelectionExport::ComponentProject, part = mode == SelectionExport::PartPng;
+    const bool json = mode == SelectionExport::ComponentJson;
+    const bool project = mode == SelectionExport::ComponentProject || json;
+    const bool part = mode == SelectionExport::PartPng;
     const auto selected = editor->selectedComponentIds();
     if (!part && (selected.size() > 1 || (!project && selected.isEmpty()))) {
         QMessageBox::information(editor, "导出选区", "请先选定一个装配零件。");
@@ -444,8 +436,9 @@ void saveSelection(NativePartEditor *editor, SelectionExport mode)
         }
         name += "-" + QString::number(actual) + "pxm";
     }
-    const QString extension = project ? ".sfsproj" : ".png";
-    QString path = savePath(editor, project ? "保存装配零件工程" : "导出选区 PNG", name + extension,
+    const QString extension = json ? ".json" : project ? ".sfsproj" : ".png";
+    QString path = savePath(editor, json ? "保存零件 JSON" : project ? "保存装配零件工程" : "导出选区 PNG",
+                            name + extension, json ? "零件 JSON (*.json)" :
                             project ? "SFS 工程文件 (*.sfsproj);;旧版工程 (*.json)" : "PNG 图片 (*.png)",
                             extension.mid(1));
     if (path.isEmpty())
@@ -747,31 +740,81 @@ void installNativeTools(QMainWindow *window, QTabWidget *tabs, NativePartEditor 
         QTabBar::tab:hover:!selected { background:#193148; }
         QTabWidget::pane { border:0; }
     )"));
-    auto *tools = window->addToolBar("MOD 工具");
+    tabs->tabBar()->hide();
+    auto *project = qobject_cast<QHBoxLayout *>(mod->findChild<QFrame *>("projectBar")->layout());
+    project->insertWidget(0, NativeUi::identity(tabs));
+    auto *line = new QFrame;
+    line->setProperty("separator", true);
+    line->setFixedSize(1, 28);
+    project->insertWidget(1, line);
+    project->insertSpacing(2, 12);
+    auto *savePart = new QPushButton(NativeUi::icon("save"), "保存零件 JSON");
+    savePart->setObjectName("saveComponentJson");
+    project->insertWidget(project->indexOf(mod->findChild<QPushButton *>("saveProject")), savePart);
+    QObject::connect(savePart, &QPushButton::clicked, mod, [mod] {
+        saveSelection(mod, SelectionExport::ComponentJson);
+    });
+
+    auto *tools = new QToolBar("MOD 工具", mod);
+    tools->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
+    tools->setIconSize({16, 16});
+    tools->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+    project->insertWidget(project->indexOf(mod->findChild<QPushButton *>("newProject")), tools);
     auto *blue = window->addToolBar("蓝图工具");
     tools->setObjectName("modTools");
     blue->setObjectName("blueprintTools");
     for (auto *bar : {tools, blue})
         bar->setMovable(false);
-    installPanelPreferences(mod);
+    blue->addWidget(NativeUi::identity(tabs));
     installModAdvanced(mod, tools, [mod](QWidget *parent, const Obj &project, bool includeBody) {
         saveAnimation(parent, mod, project, includeBody);
     });
-    assemblyDock(window, tabs, mod, tools);
+    installRightPanels(mod, tools);
+    installReferenceAssistant(mod);
+    installPanelPreferences(mod);
+    // Keep one set of commands for the toolbar, assembly tree and inspector.
+    const auto command = [tools](int index) {
+        return tools->findChild<QAction *>("modAdvanced" + QString::number(index));
+    };
+    for (auto *action : tools->actions())
+        tools->removeAction(action);
+    QObject::connect(mod->findChild<QToolButton *>("componentModules"), &QToolButton::clicked, command(0), &QAction::trigger);
+    QObject::connect(mod->findChild<QToolButton *>("componentEdges"), &QToolButton::clicked, command(1), &QAction::trigger);
+    auto *guide = qobject_cast<QHBoxLayout *>(mod->findChild<QFrame *>("guideTools")->layout());
+    const auto addCommand = [guide](QAction *action, int index) {
+        auto *button = new QToolButton;
+        button->setObjectName(action->objectName() + "Button");
+        button->setDefaultAction(action);
+        button->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+        guide->insertWidget(index, button);
+    };
+    addCommand(assemblyDock(window, tabs, mod), 1);
+    command(3)->setIcon(NativeUi::icon("layers"));
+    addCommand(command(3), -1);
+    auto *edit = mod->findChild<QToolButton *>("editCommands");
+    edit->setIcon(NativeUi::icon("more"));
+    edit->menu()->addSeparator();
+    edit->menu()->addAction(command(2));
+    edit->menu()->addAction(command(4));
+
+    tools->addAction(NativeUi::icon("export"), "导出 .pack", mod, [=] { transfer(window, mod, nullptr, false); })
+        ->setObjectName("exportPack");
     auto *selection = new QToolButton(tools);
     selection->setObjectName("saveSelection");
     selection->setPopupMode(QToolButton::InstantPopup);
-    selection->setText("导出选区");
+    selection->setText("导出选区与安装 MOD");
+    selection->setToolTip(selection->text());
+    selection->setIcon(NativeUi::icon("chevron"));
+    selection->setFixedWidth(22);
     auto *menu = new QMenu(selection);
     selection->setMenu(menu);
     menu->addAction("单个图形 PNG…", mod, [=] { saveSelection(mod, SelectionExport::PartPng); });
     menu->addAction("装配零件 PNG…", mod, [=] { saveSelection(mod, SelectionExport::ComponentPng); });
     menu->addAction("装配零件工程…", mod, [=] { saveSelection(mod, SelectionExport::ComponentProject); });
-    tools->addWidget(selection);
-    tools->addAction("导出 .pack", mod, [=] { transfer(window, mod, nullptr, false); })
-        ->setObjectName("exportPack");
-    tools->addAction("安装 MOD 到手机", mod, [=] { transfer(window, mod, nullptr, true); })
+    menu->addSeparator();
+    menu->addAction("安装 MOD 到手机", mod, [=] { transfer(window, mod, nullptr, true); })
         ->setObjectName("installPack");
+    tools->addWidget(selection);
     blueprintDock(window, tabs, bp, blue);
     blue->addAction("安装蓝图到手机", bp, [=] { transfer(window, nullptr, bp, true); })
         ->setObjectName("installBlueprint");

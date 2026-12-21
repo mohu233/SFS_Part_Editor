@@ -1,4 +1,5 @@
 #include "nativeparteditor.h"
+#include "nativeui.h"
 #include "nativepartproject.h"
 #include "nativeparttools.h"
 #include "nativepartrenderer.h"
@@ -24,6 +25,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QLabel>
+#include <QLineEdit>
 #include <QLineF>
 #include <QListWidget>
 #include <QMouseEvent>
@@ -318,6 +320,27 @@ public:
         fitScene();
     }
 
+    void bindZoomReadout(QLabel *level, QDoubleSpinBox *widthField)
+    {
+        m_level = level;
+        m_widthField = widthField;
+        connect(widthField, &QDoubleSpinBox::editingFinished, this, [this] {
+            if (qAbs(m_widthField->value() - width() / m_scale) > .0005)
+                zoom(width() / m_widthField->value() / m_scale);
+        });
+        updateReadout();
+    }
+
+    void updateReadout()
+    {
+        if (!m_level)
+            return;
+        m_level->setText(tr("%1 px/m").arg(qRound(m_scale)));
+        const QSignalBlocker guard(m_widthField);
+        m_widthField->setRange(width() / 1000., width() / 5.);
+        m_widthField->setValue(width() / m_scale);
+    }
+
     void zoom(double factor)
     {
         zoomAt(factor, { width() / 2.0, height() / 2.0 });
@@ -350,9 +373,7 @@ public:
         const auto part=partAt(m_editor->m_project,m_editor->m_selection.part);
         const auto points=part.value(part.value("kind")=="panel"?"vertices":"profile").toArray();
         const auto point=points.at(m_editor->m_tools->station()).toObject();
-        if (point.value(idKey)==m_activeHandle && !m_edgeSelected)
-            m_editor->findChild<QToolButton *>("removeStation")->click();
-        if (!m_edgeSelected)
+        if (!m_edgeSelected && point.value(idKey) == m_activeHandle && m_editor->m_tools->removeStation())
             clearHandle();
     }
 
@@ -392,13 +413,13 @@ protected:
             fitScene();
             m_fitOnResize = false;
         }
+        updateReadout();
     }
 
     void paintEvent(QPaintEvent *) override
     {
         QPainter painter(this);
-        painter.fillRect(rect(), QColor("#17446f"));
-        paintGrid(painter);
+        painter.fillRect(rect(), QColor("#3c638e"));
         painter.setRenderHint(QPainter::Antialiasing);
         painter.setRenderHint(QPainter::SmoothPixmapTransform);
         const auto &project = m_preview.isEmpty() ? m_editor->m_project : m_preview;
@@ -408,6 +429,10 @@ protected:
         const auto reference = project.value(referenceKey).toObject();
         if (reference.value("visible").toBool())
             paintReference(painter, reference, false);
+        painter.save();
+        painter.resetTransform();
+        paintGrid(painter);
+        painter.restore();
         paintPreview(painter, project);
         if (m_symmetryGuide)
             paintSymmetry(painter,project);
@@ -435,8 +460,13 @@ protected:
             painter.drawText(line.center() + QPointF(8,-8), tr("%1 m").arg(tidy(m_ruler.length())));
         }
 
-        painter.setPen(QColor("#b1c9dc"));
-        painter.drawText(QPointF(12, 21), tr("正视图"));
+        painter.setPen(Qt::NoPen);
+        painter.setBrush(QColor(17, 45, 72, 220));
+        painter.drawRoundedRect(QRectF(9, 10, 65, 24), 3, 3);
+        painter.setBrush(QColor("#8bd3f6"));
+        painter.drawEllipse(QPointF(19, 22), 2.3, 2.3);
+        painter.setPen(QColor("#d6edff"));
+        painter.drawText(QRect(26, 10, 46, 24), Qt::AlignVCenter, tr("正视图"));
     }
 
     void wheelEvent(QWheelEvent *event) override
@@ -601,6 +631,7 @@ private:
             m_scale = std::clamp(qMin((width() - 100) / qMax(.5, bounds.width()),
                                      (height() - 100) / qMax(.5, bounds.height())), 5., 240.);
         }
+        updateReadout();
         update();
     }
 
@@ -610,6 +641,7 @@ private:
         m_scale = std::clamp(m_scale * factor, 5., 1000.);
         m_center += anchor - toWorld(screen);
         m_fitOnResize = false;
+        updateReadout();
         update();
     }
 
@@ -1059,21 +1091,26 @@ private:
     {
         if (!m_grid)
             return;
-        double step = m_step;
-        while (step * m_scale < 8)
-            step *= 2;
         const auto first = toWorld({ 0, double(height()) });
         const auto last = toWorld({ double(width()), 0 });
-        painter.setPen(QColor(164, 206, 237, 42));
-        for (double x = std::ceil(first.x() / step) * step; x <= last.x(); x += step) {
-            const double pixel = viewPoint({ x, 0 }).x();
-            painter.drawLine(QPointF(pixel, 0), QPointF(pixel, height()));
-        }
-        for (double y = std::ceil(first.y() / step) * step; y <= last.y(); y += step) {
-            const double pixel = viewPoint({ 0, y }).y();
-            painter.drawLine(QPointF(0, pixel), QPointF(width(), pixel));
-        }
-        painter.setPen(QColor(170, 224, 255, 105));
+        const auto drawLines = [&](double step, const QPen &pen) {
+            if (step * m_scale < 7)
+                return;
+            painter.setPen(pen);
+            for (int i = qCeil(first.x() / step); i * step <= last.x(); ++i) {
+                const double pixel = viewPoint({i * step, 0}).x();
+                painter.drawLine(QPointF(pixel, 0), QPointF(pixel, height()));
+            }
+            for (int i = qCeil(first.y() / step); i * step <= last.y(); ++i) {
+                const double pixel = viewPoint({0, i * step}).y();
+                painter.drawLine(QPointF(0, pixel), QPointF(width(), pixel));
+            }
+        };
+        QPen minor(QColor("#31557f"));
+        minor.setDashPattern({1, 4});
+        drawLines(m_step, minor);
+        drawLines(qMax(1., m_step), QPen(QColor("#2c4c73"), 1.15));
+        painter.setPen(QPen(QColor("#263e60"), 1.7));
         const QPointF origin = viewPoint({ 0, 0 });
         painter.drawLine(QPointF(origin.x(), 0), QPointF(origin.x(), height()));
         painter.drawLine(QPointF(0, origin.y()), QPointF(width(), origin.y()));
@@ -1672,6 +1709,8 @@ private:
     bool m_edgeSelected = false;
     QRectF m_mask;
     int m_selectedMask = -1;
+    QLabel *m_level = nullptr;
+    QDoubleSpinBox *m_widthField = nullptr;
     double m_scale = 96;
     double m_step = .25;
     int m_target = -1;
@@ -1686,9 +1725,11 @@ struct NativePartEditor::Controls
 {
     QListWidget *parts = nullptr;
     QListWidget *decals = nullptr;
-    QLabel *name = nullptr;
+    QLineEdit *name = nullptr;
     QLabel *status = nullptr;
     QLabel *propertyHeading = nullptr;
+    QLineEdit *partName = nullptr;
+    QGroupBox *properties = nullptr;
     QComboBox *density = nullptr;
     QToolButton *select = nullptr;
     QToolButton *moveUp = nullptr;
@@ -1736,34 +1777,31 @@ NativePartEditor::~NativePartEditor()
         saveDraft();
 }
 
+void NativePartEditor::resizeEvent(QResizeEvent *event)
+{
+    QWidget::resizeEvent(event);
+    const bool compact = width() < 1260;
+    const auto style = compact ? Qt::ToolButtonIconOnly : Qt::ToolButtonTextBesideIcon;
+    auto *guides = findChild<QFrame *>("guideTools");
+    for (auto *button : guides->findChildren<QToolButton *>())
+        button->setToolButtonStyle(style);
+    findChild<QLabel *>("widthLabel")->setVisible(!compact);
+    if (auto *names = findChild<QWidget *>("brandNames"))
+        names->setVisible(width() >= 1120);
+    for (auto *button : findChild<QFrame *>("projectBar")->findChildren<QPushButton *>()) {
+        if (button->objectName() == "newProject" || button->objectName() == "exportPng")
+            continue;
+        if (button->accessibleName().isEmpty()) {
+            button->setAccessibleName(button->text());
+            button->setToolTip(button->text());
+        }
+        button->setText(width() < 1040 ? QString() : button->accessibleName());
+    }
+}
+
 void NativePartEditor::buildControls()
 {
-    setStyleSheet(QStringLiteral(R"(
-        QWidget#nativePartEditor { background: #101d2a; color: #edf4fa; font-size: 13px; }
-        QWidget#nativePartEditor QLabel { color: #abc0d1; }
-        QWidget#nativePartEditor QLabel#projectName { color: #edf4fa; font-weight: 600; }
-        QWidget#nativePartEditor QFrame#projectBar, QWidget#nativePartEditor QFrame#viewBar { background: #122131; }
-        QWidget#nativePartEditor QGroupBox { background: #142233; color: #edf4fa; border: 1px solid #2c4256;
-            border-radius: 4px; margin-top: 10px; padding-top: 8px; }
-        QWidget#nativePartEditor QGroupBox::title { subcontrol-origin: margin; left: 9px; padding: 0 3px; }
-        QWidget#nativePartEditor QPushButton, QWidget#nativePartEditor QToolButton {
-            background: #192b3d; color: #edf4fa; border: 1px solid #2c4256;
-            border-radius: 4px; padding: 6px 10px; }
-        QWidget#nativePartEditor QPushButton:hover, QWidget#nativePartEditor QToolButton:hover {
-            background: #26425a; }
-        QWidget#nativePartEditor QToolButton:checked, QWidget#nativePartEditor QListWidget::item:selected {
-            background: #1d4059; color: #a6e8ff; }
-        QWidget#nativePartEditor QPushButton#exportPng { background: #87cdec; color: #102332; font-weight: 600; }
-        QWidget#nativePartEditor QPushButton:disabled, QWidget#nativePartEditor QToolButton:disabled {
-            color: #71889a; background: #122131; }
-        QWidget#nativePartEditor QListWidget, QWidget#nativePartEditor QDoubleSpinBox,
-        QWidget#nativePartEditor QComboBox { background: #0e1c2a; color: #edf4fa;
-            border: 1px solid #2c4256; border-radius: 4px; }
-        QWidget#nativePartEditor QListWidget::item { min-height: 25px; padding-left: 6px; }
-        QWidget#nativePartEditor QDoubleSpinBox, QWidget#nativePartEditor QComboBox { padding: 4px 5px; }
-        QWidget#nativePartEditor QDoubleSpinBox:disabled { color: #71889a; }
-        QWidget#nativePartEditor QSplitter::handle { background: #2c4256; }
-    )"));
+    setStyleSheet(NativeUi::editorStyle());
 
     auto *layout = new QVBoxLayout(this);
     layout->setSpacing(0);
@@ -1771,8 +1809,11 @@ void NativePartEditor::buildControls()
     const auto toolbar = [this, layout](const QString &name) {
         auto *frame = new QFrame(this);
         frame->setObjectName(name);
+        frame->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Fixed);
+        frame->setMinimumWidth(920);
         auto *row = new QHBoxLayout(frame);
-        row->setContentsMargins(10, 6, 10, 6);
+        row->setContentsMargins(13, 5, 13, 5);
+        row->setSpacing(5);
         layout->addWidget(frame);
         return row;
     };
@@ -1796,14 +1837,35 @@ void NativePartEditor::buildControls()
     };
 
     auto *projectBar = toolbar(QStringLiteral("projectBar"));
-    projectBar->addWidget(new QLabel(tr("MOD 制作"), this));
-    m_controls->name = new QLabel(this);
-    m_controls->name->setObjectName(QStringLiteral("projectName"));
+    projectBar->setContentsMargins(18, 10, 18, 10);
+    projectBar->parentWidget()->setMinimumHeight(63);
+    projectBar->addWidget(new QLabel(tr("项目")));
+    m_controls->name = new QLineEdit;
+    m_controls->name->setObjectName("projectName");
+    m_controls->name->setAccessibleName(tr("项目名称"));
+    m_controls->name->setMaxLength(80);
+    m_controls->name->setMinimumWidth(50);
+    m_controls->name->setMaximumWidth(200);
     projectBar->addWidget(m_controls->name, 1);
+    projectBar->addStretch(1);
+    connect(m_controls->name, &QLineEdit::editingFinished, &m_controls->fieldConnections, [this] {
+        auto next = m_project;
+        const auto name = m_controls->name->text().trimmed();
+        next[nameKey] = name.isEmpty() ? tr("未命名零件") : name;
+        m_controls->name->setText(next.value(nameKey).toString());
+        commitProject(next, m_selection, tr("修改工程名称"));
+    });
     auto *reset = button(projectBar, tr("新建"), QStringLiteral("newProject"));
-    reset->setToolTip(tr("重置项目，打开官方油箱模板"));
+    reset->setToolTip(tr("新建项目，打开油箱模板"));
+    reset->setAccessibleName(tr("新建项目"));
+    reset->setIcon(NativeUi::icon("reset"));
+    reset->setText({});
+    reset->setFixedWidth(32);
     auto *open = button(projectBar, tr("打开"), QStringLiteral("openProject"));
     auto *save = button(projectBar, tr("保存装配图"), QStringLiteral("saveProject"));
+    open->setIcon(NativeUi::icon("open"));
+    save->setIcon(NativeUi::icon("component"));
+    projectBar->addWidget(reset);
     m_controls->density = new QComboBox(this);
     m_controls->density->setObjectName(QStringLiteral("exportDensity"));
     m_controls->density->setAccessibleName(tr("导出分辨率"));
@@ -1812,6 +1874,7 @@ void NativePartEditor::buildControls()
     m_controls->density->setCurrentIndex(1);
     projectBar->addWidget(m_controls->density);
     auto *exportButton = button(projectBar, tr("导出 PNG"), QStringLiteral("exportPng"));
+    exportButton->setIcon(NativeUi::icon("export", QColor("#102332")));
     connect(reset, &QPushButton::clicked, this, [this] {
         resetProject(NativePartProject::makeDefault());
         setStatus(tr("已打开官方油箱模板"));
@@ -1825,6 +1888,16 @@ void NativePartEditor::buildControls()
     auto *viewBar = toolbar(QStringLiteral("viewBar"));
     auto *undo = toolButton(viewBar, tr("撤销"), QStringLiteral("undo"));
     auto *redo = toolButton(viewBar, tr("重做"), QStringLiteral("redo"));
+    viewBar->parentWidget()->setMinimumHeight(43);
+    undo->setIcon(NativeUi::icon("undo"));
+    redo->setIcon(NativeUi::icon("redo"));
+    const auto separator = [](QBoxLayout *row) {
+        auto *line = new QFrame;
+        line->setProperty("separator", true);
+        line->setFixedSize(1, 28);
+        row->addWidget(line);
+    };
+    separator(viewBar);
     undo->setToolTip(tr("撤销（Ctrl+Z）"));
     redo->setToolTip(tr("重做（Ctrl+Shift+Z）"));
     undo->setEnabled(false);
@@ -1840,6 +1913,11 @@ void NativePartEditor::buildControls()
     m_canvas = new NativePartCanvas(this);
     auto *grid = toolButton(viewBar, tr("网格"), QStringLiteral("grid"));
     auto *snap = toolButton(viewBar, tr("吸附"), QStringLiteral("snap"));
+    grid->setIcon(NativeUi::icon("grid"));
+    grid->setToolTip(tr("显示或隐藏网格"));
+    snap->setIcon(NativeUi::icon("snap"));
+    for (auto *control : {grid, snap})
+        control->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
     grid->setCheckable(true);
     grid->setChecked(true);
     snap->setCheckable(true);
@@ -1857,12 +1935,46 @@ void NativePartEditor::buildControls()
     connect(step, &QComboBox::currentIndexChanged, m_canvas, [this, step] {
         m_canvas->setGridStep(step->currentData().toDouble());
     });
+    auto *guideTools = new QFrame;
+    guideTools->setObjectName("guideTools");
+    auto *guideRow = new QHBoxLayout(guideTools);
+    guideRow->setContentsMargins(0, 0, 0, 0);
+    guideRow->setSpacing(4);
+    viewBar->addWidget(guideTools);
     viewBar->addStretch(1);
-    auto *zoomOut = toolButton(viewBar, tr("−"), QStringLiteral("zoomOut"));
+    auto *widthLabel = new QLabel(tr("视图宽度"));
+    widthLabel->setObjectName("widthLabel");
+    viewBar->addWidget(widthLabel);
+    auto *viewWidth = new QDoubleSpinBox;
+    viewWidth->setObjectName("viewWidth");
+    viewWidth->setAccessibleName(tr("视图宽度"));
+    viewWidth->setDecimals(3);
+    viewWidth->setSingleStep(.25);
+    viewWidth->setSuffix(" m");
+    viewWidth->setButtonSymbols(QAbstractSpinBox::NoButtons);
+    viewWidth->setFixedWidth(81);
+    viewBar->addWidget(viewWidth);
+    auto *zoom = new QFrame;
+    zoom->setObjectName("zoomControl");
+    auto *zoomRow = new QHBoxLayout(zoom);
+    zoomRow->setContentsMargins(1, 1, 1, 1);
+    zoomRow->setSpacing(0);
+    viewBar->addWidget(zoom);
+    auto *zoomOut = toolButton(zoomRow, tr("−"), "zoomOut");
+    zoomOut->setIcon(NativeUi::icon("minus"));
     zoomOut->setAccessibleName(tr("缩小"));
-    auto *zoomIn = toolButton(viewBar, tr("+"), QStringLiteral("zoomIn"));
+    auto *level = new QLabel;
+    level->setObjectName("zoomLevel");
+    level->setMinimumWidth(57);
+    level->setAlignment(Qt::AlignCenter);
+    zoomRow->addWidget(level);
+    auto *zoomIn = toolButton(zoomRow, tr("+"), "zoomIn");
+    zoomIn->setIcon(NativeUi::icon("plus"));
     zoomIn->setAccessibleName(tr("放大"));
-    auto *fit = toolButton(viewBar, tr("适应"), QStringLiteral("zoomFit"));
+    m_canvas->bindZoomReadout(level, viewWidth);
+    auto *fit = toolButton(viewBar, tr("适应"), "zoomFit");
+    fit->setIcon(NativeUi::icon("fit"));
+    fit->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
     connect(zoomOut, &QToolButton::clicked, m_canvas, [this] { m_canvas->zoom(1 / 1.2); });
     connect(zoomIn, &QToolButton::clicked, m_canvas, [this] { m_canvas->zoom(1.2); });
     connect(fit, &QToolButton::clicked, m_canvas, &NativePartCanvas::fit);
@@ -1873,13 +1985,34 @@ void NativePartEditor::buildControls()
     workspace->setContentsMargins(0, 0, 0, 0);
     workspace->setSpacing(0);
     layout->addWidget(middle, 1);
-    auto *rail = new QVBoxLayout;
-    rail->setContentsMargins(6, 7, 6, 7);
-    rail->setSpacing(5);
-    workspace->addLayout(rail);
+    auto *railFrame = new QFrame;
+    railFrame->setObjectName("toolRail");
+    railFrame->setFixedWidth(64);
+    auto *rail = new QVBoxLayout(railFrame);
+    rail->setContentsMargins(7, 9, 7, 9);
+    rail->setSpacing(4);
+    workspace->addWidget(railFrame);
     auto *tools = new QButtonGroup(this);
     const auto tool = [&](const QString &label, const QString &name, Qt::Key key, NativePartCanvas::Tool mode) {
+        if (mode == NativePartCanvas::Tool::Rectangle || mode == NativePartCanvas::Tool::Measure) {
+            auto *line = new QFrame;
+            line->setProperty("separator", true);
+            line->setFixedSize(40, 1);
+            rail->addSpacing(3);
+            rail->addWidget(line, 0, Qt::AlignCenter);
+            rail->addSpacing(3);
+        }
+        const QHash<int, QString> icons = {{Qt::Key_V, "select"}, {Qt::Key_Q, "box-select"}, {Qt::Key_A, "station"},
+            {Qt::Key_R, "rect"}, {Qt::Key_C, "circle"}, {Qt::Key_L, "line"}, {Qt::Key_B, "brush"},
+            {Qt::Key_M, "measure"}, {Qt::Key_H, "pan"}};
         auto *target = toolButton(rail, label, name);
+        target->setFixedSize(50, 46);
+        target->setIcon(NativeUi::icon(icons.value(key)));
+        target->setIconSize({19, 19});
+        target->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
+        auto *hint = new QLabel(QKeySequence(key).toString(), target);
+        hint->setAttribute(Qt::WA_TransparentForMouseEvents);
+        hint->move(40, 1);
         target->setCheckable(true);
         target->setToolTip(tr("%1（%2）").arg(label, QKeySequence(key).toString(QKeySequence::NativeText)));
         tools->addButton(target);
@@ -1899,7 +2032,7 @@ void NativePartEditor::buildControls()
     box->setToolTip(tr("框选（Q）· 向右选完全框住的零件，向左选相交的零件，Shift 追加。"));
     tool(tr("截面"), QStringLiteral("placeStation"), Qt::Key_A, Tool::Station);
     tool(tr("矩形"), QStringLiteral("placeRectangle"), Qt::Key_R, Tool::Rectangle);
-    tool(tr("椭圆"), QStringLiteral("placeCircle"), Qt::Key_C, Tool::Circle);
+    tool(tr("圆形"), QStringLiteral("placeCircle"), Qt::Key_C, Tool::Circle);
     tool(tr("线条"), QStringLiteral("placeLine"), Qt::Key_L, Tool::Line);
     tool(tr("画笔"), QStringLiteral("placeBrush"), Qt::Key_B, Tool::Brush);
     tool(tr("测量"), QStringLiteral("measure"), Qt::Key_M, Tool::Measure);
@@ -1910,18 +2043,50 @@ void NativePartEditor::buildControls()
     auto *splitter = new QSplitter(Qt::Horizontal, this);
     splitter->setChildrenCollapsible(false);
     workspace->addWidget(splitter, 1);
-    auto *sidebar = new QWidget(splitter);
+    splitter->setObjectName("partSplitter");
+    splitter->setHandleWidth(6);
+    auto *leftScroll = new QScrollArea;
+    leftScroll->setFrameShape(QFrame::NoFrame);
+    leftScroll->setWidgetResizable(true);
+    leftScroll->setMinimumWidth(211);
+    leftScroll->setObjectName("treeScroll");
+    auto *sidebar = new QWidget;
+    sidebar->setObjectName("partSidebar");
+    leftScroll->setWidget(sidebar);
     auto *sidebarLayout = new QVBoxLayout(sidebar);
-    sidebarLayout->setContentsMargins(8, 2, 8, 8);
-    auto *parts = new QGroupBox(tr("零件"), sidebar);
+    sidebarLayout->setContentsMargins(7, 7, 7, 7);
+    sidebarLayout->setSpacing(6);
+    auto *panels = new QSplitter(Qt::Vertical);
+    panels->setObjectName("layersSplitter");
+    panels->setChildrenCollapsible(false);
+    panels->setHandleWidth(10);
+    sidebarLayout->addWidget(panels, 1);
+    auto *assemblies = new QGroupBox(tr("装配零件"), sidebar);
+    assemblies->setObjectName("assemblySection");
+    new QVBoxLayout(assemblies);
+    panels->addWidget(assemblies);
+    auto *parts = new QGroupBox(tr("油箱层级"), sidebar);
+    parts->setObjectName("layerSection");
     auto *partLayout = new QVBoxLayout(parts);
     m_controls->parts = new QListWidget(parts);
     m_controls->parts->setObjectName(QStringLiteral("partList"));
     m_controls->parts->setSelectionMode(QAbstractItemView::ExtendedSelection);
+    m_controls->parts->setUniformItemSizes(true);
+    m_controls->parts->setMinimumHeight(125);
+    m_controls->parts->setVerticalScrollMode(QAbstractItemView::ScrollPerPixel);
     partLayout->addWidget(m_controls->parts);
-    sidebarLayout->addWidget(parts, 1);
+    panels->addWidget(parts);
+    panels->setSizes({470, 320});
+    auto *grip = new QFrame(panels->handle(1));
+    grip->setObjectName("panelGrip");
+    grip->setFixedSize(24, 3);
+    grip->setAttribute(Qt::WA_TransparentForMouseEvents);
+    auto *gripLayout = new QHBoxLayout(panels->handle(1));
+    gripLayout->setContentsMargins(0, 0, 0, 0);
+    gripLayout->addWidget(grip, 0, Qt::AlignCenter);
 
     auto *decals = new QGroupBox(tr("贴花图层"), sidebar);
+    decals->setObjectName("decalsSection");
     auto *decalLayout = new QVBoxLayout(decals);
     m_controls->image = button(decalLayout, tr("导入贴图"), QStringLiteral("importImageDecal"));
     m_controls->image->setToolTip(tr("将 PNG、JPEG 或 WebP 作为所选零件的贴花。"));
@@ -1935,24 +2100,52 @@ void NativePartEditor::buildControls()
     m_controls->moveDown = toolButton(layerActions, tr("下移"), QStringLiteral("moveDecalDown"));
     m_controls->remove = toolButton(layerActions, tr("删除"), QStringLiteral("deleteDecal"));
     decalLayout->addLayout(layerActions);
-    sidebarLayout->addWidget(decals, 1);
+    m_controls->decals->setMinimumHeight(85);
+    m_controls->decals->setMaximumHeight(190);
+    sidebarLayout->addWidget(decals);
+    sidebarLayout->addStretch(0);
 
-    splitter->addWidget(sidebar);
+    splitter->addWidget(leftScroll);
     splitter->addWidget(m_canvas);
 
     auto *scroll = new QScrollArea(splitter);
     scroll->setWidgetResizable(true);
     scroll->setFrameShape(QFrame::NoFrame);
-    scroll->setMinimumWidth(235);
+    scroll->setMinimumWidth(222);
+    scroll->setObjectName("inspectorScroll");
     auto *inspector = new QWidget;
+    inspector->setObjectName("partInspector");
     scroll->setWidget(inspector);
     auto *inspectorLayout = new QVBoxLayout(inspector);
-    inspectorLayout->setContentsMargins(8, 2, 8, 8);
-    auto *properties = new QGroupBox(tr("属性"), inspector);
+    inspectorLayout->setContentsMargins(7, 7, 7, 7);
+    inspectorLayout->setSpacing(6);
+    auto *properties = m_controls->properties = new QGroupBox(tr("属性"), inspector);
+    properties->setObjectName("propertiesSection");
     auto *form = new QFormLayout(properties);
     m_controls->propertyHeading = new QLabel(properties);
     m_controls->propertyHeading->setWordWrap(true);
     form->addRow(m_controls->propertyHeading);
+    auto *partName = m_controls->partName = new QLineEdit;
+    partName->setObjectName("partName");
+    partName->setMaxLength(80);
+    partName->setAccessibleName(tr("图层名称"));
+    form->addRow(partName);
+    connect(partName, &QLineEdit::editingFinished, &m_controls->fieldConnections, [this, partName] {
+        auto part = partAt(m_project, m_selection.part);
+        if (part.isEmpty() || !partName->isVisible())
+            return;
+        const auto name = partName->text().trimmed();
+        if (name.isEmpty() || name == part.value(nameKey).toString()) {
+            partName->setText(part.value(nameKey).toString());
+            return;
+        }
+        part[nameKey] = name;
+        auto next = m_project;
+        replacePart(next, m_selection.part, part);
+        commitProject(next, m_selection, tr("修改图层名称"));
+    });
+    auto *positions = new QHBoxLayout;
+    form->addRow(positions);
     const auto field = [&](const QString &label, const QString &key, double minimum, double maximum,
                            double stepSize, const QString &suffix) {
         auto *value = new QDoubleSpinBox(properties);
@@ -1962,7 +2155,16 @@ void NativePartEditor::buildControls()
         value->setSingleStep(stepSize);
         value->setRange(minimum, maximum);
         value->setSuffix(suffix);
-        form->addRow(label, value);
+        value->setAccessibleName(label);
+        value->setButtonSymbols(QAbstractSpinBox::NoButtons);
+        if (key == xKey || key == yKey) {
+            auto *column = new QVBoxLayout;
+            column->addWidget(new QLabel(label));
+            column->addWidget(value);
+            positions->addLayout(column, 1);
+        } else {
+            form->addRow(label, value);
+        }
         m_controls->fields.append(value);
         connect(value, &QDoubleSpinBox::editingFinished, &m_controls->fieldConnections, [this, key, value] {
             if (value->isEnabled() && value->isVisible())
@@ -1981,7 +2183,10 @@ void NativePartEditor::buildControls()
     form->addRow(tr("贴花颜色"), m_controls->color);
     inspectorLayout->addWidget(properties);
     m_tools = std::make_unique<NativePartTools>(this, partLayout, inspectorLayout, viewBar);
-    auto *mask = m_controls->placeMask = toolButton(inspectorLayout,tr("框选面片蒙版"),"placePanelMask");
+    auto *mask = m_controls->placeMask = new QToolButton;
+    mask->setText(tr("框选面片蒙版"));
+    mask->setObjectName("placePanelMask");
+    form->addRow(mask);
     mask->setToolTip(tr("在面片或镜像副本上拖出矩形，可连续添加。按 Esc 结束。"));
     mask->setCheckable(true);
     tools->addButton(mask);
@@ -1997,7 +2202,7 @@ void NativePartEditor::buildControls()
         m_canvas->setFocus(Qt::OtherFocusReason);
     });
     auto *maskActions = new QHBoxLayout;
-    inspectorLayout->addLayout(maskActions);
+    form->addRow(maskActions);
     auto *maskList = m_controls->maskList = new QComboBox;
     maskList->setObjectName("panelMaskList");
     maskActions->addWidget(maskList,1);
@@ -2019,20 +2224,26 @@ void NativePartEditor::buildControls()
         replacePart(next,m_selection.part,part);
         commitProject(next,m_selection,tr("移除蒙版矩形"));
     });
-    auto *viewSettings = new QGroupBox(tr("画布显示和画笔"));
+    auto *viewSettings = new QGroupBox(tr("画布和画笔"));
+    viewSettings->setObjectName("brushSection");
     auto *viewForm = new QFormLayout(viewSettings);
-    auto *flags = new QHBoxLayout;
-    auto *interior = toolButton(flags, tr("内部预览"), "interiorPreview");
-    interior->setCheckable(true);
+    const auto guideButton = [&](const QString &text, const QString &name, const QString &symbol) {
+        auto *control = toolButton(guideRow, text, name);
+        control->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+        control->setIcon(NativeUi::icon(symbol));
+        control->setCheckable(true);
+        control->setToolTip(text);
+        return control;
+    };
+    auto *collisions = guideButton(tr("碰撞体"), "showCollisions", "collision");
+    connect(collisions, &QToolButton::toggled, m_canvas, &NativePartCanvas::setCollisions);
+    auto *interior = guideButton(tr("预览内部"), "interiorPreview", "eye");
     interior->setToolTip(tr("将整流罩置于其余零件后方，仅用于编辑视图。"));
     connect(interior, &QToolButton::toggled, m_canvas, &NativePartCanvas::setInterior);
-    auto *collisions = toolButton(flags, tr("轮廓"), "showCollisions");
-    collisions->setCheckable(true);
-    connect(collisions, &QToolButton::toggled, m_canvas, &NativePartCanvas::setCollisions);
-    auto *guide = toolButton(flags,tr("轴线"),"symmetryGuide");
+    auto *symmetry = findChild<QGroupBox *>("symmetrySection");
+    auto *guide = toolButton(symmetry->layout(), tr("显示对称轴线"), "symmetryGuide");
     guide->setCheckable(true);
-    connect(guide,&QToolButton::toggled,m_canvas,&NativePartCanvas::setSymmetryGuide);
-    viewForm->addRow(flags);
+    connect(guide, &QToolButton::toggled, m_canvas, &NativePartCanvas::setSymmetryGuide);
     auto *transparency = new QDoubleSpinBox;
     transparency->setObjectName("partsTransparency");
     transparency->setRange(0, 100);
@@ -2059,9 +2270,8 @@ void NativePartEditor::buildControls()
     brushWidth->setSuffix(" m");
     viewForm->addRow(tr("画笔线宽"), brushWidth);
     connect(brushWidth, &QDoubleSpinBox::valueChanged, m_canvas, &NativePartCanvas::setBrushWidth);
-    inspectorLayout->addWidget(viewSettings);
-
-    auto *reference = new QGroupBox(tr("参考底图"));
+    auto *reference = new QGroupBox(tr("实物参考底图"));
+    reference->setObjectName("referenceSection");
     auto *refLayout = new QVBoxLayout(reference);
     auto *load = button(refLayout, tr("导入或更换底图"), "importReference");
     connect(load, &QPushButton::clicked, this, [this] {
@@ -2076,6 +2286,8 @@ void NativePartEditor::buildControls()
     refForm->setContentsMargins(0, 0, 0, 0);
     auto *refName = m_controls->referenceName = new QLabel;
     refName->setWordWrap(true);
+    refName->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
+    refName->setTextFormat(Qt::PlainText);
     refName->setTextFormat(Qt::PlainText);
     refForm->addRow(refName);
     auto *show = m_controls->showReference = new QCheckBox(tr("显示底图"));
@@ -2130,22 +2342,60 @@ void NativePartEditor::buildControls()
         commitProject(project, m_selection, tr("已移除参考底图"));
     });
     inspectorLayout->addWidget(reference);
-
+    inspectorLayout->addWidget(symmetry);
+    inspectorLayout->addWidget(viewSettings);
     inspectorLayout->addStretch(1);
 
+    const auto linkPanel = [scroll](QToolButton *control, QGroupBox *panel) {
+        connect(panel, &QGroupBox::toggled, control, &QToolButton::setChecked);
+        connect(control, &QToolButton::clicked, panel, [scroll, panel](bool open) {
+            panel->setChecked(open);
+            if (open)
+                QTimer::singleShot(0, panel, [scroll, panel] {
+                    scroll->ensureVisible(0, panel->y(), 0, 6);
+                });
+        });
+    };
+    connect(reference, &QGroupBox::toggled, this, [this, move](bool open) {
+        if (!open && move->isChecked())
+            useSelectionTool();
+    });
+    connect(properties, &QGroupBox::toggled, this, [this, mask](bool open) {
+        if (!open && mask->isChecked())
+            useSelectionTool();
+    });
+    linkPanel(guideButton(tr("底图"), "referencePanel", "reference"), reference);
+    linkPanel(guideButton(tr("对称"), "symmetryPanel", "symmetry"), symmetry);
+    separator(guideRow);
+
     splitter->addWidget(scroll);
-    splitter->setSizes({ 246, 900, 266 });
+    splitter->setSizes({ 224, 900, 247 });
     splitter->setStretchFactor(1, 1);
 
-    auto *status = new QHBoxLayout;
-    status->setContentsMargins(10, 6, 10, 6);
+    auto *statusFrame = new QFrame;
+    statusFrame->setObjectName("statusBar");
+    auto *status = new QHBoxLayout(statusFrame);
+    status->setContentsMargins(12, 5, 12, 5);
+    auto *indicator = new QLabel(QStringLiteral("●"));
+    indicator->setStyleSheet("color:#8bd3f6; font-size:9px;");
+    status->addWidget(indicator);
     m_controls->status = new QLabel(tr("就绪"), this);
     m_controls->status->setObjectName(QStringLiteral("partStatus"));
+    m_controls->status->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     auto *positionLabel = new QLabel(tr("X 0.00　Y 0.00 m"), this);
     positionLabel->setObjectName(QStringLiteral("partCoordinates"));
     status->addWidget(m_controls->status, 1);
     status->addWidget(positionLabel);
-    layout->addLayout(status);
+    status->addSpacing(10);
+    auto *stepLabel = new QLabel;
+    status->addWidget(stepLabel);
+    const auto updateStepLabel = [stepLabel, step, grid] {
+        stepLabel->setText(grid->isChecked() ? tr("网格  %1").arg(step->currentText()) : tr("网格关闭"));
+    };
+    connect(step, &QComboBox::currentIndexChanged, stepLabel, updateStepLabel);
+    connect(grid, &QToolButton::toggled, stepLabel, updateStepLabel);
+    updateStepLabel();
+    layout->addWidget(statusFrame);
 
     connect(m_controls->parts, &QListWidget::itemSelectionChanged, this, [this] {
         Selection selection;
@@ -2190,12 +2440,28 @@ void NativePartEditor::refreshLists()
             widget->addItem(new QListWidgetItem);
     };
     const auto parts = m_project.value(partsKey).toArray();
-    syncCount(m_controls->parts, parts.size());
-    m_controls->name->setText(m_project.value(nameKey).toString());
-    m_controls->parts->setCurrentRow(m_selection.part, QItemSelectionModel::NoUpdate);
+    auto *partList = m_controls->parts;
+    const auto partName = [&](int index) {
+        return parts.at(index).toObject().value(nameKey).toString(tr("未命名零件"));
+    };
+    const int previousCount = partList->count();
+    // One model change avoids invalidating the accessibility cache for every row.
+    if (previousCount > parts.size()) {
+        partList->model()->removeRows(parts.size(), previousCount - parts.size());
+    } else if (previousCount < parts.size()) {
+        QStringList names;
+        names.reserve(parts.size() - previousCount);
+        for (int index = previousCount; index < parts.size(); ++index)
+            names.append(partName(index));
+        partList->addItems(names);
+    }
+    if (m_controls->name->text() != m_project.value(nameKey).toString())
+        m_controls->name->setText(m_project.value(nameKey).toString());
+    partList->setCurrentRow(m_selection.part, QItemSelectionModel::NoUpdate);
     for (int index = 0; index < parts.size(); ++index) {
-        auto *item = m_controls->parts->item(index);
-        item->setText(parts.at(index).toObject().value(nameKey).toString(tr("未命名零件")));
+        auto *item = partList->item(index);
+        if (index < previousCount)
+            item->setText(partName(index));
         item->setSelected(m_selection.parts.contains(index));
     }
 
@@ -2243,7 +2509,19 @@ void NativePartEditor::refreshProperties()
     const auto &object = isDecal ? decal : part;
     const auto caption = !single ? tr("已选择 %1 个零件").arg(m_selection.parts.size())
                                  : isDecal ? decalLabel(decal) : part.value(nameKey).toString();
-    m_controls->propertyHeading->setText(m_selection.parts.isEmpty() ? tr("请选择画布上的零件或贴花。") : caption);
+    const bool namedLayer = single && !isDecal && m_selection.node.isEmpty();
+    auto *heading = m_controls->propertyHeading;
+    heading->setTextFormat(Qt::PlainText);
+    heading->setText(namedLayer ? tr("图层名称") :
+        m_selection.parts.isEmpty() ? tr("请选择画布上的零件或贴花。") : caption);
+    auto *propertyForm = qobject_cast<QFormLayout *>(heading->parentWidget()->layout());
+    propertyForm->setRowVisible(m_controls->partName, namedLayer);
+    if (namedLayer)
+        m_controls->partName->setText(caption);
+    const auto bounds = single && !isDecal ? NativePartRenderer::worldContour(part).boundingRect() : QRectF();
+    m_controls->properties->setProperty("summary", bounds.isEmpty() ? QString() :
+        tr("%1 × %2 m").arg(bounds.width(), 0, 'g', 5).arg(bounds.height(), 0, 'g', 5));
+    m_controls->properties->update();
     for (auto *field : std::as_const(m_controls->fields)) {
         const QSignalBlocker blocker(field);
         const auto key = field->property("projectField").toString();
@@ -2256,12 +2534,13 @@ void NativePartEditor::refreshProperties()
         field->setEnabled(single);
         field->setValue(object.value(key).toDouble(key == opacityKey ? 1 : key == lineWidthKey ? .035 : 0));
         field->setVisible(visible);
-        if (auto *form = qobject_cast<QFormLayout *>(field->parentWidget()->layout()))
-            form->setRowVisible(field, visible);
+        if (key != xKey && key != yKey)
+            propertyForm->setRowVisible(field, visible);
     }
     const QColor color(decal.value(colorKey).toString());
     m_controls->color->setText(color.isValid() ? color.name() : tr("选择颜色"));
     m_controls->color->setEnabled(type != imageType);
+    propertyForm->setRowVisible(m_controls->color, isDecal && type != imageType);
     if (color.isValid())
         m_canvas->setInk(color);
 }
@@ -2589,7 +2868,9 @@ void NativePartEditor::refreshReference(const QJsonObject &ref)
         return;
     const bool visible = ref.value("visible").toBool();
     m_controls->referenceForm->setVisible(!ref.isEmpty());
-    m_controls->referenceName->setText(ref.value(nameKey).toString());
+    const QString name = ref.value(nameKey).toString();
+    m_controls->referenceName->setText(m_controls->referenceName->fontMetrics().elidedText(name, Qt::ElideMiddle, 176));
+    m_controls->referenceName->setToolTip(name);
     m_controls->showReference->setChecked(visible);
     for (auto *box : std::as_const(m_controls->referenceFields)) {
         const auto key = box->property("referenceKey").toString();

@@ -1480,6 +1480,10 @@ class Advanced : public QDialog {
 
   public:
     Advanced(NativePartEditor *owner, int page, MotionExporter exportMotion);
+    void selectModule(const QString &module);
+    void pickConnection(bool snap) { if (ci >= 0) startPlacement(snap, false); }
+    void previewGroup() { if (ci >= 0) playMotion(1); }
+    void showAddStep();
 };
 
 Advanced::Advanced(NativePartEditor *owner, int page, MotionExporter exportMotion)
@@ -1497,9 +1501,12 @@ Advanced::Advanced(NativePartEditor *owner, int page, MotionExporter exportMotio
     header->addWidget(owners, 1);
     auto selected = input["parts"].toArray().at(editor->selectedPartIndex()).toObject();
     auto components = input["components"].toArray();
+    const auto selectedId = editor->selectedComponentIds().value(0);
     for (int i = 0; i < components.size(); ++i)
-        if (components.at(i).toObject()["memberIds"].toArray().contains(selected["id"]))
+        if (components.at(i).toObject()["id"] == selectedId) {
             ci = i;
+            break;
+        }
     if (ci < 0 && !selected.isEmpty()) {
         ci = components.size();
         components.append(Obj{{"id", uuid()},
@@ -1716,6 +1723,21 @@ void Advanced::areas(const Path &p, const QString &label, bool list)
     }
 }
 
+void Advanced::selectModule(const QString &module)
+{
+    if (ci < 0)
+        return;
+    kind = module;
+    const auto p = current() + "gameModules" + kind;
+    if (!read(p).isObject()) {
+        Obj defaults;
+        for (const auto &f : fields.value(kind))
+            defaults[f.key] = f.fallback;
+        set(p, defaults);
+    }
+    rebuild();
+}
+
 void Advanced::game()
 {
     const auto all = current() + "gameModules", p = all + kind;
@@ -1730,13 +1752,7 @@ void Advanced::game()
     });
     choice->setObjectName("advancedModule");
     if (!read(p).isObject()) {
-        button(r, "添加功能", "advancedEnableModule", [this, p] {
-            Obj defaults;
-            for (auto f : fields.value(kind))
-                defaults[f.key] = f.fallback;
-            set(p, defaults);
-            rebuild();
-        });
+        button(r, "添加功能", "advancedEnableModule", [this] { selectModule(kind); });
         note("选择功能后点击添加。带 ✓ 的功能已启用。设置保存在当前装配，取消不会更改工程。");
         return;
     }
@@ -2310,6 +2326,26 @@ void Advanced::reorder(const Path &p, int i, int delta)
     set(p, result);
     rebuild();
 }
+void Advanced::showAddStep()
+{
+    if (ci < 0)
+        return;
+    const auto id = read(current() + "id");
+    const auto tracks = read({"animation", "tracks"}).toArray();
+    if (std::none_of(tracks.cbegin(), tracks.cend(), [id](const Value &v) {
+            return v.toObject()["componentId"] == id;
+        })) {
+        sections->setCurrentRow(2);
+        return;
+    }
+    // Keep automatic sequences intact until the user opts in to editing them.
+    if (auto *add = scroll->widget()->findChild<QPushButton *>("advancedStep_angle"))
+        QTimer::singleShot(0, add, [this, add] {
+            add->setFocus();
+            scroll->ensureWidgetVisible(add);
+        });
+}
+
 void Advanced::actions()
 {
     Path anim{"animation"}, seq = anim + "sequence", sp{"motionSteps"};
@@ -2423,6 +2459,17 @@ void Advanced::actions()
 }
 } // namespace
 
+const QList<QPair<QString, QString>> &ModAdvanced::moduleChoices()
+{
+    return modules;
+}
+
+QJsonObject ModAdvanced::motionOverview(const QJsonObject &project, const QString &componentId)
+{
+    // Use the same family and synchronized steps as the preview, without scanning artwork on each selection.
+    return animationSubject({{"components", project["components"]}, {"animation", project["animation"]}}, componentId);
+}
+
 void installModAdvanced(NativePartEditor *editor, QToolBar *toolbar, MotionExporter exportMotion)
 {
     const QStringList names{"功能模块", "连接边", "铰链动画", "动作组", "回收装置"};
@@ -2434,4 +2481,20 @@ void installModAdvanced(NativePartEditor *editor, QToolBar *toolbar, MotionExpor
             dialog.exec();
         });
     }
+    // Inspector shortcuts share the modal draft, validation, undo and export path of the toolbar.
+    auto shortcut = [&](const QString &name, int page, std::function<void(Advanced &)> enter) {
+        auto *action = new QAction(toolbar);
+        action->setObjectName(name);
+        QObject::connect(action, &QAction::triggered, editor, [editor, page, exportMotion, enter] {
+            Advanced dialog(editor, page, exportMotion);
+            enter(dialog);
+            dialog.exec();
+        });
+    };
+    for (const auto &entry : modules)
+        shortcut("modModule_" + entry.first, 0, [key = entry.first](Advanced &d) { d.selectModule(key); });
+    shortcut("modPickSnap", 1, [](Advanced &d) { d.pickConnection(true); });
+    shortcut("modPickEdge", 1, [](Advanced &d) { d.pickConnection(false); });
+    shortcut("modAddStep", 3, [](Advanced &d) { d.showAddStep(); });
+    shortcut("modPreviewGroup", 3, [](Advanced &d) { d.previewGroup(); });
 }
